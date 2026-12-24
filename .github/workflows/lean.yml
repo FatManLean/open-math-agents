@@ -3,7 +3,7 @@ on:
   push:
     branches: [lean-check]
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: lean-check
   cancel-in-progress: true
@@ -30,12 +30,5 @@ jobs:
       - name: Compile
         run: |
           mkdir -p out
-          ls lean/*.lean | xargs -P 4 -I{} sh -c 'f={}; b=$(basename $f .lean); s=$(date +%s); timeout 1500 lake env lean "$f" > out/$b.txt 2>&1; echo "exit $? time $(( $(date +%s) - s ))s" >> out/$b.txt'
-          for f in out/*.txt; do echo "== $f"; tail -c 3000 "$f"; done
-      - name: Publish the results
-        if: always()
-        run: |
-          mkdir -p out && echo "$GITHUB_SHA" > out/SHA
-          cd out && git init -q -b lean-results && git config user.name Claude && git config user.email noreply@anthropic.com
-          git add -A && git commit -qm "results for $GITHUB_SHA"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lean-results
+          ls lean/*.lean | xargs -P 4 -I{} sh -c 'f={}; b=$(basename $f .lean); s=$(date +%s); timeout 2400 lake env lean "$f" > out/$b.txt 2>&1; echo "exit $? time $(( $(date +%s) - s ))s" >> out/$b.txt'
+          for f in out/*.txt; do echo "== $f"; head -c 14000 "$f"; echo; done; echo "== END"

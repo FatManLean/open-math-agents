@@ -269,7 +269,8 @@ private lemma norm_charpoly {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.I
     norm_prod, ← Finset.prod_pow, Multiset.map_map]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [← Complex.normSq_eq_norm_sq]
-  simp [Complex.normSq_apply] <;> ring
+  simp [Complex.normSq_apply]
+  ring
 
 private lemma card_roots' {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsHermitian) :
     Multiset.card A.charpoly.roots = n := by
