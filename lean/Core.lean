@@ -250,6 +250,7 @@ lemma norm_charpoly_eq {n : ℕ} (H : SimpleGraph (Fin n)) [DecidableRel H.Adj] 
   rw [this, det_smul, norm_mul, norm_pow, Complex.norm_I, one_pow, one_mul]
   rfl
 
+omit [Fintype V] in
 lemma M_symm (x : ℝ) (S : Finset V) : (M G x S)ᵀ = M G x S := by
   ext i j
   rw [transpose_apply, M_apply, M_apply]
@@ -269,26 +270,26 @@ lemma adj_diag (x : ℝ) (S : Finset V) (v : V) : (M G x S).adjugate v v = D G x
   rw [adjugate_apply, det_row_unit]
 
 /-- Determinant of a matrix with no entries from outside `S` into `S`. -/
-lemma det_blocks (A B C : Matrix V V ℂ) (S : Finset V)
-    (hA : ∀ i ∉ S, ∀ j ∈ S, A i j = 0)
-    (hB : ∀ i ∈ S, ∀ j ∈ S, B i j = A i j)
-    (hB' : ∀ i ∉ S, ∀ j, B i j = if i = j then 1 else 0)
-    (hC : ∀ i ∉ S, ∀ j ∉ S, C i j = A i j)
-    (hC' : ∀ i ∈ S, ∀ j, C i j = if i = j then 1 else 0) : A.det = B.det * C.det := by
-  rw [twoBlockTriangular_det A (fun i => i ∈ S) hA,
-    twoBlockTriangular_det B (fun i => i ∈ S) (fun i hi j hj => by
+lemma det_blocks (A B C : Matrix V V ℂ) (p : V → Prop) [DecidablePred p]
+    (hA : ∀ i, ¬ p i → ∀ j, p j → A i j = 0)
+    (hB : ∀ i, p i → ∀ j, p j → B i j = A i j)
+    (hB' : ∀ i, ¬ p i → ∀ j, B i j = if i = j then 1 else 0)
+    (hC : ∀ i, ¬ p i → ∀ j, ¬ p j → C i j = A i j)
+    (hC' : ∀ i, p i → ∀ j, C i j = if i = j then 1 else 0) : A.det = B.det * C.det := by
+  rw [twoBlockTriangular_det A p hA,
+    twoBlockTriangular_det B p (fun i hi j hj => by
       rw [hB' i hi, if_neg]; rintro rfl; exact hi hj),
-    twoBlockTriangular_det' C (fun i => i ∈ S) (fun i hi j hj => by
+    twoBlockTriangular_det' C p (fun i hi j hj => by
       rw [hC' i hi, if_neg]; rintro rfl; exact hj hi)]
-  have e1 : B.toSquareBlockProp (fun i => i ∈ S) = A.toSquareBlockProp (fun i => i ∈ S) := by
+  have e1 : B.toSquareBlockProp p = A.toSquareBlockProp p := by
     ext i j; exact hB i i.2 j j.2
-  have e2 : B.toSquareBlockProp (fun i => ¬ i ∈ S) = 1 := by
+  have e2 : B.toSquareBlockProp (fun i => ¬ p i) = 1 := by
     ext i j
     rw [toSquareBlockProp_def, of_apply, hB' i i.2, one_apply]
     simp only [Subtype.ext_iff]
-  have e3 : C.toSquareBlockProp (fun i => ¬ i ∈ S) = A.toSquareBlockProp (fun i => ¬ i ∈ S) := by
+  have e3 : C.toSquareBlockProp (fun i => ¬ p i) = A.toSquareBlockProp (fun i => ¬ p i) := by
     ext i j; exact hC i i.2 j j.2
-  have e4 : C.toSquareBlockProp (fun i => i ∈ S) = 1 := by
+  have e4 : C.toSquareBlockProp p = 1 := by
     ext i j
     rw [toSquareBlockProp_def, of_apply, hC' i i.2, one_apply]
     simp only [Subtype.ext_iff]
@@ -305,7 +306,7 @@ lemma M_out (x : ℝ) (S : Finset V) (i j : V) (hi : i ∉ S) :
 lemma D_union (x : ℝ) (S T : Finset V) (hd : Disjoint S T) (h : ∀ i ∈ S, ∀ j ∈ T, ¬ G.Adj i j) :
     D G x (S ∪ T) = D G x S * D G x T := by
   have hTS : ∀ j ∈ T, j ∉ S := fun j hj hj' => Finset.disjoint_left.1 hd hj' hj
-  refine det_blocks _ _ _ S ?_ ?_ (fun i hi j => M_out G x S i j hi) ?_
+  refine det_blocks _ _ _ (fun i => i ∈ S) ?_ ?_ (fun i hi j => M_out G x S i j hi) ?_
     (fun i hi j => M_out G x T i j (fun h' => hTS i h' hi))
   · intro i hi j hj
     have hij : ¬ i = j := by rintro rfl; exact hi hj
@@ -335,7 +336,7 @@ lemma D_cut (x : ℝ) (S T : Finset V) (u : V) (hS : u ∉ S) (hT : u ∉ T) (hd
         = D G x T * D G x (insert u S) := by
     intro S T hS hT hTS h
     have hUT : ∀ j ∈ T, ¬ j = u := by rintro j hj rfl; exact hT hj
-    refine det_blocks _ _ _ T ?_ ?_ (fun i hi j => M_out G x T i j hi) ?_
+    refine det_blocks _ _ _ (fun i => i ∈ T) ?_ ?_ (fun i hi j => M_out G x T i j hi) ?_
       (fun i hi j => M_out G x (insert u S) i j (by simp [hUT i hi, hTS i hi]))
     · intro i hi j hj
       have hij : ¬ i = j := by rintro rfl; exact hi hj
