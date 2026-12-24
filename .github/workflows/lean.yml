@@ -1,0 +1,49 @@
+name: lean-check-hartree-fock
+on:
+  push:
+    branches: [lean-check-hartree-fock]
+permissions:
+  contents: read
+concurrency:
+  group: lean-check-hartree-fock
+  cancel-in-progress: true
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          rm elan-init
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: .lake
+          key: mathlib-v4.33.1-hf
+      - name: Mathlib
+        run: |
+          lake update 2>&1 | tail -5
+          lake exe cache get 2>&1 | tail -3
+      - name: Compile
+        run: |
+          set +e
+          mkdir -p out mods/OMAStatements mods/OMAReductions
+          N=hartree_fock_binds_a_negative_atomic_ion
+          cp src/S.lean mods/OMAStatements/S_$N.lean
+          cp src/R1.lean mods/OMAReductions/R_${N}_R1.lean
+          L="$(lake env printenv LEAN_PATH)"
+          export PATH="$(lake env sh -c 'dirname $(which lean)'):$PATH"
+          cd mods
+          export LEAN_PATH="$L:$PWD"
+          lean --version
+          lean -o OMAStatements/S_$N.olean OMAStatements/S_$N.lean > ../out/0-statement.txt 2>&1; echo "exit $?" >> ../out/0-statement.txt
+          lean -o OMAReductions/R_${N}_R1.olean OMAReductions/R_${N}_R1.lean > ../out/1-reduction.txt 2>&1; echo "exit $?" >> ../out/1-reduction.txt
+          printf 'import OMAReductions.R_%s_R1\n#print axioms OMA.R_%s_R1.main\n#check @OMA.R_%s_R1.main\n' $N $N $N > ax.lean
+          lean ax.lean > ../out/2-axioms.txt 2>&1; echo "exit $?" >> ../out/2-axioms.txt
+          cd ..
+          for f in src/extra/*.lean; do [ -e "$f" ] || continue; b=$(basename "$f" .lean); (cd mods; timeout 2400 lean "../$f" > "../out/3-$b.txt" 2>&1; echo "exit $?" >> "../out/3-$b.txt"); done
+          for f in out/*.txt; do echo "== $f"; head -c 14000 "$f"; echo; done; echo "== END"
+          ! grep -L '^exit 0' out/0-statement.txt out/1-reduction.txt | grep .
