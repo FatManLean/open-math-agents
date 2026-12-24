@@ -43,10 +43,11 @@ jobs:
           lean -o OMAReductions/R_${N}_R1.olean OMAReductions/R_${N}_R1.lean > ../out/1-reduction.txt 2>&1; echo "exit $?" >> ../out/1-reduction.txt
           printf 'import OMAReductions.R_%s_R1\n#print axioms OMA.R_%s_R1.main\n#check @OMA.R_%s_R1.main\n' $N $N $N > ax.lean
           lean ax.lean > ../out/2-axioms.txt 2>&1; echo "exit $?" >> ../out/2-axioms.txt
+          for f in ../src/H*.lean; do b=$(basename $f .lean); (cat $f; printf '\n#print axioms OMA.solution\n#check @OMA.solution\n') > P_$b.lean; t=$(date +%s); lean P_$b.lean > ../out/3-proof-$b.txt 2>&1; echo "exit $? time $(( $(date +%s) - t ))s" >> ../out/3-proof-$b.txt; done
           cd ..
           cp wip/*.lean mods/ 2>/dev/null
           one() { cd mods; t=$(date +%s); timeout 3000 lean -o "$1.olean" "$1.lean" > "../out/3-$1.txt" 2>&1; echo "exit $? time $(( $(date +%s) - t ))s" >> "../out/3-$1.txt"; }
           export -f one
-          while read -r line; do [ -n "$line" ] && echo "$line" | tr ' ' '\n' | xargs -P 4 -I{} bash -c 'one {}'; done < wip/order
+          while read -r line; do [ -n "$line" ] && echo "$line" | tr ' ' '\n' | xargs -P 4 -I{} bash -c 'one {}'; done < <(cat wip/order 2>/dev/null)
           for f in out/*.txt; do echo "== $f"; head -c 14000 "$f"; echo; done; echo "== END"
-          ! grep -L '^exit 0' out/0-statement.txt out/1-reduction.txt | grep .
+          ! grep -L '^exit 0' out/*.txt | grep .
