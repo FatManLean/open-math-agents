@@ -2964,4 +2964,387 @@ lemma good_reg (hG : Setup G) {x s : ℝ} (hx0 : 0 < x) (hs : 0 < s) (hs1 : s < 
       _ ≤ (1 + (s ^ 2) ^ 3) * (1 + (s ^ 2) ^ 3) := by gcongr
       _ = _ := by ring
 
+/-! ### Cores with branch vertices -/
+
+omit [Fintype V] in
+/-- A path from a neighbour of `u` that ends without meeting `v` closes up to a cycle at `u`. -/
+lemma close_loop {T R Q : Finset V} {u a v z : V} {k : ℕ} (hu : u ∈ T) (hR : R ⊆ T.erase u)
+    (hcl : ∀ i ∈ R, ∀ j ∈ T.erase u, j ∉ R → i ≠ v → ¬ G.Adj i j)
+    (hdeg : ∀ w ∈ T.erase u, w ≠ v → deg G T w = 2) (hua : G.Adj u a)
+    (hQ : Q ⊆ R) (hvQ : v ∉ Q) (hT : Tail G {z} z Q a k)
+    (hno : ∀ i ∈ Q, ∀ j ∈ R, j ∉ Q → ¬ G.Adj i j) (hz : deg G R z ≤ 1)
+    (hz0 : k = 0 → deg G R z = 0) :
+    Loop G u a z Q k ∧ G.Adj u z ∧ ∀ i ∈ Q, ∀ j ∈ T, j ∉ insert u Q → ¬ G.Adj i j := by
+  have hiv : ∀ i ∈ Q, i ≠ v := by rintro i hi rfl; exact hvQ hi
+  have hzQ : z ∈ Q := hT.sub (Finset.mem_singleton_self z)
+  have hRF : ∀ i ∈ Q, deg G R i = deg G (T.erase u) i := fun i hi =>
+    deg_eq_of_closed hR (fun j hj hj' => hcl i (hQ hi) j hj hj' (hiv i hi))
+  have hd2 : ∀ i ∈ Q, deg G T i = 2 := fun i hi => hdeg i (hR (hQ hi)) (hiv i hi)
+  have hzu : G.Adj z u := by
+    by_contra hcon
+    have h1 := deg_erase' (F := T) hcon
+    rw [← hRF z hzQ, hd2 z hzQ] at h1
+    omega
+  have hda : deg G R a = 1 := by
+    have h1 := deg_erase hu hua.symm
+    rw [← hRF a hT.a_mem, hd2 a hT.a_mem] at h1
+    omega
+  have haz : a ≠ z := by
+    rintro rfl
+    by_cases hk : k = 0
+    · have := hz0 hk; omega
+    · exact hT.a_notMem hk (Finset.mem_singleton_self _)
+  refine ⟨⟨hT, fun h => Finset.notMem_erase u T (hR (hQ h)), haz, ?_⟩, hzu.symm, ?_⟩
+  · intro w hw
+    constructor
+    · intro h
+      by_contra hcon
+      rw [not_or] at hcon
+      have h1 := hT.interior.2 w hw (by simpa using hcon.2) hcon.1
+      have h2 := deg_erase hu h.symm
+      rw [← hRF w hw, hd2 w hw] at h2
+      have h3 := deg_mono (G := G) hQ w
+      omega
+    · rintro (rfl | rfl)
+      · exact hua
+      · exact hzu.symm
+  · intro i hi j hj hjQ hadj
+    have hju : j ≠ u := by rintro rfl; exact hjQ (Finset.mem_insert_self _ _)
+    have hjQ' : j ∉ Q := fun h => hjQ (Finset.mem_insert_of_mem h)
+    have hjF : j ∈ T.erase u := Finset.mem_erase.2 ⟨hju, hj⟩
+    by_cases hjR : j ∈ R
+    · exact hno i hi j hjR hjQ' hadj
+    · exact hcl i (hQ hi) j hjF hjR (hiv i hi) hadj
+
+/-- A two-regular part with no edges to the rest cannot sit next to a set with three
+independent cycles' worth of edges. -/
+lemma no_rest (hG : Setup G) {T R : Finset V} (hRT : R ⊆ T) (hW : W G T = 2 * T.card + 2)
+    (hR : ∀ w ∈ R, deg G R w = 2) (hno : ∀ i ∈ R, ∀ j ∈ T, j ∉ R → ¬ G.Adj i j) {u : V}
+    (hu : u ∈ T) (huR : u ∉ R) : R = ∅ := by
+  by_contra h
+  have hd : Disjoint (T \ R) R := Finset.sdiff_disjoint
+  have h1 := excess_two hG.conn hG.edges.le (T \ R) R ⟨u, Finset.mem_sdiff.2 ⟨hu, huR⟩⟩
+    (Finset.nonempty_iff_ne_empty.2 h) hd
+  have h2 := W_union (G := G) hd
+  have h3 : ∑ j ∈ R, deg G (T \ R) j = 0 := by
+    refine Finset.sum_eq_zero fun j hj => deg_eq_zero fun i hi => ?_
+    obtain ⟨h4, h5⟩ := Finset.mem_sdiff.1 hi
+    exact hno j hj i h4 h5
+  have h4 := Finset.card_union_of_disjoint hd
+  rw [Finset.sdiff_union_of_subset hRT] at h2 h4
+  omega
+
+lemma good_four (hG : Setup G) {x s : ℝ} (hx0 : 0 < x) (hs : 0 < s) (hs1 : s < 1)
+    (hx : x * s = 1 - s ^ 2) {T : Finset V} {u : V} (hu : u ∈ T) (hdu : deg G T u = 4)
+    (hdeg : ∀ w ∈ T.erase u, deg G T w = 2) : Good G x s T := by
+  have huF : u ∉ T.erase u := Finset.notMem_erase u T
+  have hW : W G T = 2 * T.card + 2 := by
+    unfold W
+    rw [← Finset.add_sum_erase _ _ hu, hdu, Finset.sum_congr rfl hdeg, Finset.sum_const,
+      Finset.card_erase_of_mem hu]
+    have : 0 < T.card := Finset.card_pos.2 ⟨u, hu⟩
+    simp only [smul_eq_mul]; omega
+  have hNsub : ∀ S : Finset V, (∀ w ∈ S, w ∈ T ∧ G.Adj u w) → S.card ≤ 4 := by
+    intro S hS
+    rw [← hdu]
+    exact Finset.card_le_card fun w hw => Finset.mem_filter.2 (hS w hw)
+  have hdegF : ∀ w ∈ T.erase u, w ≠ u → deg G T w = 2 := fun w hw _ => hdeg w hw
+  have hle2 : ∀ R ⊆ T.erase u, ∀ w ∈ R, w ≠ u → deg G R w ≤ 2 := fun R hR w hw _ =>
+    (deg_mono (hR.trans (Finset.erase_subset _ _)) w).trans (hdeg w (hR hw)).le
+  have hle1 : ∀ R ⊆ T.erase u, ∀ w ∈ R, G.Adj u w → deg G R w ≤ 1 := by
+    intro R hR w hw h
+    have h1 := deg_erase hu h.symm
+    rw [hdeg w (hR hw)] at h1
+    exact (deg_mono hR w).trans (by omega)
+  obtain ⟨a, ha⟩ : (T.filter (G.Adj u)).Nonempty :=
+    Finset.card_pos.1 (by unfold deg at hdu; omega)
+  obtain ⟨haT, hua⟩ := Finset.mem_filter.1 ha
+  have haF : a ∈ T.erase u := Finset.mem_erase.2 ⟨hua.ne', haT⟩
+  rcases trace u (T.erase u) a haF (hle2 _ subset_rfl) (Or.inr (hle1 _ subset_rfl a haF hua)) with
+    ⟨K, k, hT⟩ | ⟨z, Q, k, hQ, huQ, hT, hno, hz, hz0⟩
+  · exact absurd (hT.sub hT.v_mem) huF
+  obtain ⟨L1, huz, no1⟩ := close_loop hu subset_rfl (fun i _ j hj hj' => absurd hj hj') hdegF hua
+    hQ huQ hT hno hz hz0
+  -- a third neighbour, off the first cycle
+  obtain ⟨b, hb, hbQ⟩ : ∃ b ∈ T.filter (G.Adj u), b ∉ Q := by
+    by_contra hcon
+    push Not at hcon
+    have h1 : T.filter (G.Adj u) ⊆ {a, z} := by
+      intro w hw
+      simpa using (L1.hN w (hcon w hw)).1 (Finset.mem_filter.1 hw).2
+    have h2 := (Finset.card_le_card h1).trans Finset.card_le_two
+    unfold deg at hdu; omega
+  obtain ⟨hbT, hub⟩ := Finset.mem_filter.1 hb
+  have hbF : b ∈ T.erase u := Finset.mem_erase.2 ⟨hub.ne', hbT⟩
+  have hRF : T.erase u \ Q ⊆ T.erase u := Finset.sdiff_subset
+  have hbR : b ∈ T.erase u \ Q := Finset.mem_sdiff.2 ⟨hbF, hbQ⟩
+  have hcl : ∀ i ∈ T.erase u \ Q, ∀ j ∈ T.erase u, j ∉ T.erase u \ Q → i ≠ u → ¬ G.Adj i j := by
+    intro i hi j hj hj' hiu hadj
+    have hjQ : j ∈ Q := by by_contra h; exact hj' (Finset.mem_sdiff.2 ⟨hj, h⟩)
+    obtain ⟨h1, h2⟩ := Finset.mem_sdiff.1 hi
+    exact no1 j hjQ i (Finset.mem_of_mem_erase h1) (by simp [hiu, h2]) hadj.symm
+  rcases trace u (T.erase u \ Q) b hbR (hle2 _ hRF) (Or.inr (hle1 _ hRF b hbR hub)) with
+    ⟨K, l, hT2⟩ | ⟨y, R, l, hR, huR, hT2, hno2, hy, hy0⟩
+  · exact absurd (hRF (hT2.sub hT2.v_mem)) huF
+  obtain ⟨L2, huy, no2⟩ := close_loop hu hRF hcl hdegF hub hR huR hT2 hno2 hy hy0
+  have hQF : ∀ w ∈ Q, w ∈ T.erase u := fun w hw => hQ hw
+  have hRF' : ∀ w ∈ R, w ∈ T.erase u ∧ w ∉ Q := fun w hw => Finset.mem_sdiff.1 (hR hw)
+  have hdQR : Disjoint Q R := Finset.disjoint_right.2 fun w hw => (hRF' w hw).2
+  have hrest : (T.erase u \ Q) \ R = ∅ := by
+    have key : ∀ w ∈ (T.erase u \ Q) \ R, ∀ j ∈ T, j ∉ (T.erase u \ Q) \ R → ¬ G.Adj w j := by
+      intro w hw j hj hj' hadj
+      obtain ⟨h1, hwR⟩ := Finset.mem_sdiff.1 hw
+      obtain ⟨hwF, hwQ⟩ := Finset.mem_sdiff.1 h1
+      have hwT := Finset.mem_of_mem_erase hwF
+      have hwu := (Finset.mem_erase.1 hwF).1
+      by_cases hju : j = u
+      · rw [hju] at hadj
+        have h2 := hNsub {a, z, b, y, w} (by
+          intro i hi
+          simp only [Finset.mem_insert, Finset.mem_singleton] at hi
+          rcases hi with rfl | rfl | rfl | rfl | rfl
+          · exact ⟨haT, hua⟩
+          · exact ⟨Finset.mem_of_mem_erase (hQF _ L1.z_mem), huz⟩
+          · exact ⟨hbT, hub⟩
+          · exact ⟨Finset.mem_of_mem_erase (hRF' _ L2.z_mem).1, huy⟩
+          · exact ⟨hwT, hadj.symm⟩)
+        have hyQ := (hRF' _ L2.z_mem).2
+        have n1 : a ≠ b := by rintro rfl; exact hbQ L1.tail.a_mem
+        have n2 : a ≠ y := by rintro rfl; exact hyQ L1.tail.a_mem
+        have n3 : a ≠ w := by rintro rfl; exact hwQ L1.tail.a_mem
+        have n4 : z ≠ b := by rintro rfl; exact hbQ L1.z_mem
+        have n5 : z ≠ y := by rintro rfl; exact hyQ L1.z_mem
+        have n6 : z ≠ w := by rintro rfl; exact hwQ L1.z_mem
+        have n7 : b ≠ w := by rintro rfl; exact hwR L2.tail.a_mem
+        have n8 : y ≠ w := by rintro rfl; exact hwR L2.z_mem
+        rw [Finset.card_insert_of_notMem (by simp [L1.haz, n1, n2, n3]),
+          Finset.card_insert_of_notMem (by simp [n4, n5, n6]),
+          Finset.card_insert_of_notMem (by simp [L2.haz, n7]),
+          Finset.card_insert_of_notMem (by simp [n8]), Finset.card_singleton] at h2
+        omega
+      · by_cases hjQ : j ∈ Q
+        · exact no1 j hjQ w hwT (by simp [hwu, hwQ]) hadj.symm
+        · by_cases hjR : j ∈ R
+          · exact no2 j hjR w hwT (by simp [hwu, hwR]) hadj.symm
+          · exact hj' (Finset.mem_sdiff.2 ⟨Finset.mem_sdiff.2 ⟨Finset.mem_erase.2 ⟨hju, hj⟩, hjQ⟩, hjR⟩)
+    have hsub : (T.erase u \ Q) \ R ⊆ T := fun w hw =>
+      Finset.mem_of_mem_erase (Finset.mem_sdiff.1 (Finset.mem_sdiff.1 hw).1).1
+    refine no_rest hG hsub hW (fun w hw => ?_) key hu (fun h => huF
+      (Finset.mem_sdiff.1 (Finset.mem_sdiff.1 h).1).1)
+    rw [deg_eq_of_closed hsub (key w hw)]
+    exact hdeg w (Finset.mem_sdiff.1 (Finset.mem_sdiff.1 hw).1).1
+  have hR' : T.erase u \ Q = R :=
+    Finset.Subset.antisymm (Finset.sdiff_eq_empty_iff_subset.1 hrest) hR
+  have hTe : T = insert u (Q ∪ R) := by
+    rw [← hR', Finset.union_sdiff_of_subset hQ, Finset.insert_erase hu]
+  have hsub1 : insert u Q ⊆ T := Finset.insert_subset hu (fun w hw => Finset.mem_of_mem_erase (hQF w hw))
+  have hsub2 : insert u R ⊆ T :=
+    Finset.insert_subset hu (fun w hw => Finset.mem_of_mem_erase (hRF' w hw).1)
+  have r1 := L1.reg hsub1 (fun w hw => hdeg w (hQF w hw)) no1
+  have r2 := L2.reg hsub2 (fun w hw => hdeg w (hRF' w hw).1) no2
+  obtain ⟨o1, o2⟩ := hG.odd L1 r1 L2 r2 (by
+    have key : ∀ p ∈ insert u Q, p ∈ insert u R → p = u := by
+      intro p hp hp'
+      by_contra h
+      exact Finset.disjoint_left.1 hdQR ((Finset.mem_insert.1 hp).resolve_left h)
+        ((Finset.mem_insert.1 hp').resolve_left h)
+    intro p hp q hq hp' hq'
+    rw [key p hp hp', key q hq hq'])
+  have hedge : ∀ i ∈ Q, ∀ j ∈ R, ¬ G.Adj i j := by
+    intro i hi j hj
+    exact no1 i hi j (Finset.mem_of_mem_erase (hRF' j hj).1)
+      (by simp [(Finset.mem_erase.1 (hRF' j hj).1).1, (hRF' j hj).2])
+  have hcard : T.card = k + l + 3 := by
+    rw [hTe, Finset.card_insert_of_notMem (by simp [L1.hu, L2.hu]), Finset.card_union_of_disjoint hdQR,
+      L1.tail.card, L2.tail.card, Finset.card_singleton, Finset.card_singleton]
+    ring
+  unfold Good
+  rw [hcard, hTe, D_cut G x Q R u L1.hu L2.hu hdQR hedge, (L1.det hx0).1, (L1.det hx0).2,
+    (L2.det hx0).1, (L2.det hx0).2]
+  exact eight_bound hs hs1 hx o1 o2
+
+/-- The path from `a` ends without meeting `v`. -/
+def Closed (G : SimpleGraph V) [DecidableRel G.Adj] (F : Finset V) (v a : V) : Prop :=
+  ∃ z Q k, Q ⊆ F ∧ v ∉ Q ∧ Tail G {z} z Q a k ∧ (∀ i ∈ Q, ∀ j ∈ F, j ∉ Q → ¬ G.Adj i j) ∧
+    deg G F z ≤ 1 ∧ (k = 0 → deg G F z = 0)
+
+omit [Fintype V] in
+lemma Closed.lift {K F : Finset V} {v a b : V} {k : ℕ} (hT : Tail G K v F a k)
+    (h : Closed G K v b) : Closed G F v b := by
+  obtain ⟨z, Q, l, hQ, hvQ, hT2, hno, hz, hz0⟩ := h
+  have key : ∀ i ∈ Q, ∀ j ∈ F, j ∉ K → ¬ G.Adj i j := by
+    intro i hi j hj hjK hadj
+    exact hvQ (hT.no_adj j hj hjK i (hQ hi) hadj.symm ▸ hi)
+  have hzQ : z ∈ Q := hT2.sub (Finset.mem_singleton_self z)
+  have hd : deg G K z = deg G F z := deg_eq_of_closed hT.sub (key z hzQ)
+  refine ⟨z, Q, l, hQ.trans hT.sub, hvQ, hT2, ?_, hd ▸ hz, hd ▸ hz0⟩
+  intro i hi j hj hjQ
+  by_cases hjK : j ∈ K
+  · exact hno i hi j hjK hjQ
+  · exact key i hi j hj hjK
+
+lemma good_dumbbell (hG : Setup G) {x s : ℝ} (hx0 : 0 < x) (hs : 0 < s) (hs1 : s < 1)
+    (hx : x * s = 1 - s ^ 2) {T : Finset V} {u v a : V} (hu : u ∈ T) (hv : v ∈ T.erase u)
+    (hdu : deg G T u = 3) (hdv : deg G T v = 3)
+    (hdeg : ∀ w ∈ T.erase u, w ≠ v → deg G T w = 2) (haT : a ∈ T) (hua : G.Adj u a)
+    (hcl0 : Closed G (T.erase u) v a) : Good G x s T := by
+  obtain ⟨z, Q, k, hQ, hvQ, hT, hno, hz, hz0⟩ := hcl0
+  have huF : u ∉ T.erase u := Finset.notMem_erase u T
+  have hNsub : ∀ S : Finset V, (∀ w ∈ S, w ∈ T ∧ G.Adj u w) → S.card ≤ 3 := by
+    intro S hS
+    rw [← hdu]
+    exact Finset.card_le_card fun w hw => Finset.mem_filter.2 (hS w hw)
+  obtain ⟨L1, huz, no1⟩ := close_loop hu subset_rfl (fun i _ j hj hj' => absurd hj hj') hdeg hua
+    hQ hvQ hT hno hz hz0
+  have hzT : z ∈ T := Finset.mem_of_mem_erase (hQ L1.z_mem)
+  obtain ⟨b, hb, hbQ⟩ : ∃ b ∈ T.filter (G.Adj u), b ∉ Q := by
+    by_contra hcon
+    push Not at hcon
+    have h1 : T.filter (G.Adj u) ⊆ {a, z} := by
+      intro w hw
+      simpa using (L1.hN w (hcon w hw)).1 (Finset.mem_filter.1 hw).2
+    have h2 := (Finset.card_le_card h1).trans Finset.card_le_two
+    unfold deg at hdu; omega
+  obtain ⟨hbT, hub⟩ := Finset.mem_filter.1 hb
+  have hbF : b ∈ T.erase u := Finset.mem_erase.2 ⟨hub.ne', hbT⟩
+  -- `u` has no neighbours besides `a, z, b`
+  have hN3 : ∀ w ∈ T, G.Adj u w → w ∉ Q → w = b := by
+    intro w hw huw hwQ
+    by_contra hwb
+    have h2 := hNsub {a, z, b, w} (by
+      intro i hi
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hi
+      rcases hi with rfl | rfl | rfl | rfl
+      · exact ⟨haT, hua⟩
+      · exact ⟨hzT, huz⟩
+      · exact ⟨hbT, hub⟩
+      · exact ⟨hw, huw⟩)
+    have n1 : a ≠ b := by rintro rfl; exact hbQ L1.tail.a_mem
+    have n3 : a ≠ w := by rintro rfl; exact hwQ L1.tail.a_mem
+    have n4 : z ≠ b := by rintro rfl; exact hbQ L1.z_mem
+    have n6 : z ≠ w := by rintro rfl; exact hwQ L1.z_mem
+    have n7 : b ≠ w := fun h => hwb h.symm
+    rw [Finset.card_insert_of_notMem (by simp [L1.haz, n1, n3]),
+      Finset.card_insert_of_notMem (by simp [n4, n6]),
+      Finset.card_insert_of_notMem (by simp [n7]), Finset.card_singleton] at h2
+    omega
+  obtain ⟨R, hRdef⟩ : ∃ R, R = T.erase u \ Q := ⟨_, rfl⟩
+  have mR : ∀ w, w ∈ R ↔ w ∈ T.erase u ∧ w ∉ Q := fun w => by rw [hRdef, Finset.mem_sdiff]
+  have hRF : R ⊆ T.erase u := fun w hw => ((mR w).1 hw).1
+  have hbR : b ∈ R := (mR b).2 ⟨hbF, hbQ⟩
+  have hvR : v ∈ R := (mR v).2 ⟨hv, hvQ⟩
+  have huR : u ∉ R := fun h => huF (hRF h)
+  have hclR : ∀ i ∈ R, ∀ j ∈ T.erase u, j ∉ R → ¬ G.Adj i j := by
+    intro i hi j hj hj' hadj
+    have hjQ : j ∈ Q := by by_contra h; exact hj' ((mR j).2 ⟨hj, h⟩)
+    obtain ⟨h1, h2⟩ := (mR i).1 hi
+    exact no1 j hjQ i (Finset.mem_of_mem_erase h1)
+      (by simp [(Finset.mem_erase.1 h1).1, h2]) hadj.symm
+  have hle2 : ∀ w ∈ R, w ≠ v → deg G R w ≤ 2 := fun w hw hwv =>
+    (deg_mono (hRF.trans (Finset.erase_subset _ _)) w).trans (hdeg w (hRF hw) hwv).le
+  have hb1 : b = v ∨ deg G R b ≤ 1 := by
+    by_cases hbv : b = v
+    · exact Or.inl hbv
+    · have h1 := deg_erase hu hub.symm
+      rw [hdeg b hbF hbv] at h1
+      exact Or.inr ((deg_mono hRF b).trans (by omega))
+  rcases trace v R b hbR hle2 hb1 with ⟨K, l, hT2⟩ | ⟨y, R', l, hR', hvR', hT2, hno2, hy, hy0⟩
+  swap
+  · obtain ⟨L2, huy, _⟩ := close_loop hu hRF (fun i hi j hj hj' _ => hclR i hi j hj hj') hdeg hub
+      hR' hvR' hT2 hno2 hy hy0
+    have h1 := (mR y).1 (hR' L2.z_mem)
+    exact absurd (hN3 y (Finset.mem_of_mem_erase h1.1) huy h1.2).symm L2.haz
+  -- `K` is two-regular
+  have hKR : K ⊆ R := hT2.sub
+  have hvK : v ∈ K := hT2.v_mem
+  have hK : ∀ w ∈ K, deg G K w = 2 := by
+    intro w hw
+    have hwR := hKR hw
+    by_cases hwv : w = v
+    · rw [hwv]
+      have h1 := hT2.deg_v
+      have h2 : deg G R v = deg G (T.erase u) v := deg_eq_of_closed hRF (hclR v hvR)
+      by_cases hl : l = 0
+      · subst hl
+        have hbv := hT2.zero.1
+        have h3 := deg_erase hu (hbv ▸ hub.symm : G.Adj v u)
+        simp only [if_true, add_zero] at h1
+        omega
+      · rw [if_neg hl] at h1
+        have hvu : ¬ G.Adj v u := by
+          intro h
+          have := hN3 v (Finset.mem_of_mem_erase hv) h.symm hvQ
+          exact hT2.a_notMem hl (this ▸ hvK)
+        have h3 := deg_erase' (F := T) hvu
+        omega
+    · rw [deg_eq_of_closed (hKR.trans (hRF.trans (Finset.erase_subset _ _)))]
+      · exact hdeg w (hRF hwR) hwv
+      · intro j hj hjK hadj
+        by_cases hju : j = u
+        · rw [hju] at hadj
+          have h1 := (mR w).1 hwR
+          have hwb := hN3 w (Finset.mem_of_mem_erase h1.1) hadj.symm h1.2
+          by_cases hl : l = 0
+          · subst hl; exact hwv (hwb.trans hT2.zero.1)
+          · exact hT2.a_notMem hl (hwb ▸ hw)
+        · by_cases hjR : j ∈ R
+          · exact hwv (hT2.no_adj j hjR hjK w hw hadj.symm)
+          · exact hclR w hwR j (Finset.mem_erase.2 ⟨hju, hj⟩) hjR hadj
+  obtain ⟨c, y, S, m, hS, L2, no2⟩ := two_reg hK hvK
+  have hsub1 : insert u Q ⊆ T :=
+    Finset.insert_subset hu (fun w hw => Finset.mem_of_mem_erase (hQ hw))
+  have r1 := L1.reg hsub1 (fun w hw => hdeg w (hQ hw) (by rintro rfl; exact hvQ hw)) no1
+  have r2 := L2.reg hS (fun w hw => hK w (hS (Finset.mem_insert_of_mem hw)))
+    (fun i hi => no2 i (Finset.mem_insert_of_mem hi))
+  have r3 := sdiff_reg hK no2 hS
+  have hdis : Disjoint (insert u Q) K := by
+    rw [Finset.disjoint_right]
+    intro w hw hw'
+    rcases Finset.mem_insert.1 hw' with rfl | h
+    · exact huR (hKR hw)
+    · exact ((mR w).1 (hKR hw)).2 h
+  have hrest : K \ insert v S = ∅ := by
+    by_contra h
+    have h3 := excess_three hG.conn hG.edges.le (insert u Q) (insert v S)
+      (K \ insert v S) (Finset.insert_nonempty _ _) (Finset.insert_nonempty _ _)
+      (Finset.nonempty_iff_ne_empty.2 h) (hdis.mono_right hS)
+      (hdis.mono_right Finset.sdiff_subset) Finset.disjoint_sdiff
+    rw [W_reg r1, W_reg r2, W_reg r3] at h3
+    omega
+  have hKe : K = insert v S :=
+    Finset.Subset.antisymm (Finset.sdiff_eq_empty_iff_subset.1 hrest) hS
+  obtain ⟨o1, o2⟩ := hG.odd L1 r1 L2 r2
+    (fun p hp _ _ hp' _ => absurd (hS hp') (Finset.disjoint_left.1 hdis hp))
+  have hdQR : Disjoint Q R := Finset.disjoint_right.2 fun w hw => ((mR w).1 hw).2
+  have hTe : T = insert u (Q ∪ R) := by
+    rw [hRdef, Finset.union_sdiff_of_subset hQ, Finset.insert_erase hu]
+  have hedge : ∀ i ∈ Q, ∀ j ∈ R, ¬ G.Adj i j := by
+    intro i hi j hj
+    have h1 := (mR j).1 hj
+    exact no1 i hi j (Finset.mem_of_mem_erase h1.1) (by simp [(Finset.mem_erase.1 h1.1).1, h1.2])
+  have hT3 : Tail G K v (insert u R) u (l + 1) := Tail.cons u hT2 huR hub (by
+    intro w hw huw
+    have h1 := (mR w).1 hw
+    exact hN3 w (Finset.mem_of_mem_erase h1.1) huw h1.2)
+  have e1 := (hT2.det hx0).1
+  have e2 := (hT3.det hx0).1
+  have hKv : K.erase v = S := by rw [hKe, Finset.erase_insert L2.hu]
+  rw [hKv, (L2.det hx0).2] at e1 e2
+  rw [hKe, (L2.det hx0).1] at e1 e2
+  have hcard : T.card = (k + 2) + (m + 2) + l := by
+    have h1 : T = insert u Q ∪ R := by rw [hTe, Finset.insert_union]
+    have h2 : Disjoint (insert u Q) R := Finset.disjoint_insert_left.2 ⟨huR, hdQR⟩
+    rw [h1, Finset.card_union_of_disjoint h2, L1.card, hT2.card, hKe, L2.card]
+    ring
+  have key : D G x T = (P x (l + 2) : ℂ) * (cyc x k * cyc x m)
+        + P x (l + 1) * (cyc x k * P x (m + 3) + P x (k + 3) * cyc x m)
+        + P x l * (P x (k + 3) * P x (m + 3)) := by
+    rw [hTe, D_cut G x Q R u L1.hu huR hdQR hedge, (L1.det hx0).1, (L1.det hx0).2, e1, e2,
+      P_step x (l + 1), P_step x l]
+    push_cast
+    ring
+  unfold Good
+  rw [key, hcard]
+  exact dumbbell_bound hx0.le hs hs1 hx o1 o2 l
+
 end Bicyclic
