@@ -33,7 +33,7 @@ lemma exp_lip {z a b : ℝ} (hz : 0 ≤ z) (ha : 0 ≤ a) (hb : 0 ≤ b) :
 lemma ev_lip (A : List T1) (h : PosL A) (h0 : Pow0 A) :
     ∃ C : NNReal, LipschitzWith C (fun x : E3 => ev A ‖x‖) := by
   induction A with
-  | nil => exact ⟨0, by simpa [ev] using LipschitzWith.const' (0 : ℝ)⟩
+  | nil => exact ⟨0, by simp [ev, LipschitzWith.const']⟩
   | cons a A ih =>
     obtain ⟨C, hC⟩ := ih (pos_tail h) fun b hb => h0 b (by simp [hb])
     have ha : (0 : ℝ) < a.2.2 := by exact_mod_cast h a (by simp)
@@ -61,7 +61,7 @@ lemma norm_line {x : E3} (hx : x ≠ 0) (α : Fin 3) :
     funext t
     rw [← sqrt_sq (norm_nonneg (x + t • (EuclideanSpace.single α 1 : E3))), norm_add_sq_real,
       inner_smul_right, EuclideanSpace.inner_single_right, norm_smul]
-    simp only [EuclideanSpace.norm_single, norm_one, mul_one, one_mul, Real.norm_eq_abs, sq_abs,
+    simp only [PiLp.norm_single, norm_one, mul_one, one_mul, Real.norm_eq_abs, sq_abs,
       starRingEnd_apply, star_trivial]
     congr 1; ring
   rw [e]
@@ -101,7 +101,7 @@ lemma meas_quot (A : List T1) (α : Fin 3) : Measurable fun x : E3 => ev A ‖x�
 lemma s_h1 (A : List T1) (h : PosL A) (h0 : Pow0 A) :
     IsH1 (fun x : E3 => ((ev A ‖x‖ : ℝ) : ℂ)) (fun α x => ((ev (derL A) ‖x‖ * (x α / ‖x‖) : ℝ) : ℂ)) := by
   refine ⟨(ev_memLp A h).ofReal, fun α => ?_, ?_⟩
-  · refine MemLp.ofReal (𝕜 := ℂ) (f := fun x : E3 => ev (derL A) ‖x‖ * (x α / ‖x‖)) ?_
+  · refine MemLp.ofReal (K := ℂ) (f := fun x : E3 => ev (derL A) ‖x‖ * (x α / ‖x‖)) ?_
     refine (ev_memLp (derL A) (pos_derL h)).mono (meas_quot _ α).aestronglyMeasurable
       (Filter.Eventually.of_forall fun x => ?_)
     rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
@@ -144,8 +144,8 @@ lemma p_h1 (A : List T1) (h : PosL A) (h0 : Pow0 A) (m : Fin 3) :
     rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul, abs_norm]
     exact mul_le_mul_of_nonneg_right (comp_le x m) (abs_nonneg _)
   refine ⟨?_, fun α => ?_, ?_⟩
-  · exact MemLp.ofReal (𝕜 := ℂ) (b2 A h _ hc.measurable fun x => le_rfl)
-  · refine MemLp.ofReal (𝕜 := ℂ) (f := fun x : E3 => (if α = m then ev A ‖x‖ else 0) +
+  · exact MemLp.ofReal (K := ℂ) (b2 A h _ hc.measurable fun x => le_rfl)
+  · refine MemLp.ofReal (K := ℂ) (f := fun x : E3 => (if α = m then ev A ‖x‖ else 0) +
       x m * (ev (derL A) ‖x‖ * (x α / ‖x‖))) ?_
     refine MemLp.add (f := fun x : E3 => if α = m then ev A ‖x‖ else 0) ?_
       (b2 (derL A) (pos_derL h) _ (meas_quot _ α) fun x => ?_)
@@ -210,7 +210,8 @@ lemma coord_sq (A : List T1) (h : PosL A) (m : Fin 3) :
   refine ⟨hint m, ?_⟩
   have hsum : (∫ x : E3, x 0 ^ 2 * ev A ‖x‖) + (∫ x : E3, x 1 ^ 2 * ev A ‖x‖) + (∫ x : E3, x 2 ^ 2 * ev A ‖x‖) =
       4 * π * I1 (shL 2 (shL 2 A)) := by
-    rw [← i2, ← integral_add (hint 0) (hint 1), ← integral_add ((hint 0).add (hint 1)) (hint 2)]
+    have h01 : Integrable (fun x : E3 => x 0 ^ 2 * ev A ‖x‖ + x 1 ^ 2 * ev A ‖x‖) := (hint 0).add (hint 1)
+    rw [← i2, ← integral_add (hint 0) (hint 1), ← integral_add h01 (hint 2)]
     refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
     simp only
     rw [ev_shL, ← sq_sum x]; ring
