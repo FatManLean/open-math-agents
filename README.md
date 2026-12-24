@@ -10,6 +10,14 @@ Automatic saves of work in progress, so nothing depends on one machine. **Work i
 2. Idea: gamma is a rank-9 projection, h a unit vector in Ran P with gamma h = 0, v the normalised 2p part of h, g = P - |v><v|.
    Then <v|gamma|v> <= |s part of h|^2 <= tr P_core (1-gamma), so a multiplier kappa moves weight from the core to v.
    The operator C stays spherical and does not depend on h, so no cover of the angles is needed.
-3. First test (grid A, 42 shells, t=0.133, mu=0.209, kx=0.3): lowest eigenvalues L=0: -0.023, L=1: +0.073, L=2: +0.128. L=0 must become positive.
-4. `lean/`: the separate parts of the H1 and H2 proofs before they were merged into single files.
-5. `tools/run.sh` pushes and compiles on GitHub; `tools/checkpoint.sh` makes these saves.
+3. RESULT (floating point, small grid): `onesearch.py` with a general density eta in D(rho_delta+eta)>=0 passes: lowest eigenvalue 0.037, cost 0.025 < 0.050 (`onesearch_kinetic.json`).
+4. Exact statement (S''): spherical C, density eta, mu, kappa, eps with
+   - on Q+v: F_g - V_eta + mu + kappa|v><v| >= C, using J_v-K_v <= U=Y0+2/5 Y2 on Q, <v|F_P|v>=eps_2p, (J_v-K_v)v=0
+   - on core+p' : -F_g + V_eta - mu - kappa P_core >= C
+   - H = C_x+C_y-V' >= (1/2 eps)|Lambda_v><Lambda_v| for all unit v in 2p x spin, D(eta)/2 + eps < 1/20
+5. Plan for the rigorous version: local lower bound W(r) for the one-body part (no exchange operator), one-body bound 1/|x-y| <= K_x+K_y off
+   finitely many orbitals, then Lehmann-type bound: if H >= H_b, H_b has n eigenvalues below nu and U is an n-dim trial space on which H-nu < 0, then
+   H - nu >= |(H-nu)U> G^-1 <(H-nu)U|, G=<U|(H-nu)|U>. Only n x n matrices are needed (n about 36 per symmetry class).
+   Use Cartesian orbitals and reflection parity instead of spherical harmonics in Lean.
+6. `lean/`: the separate parts of the H1 and H2 proofs before they were merged into single files.
+7. `tools/run.sh` pushes and compiles on GitHub; `tools/checkpoint.sh` makes these saves.
