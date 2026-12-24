@@ -1,0 +1,41 @@
+name: lean-check
+on:
+  push:
+    branches: [lean-check]
+permissions:
+  contents: write
+concurrency:
+  group: lean-check
+  cancel-in-progress: true
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          rm elan-init
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: .lake
+          key: mathlib-v4.33.1-a
+      - name: Mathlib
+        run: |
+          lake update 2>&1 | tail -5
+          lake exe cache get 2>&1 | tail -3
+      - name: Compile
+        run: |
+          mkdir -p out
+          ls lean/*.lean | xargs -P 4 -I{} sh -c 'f={}; b=$(basename $f .lean); s=$(date +%s); timeout 1500 lake env lean "$f" > out/$b.txt 2>&1; echo "exit $? time $(( $(date +%s) - s ))s" >> out/$b.txt'
+          for f in out/*.txt; do echo "== $f"; tail -c 3000 "$f"; done
+      - name: Publish the results
+        if: always()
+        run: |
+          mkdir -p out && echo "$GITHUB_SHA" > out/SHA
+          cd out && git init -q -b lean-results && git config user.name Claude && git config user.email noreply@anthropic.com
+          git add -A && git commit -qm "results for $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lean-results
