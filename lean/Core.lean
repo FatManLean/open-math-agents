@@ -507,4 +507,356 @@ lemma adj_pendant (x : ℝ) (F : Finset V) (a b w : V) (ha : a ∉ F) (hb : b �
       rw [this, zero_mul]
   · intro hb'; exact absurd (Finset.mem_univ b) hb'
 
+/-- `P x (k + 2)` is the determinant of a path on `k` vertices. -/
+noncomputable def P (x : ℝ) : ℕ → ℝ
+  | 0 => 1
+  | 1 => 0
+  | (n + 2) => x * P x (n + 1) + P x n
+
+lemma P_two (x : ℝ) : P x 2 = 1 := by simp [P]
+lemma P_step (x : ℝ) (n : ℕ) : P x (n + 2) = x * P x (n + 1) + P x n := rfl
+
+/-- `S` is `K` with a path of `k` further vertices attached at `v`; `a` is the free end. -/
+inductive Tail (K : Finset V) (v : V) : Finset V → V → ℕ → Prop
+  | nil : v ∈ K → Tail K v K v 0
+  | cons {S : Finset V} {b : V} {k : ℕ} (a : V) : Tail K v S b k → a ∉ S → G.Adj a b →
+      (∀ w ∈ S, G.Adj a w → w = b) → Tail K v (insert a S) a (k + 1)
+
+variable {G}
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Tail.v_mem {K S : Finset V} {v a : V} {k : ℕ} (h : Tail G K v S a k) : v ∈ K := by
+  induction h with
+  | nil h => exact h
+  | cons a _ _ _ _ ih => exact ih
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Tail.sub {K S : Finset V} {v a : V} {k : ℕ} (h : Tail G K v S a k) : K ⊆ S := by
+  induction h with
+  | nil h => exact subset_rfl
+  | cons a _ _ _ _ ih => exact ih.trans (Finset.subset_insert _ _)
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Tail.a_mem {K S : Finset V} {v a : V} {k : ℕ} (h : Tail G K v S a k) : a ∈ S := by
+  cases h with
+  | nil h => exact h
+  | cons a _ _ _ _ => exact Finset.mem_insert_self _ _
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Tail.card {K S : Finset V} {v a : V} {k : ℕ} (h : Tail G K v S a k) :
+    S.card = K.card + k := by
+  induction h with
+  | nil h => rfl
+  | cons a _ ha _ _ ih => rw [Finset.card_insert_of_notMem ha, ih]; ring
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Tail.zero {K S : Finset V} {v a : V} (h : Tail G K v S a 0) : a = v ∧ S = K := by
+  cases h with
+  | nil h => exact ⟨rfl, rfl⟩
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Tail.a_notMem {K S : Finset V} {v a : V} {k : ℕ} (h : Tail G K v S a k) (hk : k ≠ 0) :
+    a ∉ K := by
+  cases h with
+  | nil h => exact absurd rfl hk
+  | cons a h ha _ _ => exact fun h' => ha (h.sub h')
+
+lemma Tail.det {x : ℝ} (hx : 0 < x) {K S : Finset V} {v a : V} {k : ℕ} (h : Tail G K v S a k) :
+    D G x S = P x (k + 2) * D G x K + P x (k + 1) * D G x (K.erase v) ∧
+    D G x (S.erase a) = P x (k + 1) * D G x K + P x k * D G x (K.erase v) := by
+  induction h with
+  | nil h => simp [P]
+  | @cons S b k a h ha hab hu ih =>
+    have e : (insert a S).erase a = S := Finset.erase_insert ha
+    constructor
+    · rw [D_pendant G hx (insert a S) a b (Finset.mem_insert_self _ _)
+        (Finset.mem_insert_of_mem h.a_mem) hab ?_, e, ih.1, ih.2, P_step x (k + 1), P_step x k]
+      · push_cast; ring
+      · intro w hw hadj
+        rcases Finset.mem_insert.1 hw with rfl | hw
+        · exact absurd hadj (G.loopless.irrefl _)
+        · exact hu w hw hadj
+    · rw [e, ih.1]
+
+lemma Tail.det_erase {x : ℝ} (hx : 0 < x) {K S : Finset V} {v a : V} {k : ℕ}
+    (h : Tail G K v S a k) :
+    D G x (S.erase v) = P x (k + 2) * D G x (K.erase v) ∧
+    (k ≠ 0 → D G x ((S.erase v).erase a) = P x (k + 1) * D G x (K.erase v)) := by
+  induction h with
+  | nil h => simp [P]
+  | @cons S b k a h ha hab hu ih =>
+    have hav : a ≠ v := by rintro rfl; exact ha (h.sub h.v_mem)
+    have e : (insert a S).erase v = insert a (S.erase v) := Finset.erase_insert_of_ne hav
+    have ha' : a ∉ S.erase v := fun h' => ha (Finset.mem_of_mem_erase h')
+    have e' : (insert a (S.erase v)).erase a = S.erase v := Finset.erase_insert ha'
+    refine ⟨?_, fun _ => by rw [e, e', ih.1]⟩
+    rw [e]
+    by_cases hk : k = 0
+    · subst hk
+      obtain ⟨rfl, rfl⟩ := h.zero
+      rw [D_isolated G x _ a (Finset.mem_insert_self _ _), e']
+      · simp [P]
+      · intro w hw hadj
+        rcases Finset.mem_insert.1 hw with rfl | hw
+        · exact absurd hadj (G.loopless.irrefl _)
+        · exact (Finset.mem_erase.1 hw).1 (hu w (Finset.mem_of_mem_erase hw) hadj)
+    · have hbv : b ≠ v := by rintro rfl; exact h.a_notMem hk h.v_mem
+      rw [D_pendant G hx _ a b (Finset.mem_insert_self _ _)
+        (Finset.mem_insert_of_mem (Finset.mem_erase.2 ⟨hbv, h.a_mem⟩)) hab ?_, e', ih.1, ih.2 hk,
+        P_step x (k + 1)]
+      · push_cast; ring
+      · intro w hw hadj
+        rcases Finset.mem_insert.1 hw with rfl | hw
+        · exact absurd hadj (G.loopless.irrefl _)
+        · exact hu w (Finset.mem_of_mem_erase hw) hadj
+
+lemma Tail.adj {x : ℝ} {K S : Finset V} {v a : V} {k : ℕ} (h : Tail G K v S a k) (w : V)
+    (hw : w ∈ K) :
+    (M G x S).adjugate a w = (-Complex.I) ^ k * (M G x K).adjugate v w := by
+  induction h with
+  | nil h => simp
+  | @cons S b k a h ha hab hu ih =>
+    rw [adj_pendant G x S a b w ha h.a_mem hab hu (by rintro rfl; exact ha (h.sub hw)), ih, pow_succ]
+    ring
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Tail.extend {K S : Finset V} {v a : V} {k : ℕ} (h : Tail G K v S a k) (w : V) (hw : w ∉ S)
+    (hn : ∀ i ∈ S, i ∉ K → ¬ G.Adj i w) : Tail G (insert w K) v (insert w S) a k := by
+  induction h with
+  | nil h => exact Tail.nil (Finset.mem_insert_of_mem h)
+  | @cons S b k a h ha hab hu ih =>
+    have hwa : w ≠ a := by rintro rfl; exact hw (Finset.mem_insert_self _ _)
+    rw [Finset.insert_comm]
+    refine Tail.cons a (ih (fun h' => hw (Finset.mem_insert_of_mem h'))
+      (fun i hi => hn i (Finset.mem_insert_of_mem hi))) ?_ hab ?_
+    · simp [hwa.symm, ha]
+    · intro i hi hadj
+      rcases Finset.mem_insert.1 hi with rfl | hi
+      · exact absurd hadj (hn a (Finset.mem_insert_self _ _) (fun h' => ha (h.sub h')))
+      · exact hu i hi hadj
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Tail.swap {J K S : Finset V} {v a b : V} {k l : ℕ} (h : Tail G K v S a k)
+    (h' : Tail G J v K b l) : ∃ K', Tail G K' v S b l ∧ Tail G J v K' a k := by
+  induction h with
+  | nil h => exact ⟨J, h', Tail.nil h'.v_mem⟩
+  | @cons S c k a h ha hab hu ih =>
+    obtain ⟨K', h1, h2⟩ := ih
+    refine ⟨insert a K', h1.extend a ha ?_, Tail.cons a h2 (fun h3 => ha (h1.sub h3)) hab
+      (fun w hw => hu w (h1.sub hw))⟩
+    intro i hi hiK hadj
+    exact hiK (hu i hi hadj.symm ▸ h2.a_mem)
+
+lemma D_single (x : ℝ) (z : V) : D G x {z} = x := by
+  rw [D_isolated G x {z} z (Finset.mem_singleton_self z)]
+  · rw [Finset.erase_singleton, D_empty, mul_one]
+  · intro w hw hadj
+    rw [Finset.mem_singleton.1 hw] at hadj
+    exact G.loopless.irrefl _ hadj
+
+/-- Determinant of a cycle on `k + 2` vertices: vertex `u` and a path from `a` to `z`. -/
+lemma cycle_det {x : ℝ} (hx : 0 < x) {S : Finset V} {u a z : V} {k : ℕ}
+    (h : Tail G {z} z S a k) (hu : u ∉ S) (haz : a ≠ z)
+    (hN : ∀ w ∈ S, G.Adj u w ↔ w = a ∨ w = z) :
+    D G x (insert u S) = x * P x (k + 3) + 2 * P x (k + 2) + 2 * (-Complex.I) ^ k := by
+  have hzS : z ∈ S := h.sub (Finset.mem_singleton_self z)
+  have hk : k ≠ 0 := by rintro rfl; exact haz h.zero.1
+  have hf : S.filter (G.Adj u) = {a, z} := by
+    ext w
+    simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨h1, h2⟩; exact (hN w h1).1 h2
+    · rintro (rfl | rfl)
+      · exact ⟨h.a_mem, (hN _ h.a_mem).2 (Or.inl rfl)⟩
+      · exact ⟨hzS, (hN _ hzS).2 (Or.inr rfl)⟩
+  have e1 := h.det hx
+  have e2 := h.det_erase hx
+  rw [D_single, Finset.erase_singleton, D_empty] at e1
+  rw [Finset.erase_singleton, D_empty] at e2
+  have e3 := h.adj (x := x) z (Finset.mem_singleton_self z)
+  rw [adj_diag, Finset.erase_singleton, D_empty, mul_one] at e3
+  rw [D_vertex G x S u hu, hf, Finset.sum_pair haz, Finset.sum_pair haz, Finset.sum_pair haz,
+    adj_diag, adj_diag, adj_symm G x S z a, e3, e1.1, e1.2, e2.1, P_step x (k + 1), P_step x k]
+  push_cast
+  ring
+
+/-- Three paths from `a`, `b`, `c` meeting at `v`. -/
+def Spider (G : SimpleGraph V) (v : V) (F : Finset V) (a b c : V) (k l m : ℕ) : Prop :=
+  ∃ K₁ K₂, Tail G K₁ v F a k ∧ Tail G K₂ v K₁ b l ∧ Tail G {v} v K₂ c m
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Spider.rot1 {v : V} {F : Finset V} {a b c : V} {k l m : ℕ} (h : Spider G v F a b c k l m) :
+    Spider G v F b a c l k m := by
+  obtain ⟨K₁, K₂, h1, h2, h3⟩ := h
+  obtain ⟨K', h4, h5⟩ := h1.swap h2
+  exact ⟨K', K₂, h4, h5, h3⟩
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Spider.rot2 {v : V} {F : Finset V} {a b c : V} {k l m : ℕ} (h : Spider G v F a b c k l m) :
+    Spider G v F a c b k m l := by
+  obtain ⟨K₁, K₂, h1, h2, h3⟩ := h
+  obtain ⟨K', h4, h5⟩ := h2.swap h3
+  exact ⟨K₁, K', h1, h4, h5⟩
+
+lemma Spider.vals {x : ℝ} (hx : 0 < x) {v : V} {F : Finset V} {a b c : V} {k l m : ℕ}
+    (h : Spider G v F a b c k l m) :
+    D G x F = P x (k + 2) * (P x (l + 2) * P x (m + 3) + P x (l + 1) * P x (m + 2))
+        + P x (k + 1) * (P x (l + 2) * P x (m + 2)) ∧
+    D G x (F.erase a) = P x (k + 1) * (P x (l + 2) * P x (m + 3) + P x (l + 1) * P x (m + 2))
+        + P x k * (P x (l + 2) * P x (m + 2)) ∧
+    (M G x F).adjugate a b = (-Complex.I) ^ (k + l) * P x (m + 2) := by
+  obtain ⟨K₁, K₂, h1, h2, h3⟩ := h
+  have e1 := h1.det hx
+  have e2 := h2.det hx
+  have e2' := h2.det_erase hx
+  have e3 := h3.det hx
+  have e3' := h3.det_erase hx
+  rw [D_single, Finset.erase_singleton, D_empty] at e3
+  rw [Finset.erase_singleton, D_empty] at e3'
+  have e4 := h1.adj (x := x) b h2.a_mem
+  rw [adj_symm, h2.adj v h2.v_mem, adj_diag, e3'.1] at e4
+  have e5 : (P x (m + 3) : ℂ) = P x (m + 2) * x + P x (m + 1) * 1 := by
+    rw [P_step x (m + 1)]; push_cast; ring
+  refine ⟨?_, ?_, ?_⟩
+  · rw [e1.1, e2'.1, e2.1, e3.1, e3'.1, e5]; ring
+  · rw [e1.2, e2'.1, e2.1, e3.1, e3'.1, e5]; ring
+  · rw [e4, pow_add]; ring
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Spider.card {v : V} {F : Finset V} {a b c : V} {k l m : ℕ} (h : Spider G v F a b c k l m) :
+    F.card = k + l + m + 1 := by
+  obtain ⟨K₁, K₂, h1, h2, h3⟩ := h
+  rw [h1.card, h2.card, h3.card, Finset.card_singleton]; ring
+
+/-- Determinant of a theta graph whose three paths have `k`, `l`, `m` inner vertices. -/
+lemma theta_det {x : ℝ} (hx : 0 < x) {F : Finset V} {u v a b c : V} {k l m : ℕ}
+    (h : Spider G v F a b c k l m) (hu : u ∉ F) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (hf : F.filter (G.Adj u) = {a, b, c}) :
+    D G x (insert u F) =
+      ((x ^ 2 * (P x (k + 2) * P x (l + 2) * P x (m + 2))
+        + 2 * x * (P x (k + 1) * P x (l + 2) * P x (m + 2) + P x (k + 2) * P x (l + 1) * P x (m + 2)
+          + P x (k + 2) * P x (l + 2) * P x (m + 1))
+        + 2 * (P x (k + 1) * P x (l + 1) * P x (m + 2) + P x (k + 1) * P x (l + 2) * P x (m + 1)
+          + P x (k + 2) * P x (l + 1) * P x (m + 1))
+        + (P x k * P x (l + 2) * P x (m + 2) + P x (k + 2) * P x l * P x (m + 2)
+          + P x (k + 2) * P x (l + 2) * P x m) : ℝ) : ℂ)
+      + 2 * ((-Complex.I) ^ (k + l) * P x (m + 2) + (-Complex.I) ^ (k + m) * P x (l + 2)
+          + (-Complex.I) ^ (l + m) * P x (k + 2)) := by
+  have v1 := h.vals hx
+  have v2 := h.rot1.vals hx
+  have v3 := h.rot2.vals hx
+  have v4 := h.rot2.rot1.vals hx
+  have v5 := h.rot1.rot2.vals hx
+  have hb' : a ∉ ({b, c} : Finset V) := by simp [hab, hac]
+  rw [D_vertex G x F u hu, hf]
+  simp only [Finset.sum_insert hb', Finset.sum_pair hbc]
+  rw [adj_diag, adj_diag, adj_diag, adj_symm G x F b a, adj_symm G x F c a, adj_symm G x F c b,
+    v1.2.2, v3.2.2, v5.2.2, v1.1, v1.2.1, v2.2.1, v4.2.1, P_step x (m + 1), P_step x (l + 1),
+    P_step x m, P_step x l, P_step x k]
+  push_cast
+  ring
+
+variable (G)
+
+/-- Degree inside `F`. -/
+def deg (F : Finset V) (w : V) : ℕ := (F.filter (G.Adj w)).card
+
+variable {G}
+
+omit [Fintype V] in
+lemma deg_erase {F : Finset V} {a w : V} (ha : a ∈ F) (h : G.Adj w a) :
+    deg G (F.erase a) w + 1 = deg G F w := by
+  unfold deg
+  rw [Finset.filter_erase]
+  exact Finset.card_erase_add_one (Finset.mem_filter.2 ⟨ha, h⟩)
+
+omit [Fintype V] in
+lemma deg_erase' {F : Finset V} {a w : V} (h : ¬ G.Adj w a) :
+    deg G (F.erase a) w = deg G F w := by
+  unfold deg
+  rw [Finset.filter_erase, Finset.erase_eq_of_notMem (by simp [h])]
+
+omit [Fintype V] [DecidableEq V] in
+lemma deg_mono {F F' : Finset V} (h : F ⊆ F') (w : V) : deg G F w ≤ deg G F' w :=
+  Finset.card_le_card (Finset.filter_subset_filter _ h)
+
+omit [Fintype V] [DecidableEq V] in
+lemma deg_le_one {F : Finset V} {a b w : V} (h : deg G F a ≤ 1) (hb : b ∈ F) (hab : G.Adj a b)
+    (hw : w ∈ F) (haw : G.Adj a w) : w = b :=
+  Finset.card_le_one.1 h w (Finset.mem_filter.2 ⟨hw, haw⟩) b (Finset.mem_filter.2 ⟨hb, hab⟩)
+
+omit [Fintype V] [DecidableEq V] in
+lemma deg_eq_zero {F : Finset V} {a : V} (h : ∀ b ∈ F, ¬ G.Adj a b) : deg G F a = 0 := by
+  unfold deg
+  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  exact fun b hb => h b hb
+
+omit [Fintype V] in
+/-- Follow the path that starts at `a`: it either reaches `v`, or it ends at some `z`. -/
+lemma trace (v : V) (F : Finset V) : ∀ a ∈ F, (∀ w ∈ F, w ≠ v → deg G F w ≤ 2) →
+    (a = v ∨ deg G F a ≤ 1) →
+    (∃ K k, Tail G K v F a k) ∨
+    (∃ z Q k, Q ⊆ F ∧ v ∉ Q ∧ Tail G {z} z Q a k ∧ (∀ i ∈ Q, ∀ j ∈ F, j ∉ Q → ¬ G.Adj i j) ∧
+      deg G F z ≤ 1 ∧ (k = 0 → deg G F z = 0)) := by
+  induction F using Finset.strongInduction with
+  | H F ih =>
+    intro a ha hdeg hav
+    by_cases hv : a = v
+    · subst hv
+      exact Or.inl ⟨F, 0, Tail.nil ha⟩
+    have ha1 : deg G F a ≤ 1 := hav.resolve_left hv
+    by_cases hb : ∃ b ∈ F, G.Adj a b
+    · obtain ⟨b, hbF, hab⟩ := hb
+      have hbF' : b ∈ F.erase a := Finset.mem_erase.2 ⟨hab.ne', hbF⟩
+      have huniq : ∀ w ∈ F, G.Adj a w → w = b := fun w hw haw => deg_le_one ha1 hbF hab hw haw
+      have hF : insert a (F.erase a) = F := Finset.insert_erase ha
+      have hna : a ∉ F.erase a := Finset.notMem_erase a F
+      have h1 : b = v ∨ deg G (F.erase a) b ≤ 1 := by
+        by_cases hbv : b = v
+        · exact Or.inl hbv
+        · have := deg_erase ha hab.symm
+          have := hdeg b hbF hbv
+          right; omega
+      rcases ih _ (Finset.erase_ssubset ha) b hbF'
+        (fun w hw hwv => (deg_mono (Finset.erase_subset _ _) w).trans
+          (hdeg w (Finset.mem_of_mem_erase hw) hwv)) h1 with ⟨K, k, hT⟩ | ⟨z, Q, k, hQ, hvQ, hT, hno, hz, hz0⟩
+      · left
+        refine ⟨K, k + 1, ?_⟩
+        rw [← hF]
+        exact Tail.cons a hT hna hab (fun w hw => huniq w (Finset.mem_of_mem_erase hw))
+      · right
+        have haQ : a ∉ Q := fun h => hna (hQ h)
+        have hzQ : z ∈ Q := hT.sub (Finset.mem_singleton_self z)
+        refine ⟨z, insert a Q, k + 1, ?_, ?_, ?_, ?_, ?_, ?_⟩
+        · exact Finset.insert_subset ha (hQ.trans (Finset.erase_subset _ _))
+        · simp only [Finset.mem_insert, not_or]
+          exact ⟨fun h => hv h.symm, hvQ⟩
+        · exact Tail.cons a hT haQ hab
+            (fun w hw => huniq w (Finset.mem_of_mem_erase (hQ hw)))
+        · intro i hi j hj hjQ hadj
+          have hja : j ≠ a := by rintro rfl; exact hjQ (Finset.mem_insert_self _ _)
+          have hjQ' : j ∉ Q := fun h => hjQ (Finset.mem_insert_of_mem h)
+          rcases Finset.mem_insert.1 hi with rfl | hi
+          · exact hjQ' (huniq j hj hadj ▸ hT.a_mem)
+          · exact hno i hi j (Finset.mem_erase.2 ⟨hja, hj⟩) hjQ' hadj
+        · by_cases hk : k = 0
+          · have h0 := hz0 hk
+            by_cases hza : G.Adj z a
+            · have := deg_erase ha hza; omega
+            · have := deg_erase' (F := F) hza; omega
+          · have hzb : z ≠ b := by
+              rintro rfl; exact hT.a_notMem hk (Finset.mem_singleton_self z)
+            have hza : ¬ G.Adj z a := fun h =>
+              hzb (huniq z (Finset.mem_of_mem_erase (hQ hzQ)) h.symm)
+            have := deg_erase' (F := F) hza; omega
+        · intro h; omega
+    · right
+      have hb' : ∀ b ∈ F, ¬ G.Adj a b := fun b hb1 hb2 => hb ⟨b, hb1, hb2⟩
+      have h0 := deg_eq_zero hb'
+      refine ⟨a, {a}, 0, by simpa using ha, by simpa using fun h : v = a => hv h.symm,
+        Tail.nil (Finset.mem_singleton_self a), ?_, by omega, fun _ => h0⟩
+      intro i hi j hj _ hadj
+      rw [Finset.mem_singleton.1 hi] at hadj
+      exact hb' j hj hadj
+
 end Bicyclic
