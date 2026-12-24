@@ -44,6 +44,6 @@ jobs:
           printf 'import OMAReductions.R_%s_R1\n#print axioms OMA.R_%s_R1.main\n#check @OMA.R_%s_R1.main\n' $N $N $N > ax.lean
           lean ax.lean > ../out/2-axioms.txt 2>&1; echo "exit $?" >> ../out/2-axioms.txt
           cd ..
-          for f in src/extra/*.lean; do [ -e "$f" ] || continue; b=$(basename "$f" .lean); (cd mods; timeout 2400 lean "../$f" > "../out/3-$b.txt" 2>&1; echo "exit $?" >> "../out/3-$b.txt"); done
+          (cd mods; ls ../wip/*.lean 2>/dev/null | xargs -P 4 -I{} sh -c 'f={}; b=$(basename $f .lean); s=$(date +%s); timeout 2400 lean "$f" > ../out/3-$b.txt 2>&1; echo "exit $? time $(( $(date +%s) - s ))s" >> ../out/3-$b.txt')
           for f in out/*.txt; do echo "== $f"; head -c 14000 "$f"; echo; done; echo "== END"
           ! grep -L '^exit 0' out/0-statement.txt out/1-reduction.txt | grep .
