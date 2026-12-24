@@ -714,7 +714,7 @@ lemma Spider.vals {x : ℝ} (hx : 0 < x) {v : V} {F : Finset V} {a b c : V} {k l
   rw [D_single, Finset.erase_singleton, D_empty] at e3
   rw [Finset.erase_singleton, D_empty] at e3'
   have e4 := h1.adj (x := x) b h2.a_mem
-  rw [adj_symm, h2.adj v h2.v_mem, adj_diag, e3'.1] at e4
+  rw [adj_symm G x K₁ v b, h2.adj v h2.v_mem, adj_diag, e3'.1] at e4
   have e5 : (P x (m + 3) : ℂ) = P x (m + 2) * x + P x (m + 1) * 1 := by
     rw [P_step x (m + 1)]; push_cast; ring
   refine ⟨?_, ?_, ?_⟩
@@ -858,5 +858,267 @@ lemma trace (v : V) (F : Finset V) : ∀ a ∈ F, (∀ w ∈ F, w ≠ v → deg 
       intro i hi j hj _ hadj
       rw [Finset.mem_singleton.1 hi] at hadj
       exact hb' j hj hadj
+
+/-! ### Counting edges -/
+
+variable (G)
+
+/-- Twice the number of edges inside `S`. -/
+def W (S : Finset V) : ℕ := ∑ w ∈ S, deg G S w
+
+/-- `C` is connected, stated through cuts. -/
+def Conn (C : Finset V) : Prop :=
+  ∀ A ⊆ C, A.Nonempty → A ≠ C → ∃ i ∈ A, ∃ j ∈ C, j ∉ A ∧ G.Adj i j
+
+variable {G}
+
+omit [Fintype V] in
+lemma deg_union {S T : Finset V} (hd : Disjoint S T) (w : V) :
+    deg G (S ∪ T) w = deg G S w + deg G T w := by
+  unfold deg
+  rw [Finset.filter_union, Finset.card_union_of_disjoint (Finset.disjoint_filter_filter hd)]
+
+omit [Fintype V] in
+lemma cross_symm (S T : Finset V) : ∑ i ∈ S, deg G T i = ∑ j ∈ T, deg G S j := by
+  simp only [deg, Finset.card_filter]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
+  simp only [G.adj_comm]
+
+omit [Fintype V] in
+lemma W_union {S T : Finset V} (hd : Disjoint S T) :
+    W G (S ∪ T) = W G S + W G T + 2 * ∑ j ∈ T, deg G S j := by
+  unfold W
+  rw [Finset.sum_union hd]
+  simp only [deg_union hd, Finset.sum_add_distrib]
+  rw [cross_symm S T]
+  ring
+
+omit [Fintype V] in
+lemma W_insert {S : Finset V} {w : V} (hw : w ∉ S) : W G (insert w S) = W G S + 2 * deg G S w := by
+  have hd : Disjoint S {w} := Finset.disjoint_singleton_right.2 hw
+  have h1 : insert w S = S ∪ {w} := by rw [Finset.union_comm]; rfl
+  have h2 : W G {w} = 0 := by
+    unfold W
+    rw [Finset.sum_singleton]
+    exact deg_eq_zero (fun b hb h => G.loopless.irrefl _ (Finset.mem_singleton.1 hb ▸ h))
+  rw [h1, W_union hd, h2, Finset.sum_singleton]; ring
+
+omit [Fintype V] in
+lemma W_even (S : Finset V) : Even (W G S) := by
+  induction S using Finset.induction_on with
+  | empty => simp [W]
+  | insert a S ha ih => rw [W_insert ha]; exact ih.add (even_two_mul _)
+
+omit [Fintype V] [DecidableEq V] in
+lemma deg_pos {S : Finset V} {i w : V} (hi : i ∈ S) (h : G.Adj w i) : 1 ≤ deg G S w :=
+  Finset.card_pos.2 ⟨i, Finset.mem_filter.2 ⟨hi, h⟩⟩
+
+omit [Fintype V] in
+lemma W_union_ge {S T : Finset V} (hd : Disjoint S T) {i j : V} (hi : i ∈ S) (hj : j ∈ T)
+    (h : G.Adj i j) : W G S + W G T + 2 ≤ W G (S ∪ T) := by
+  rw [W_union hd]
+  have h1 : deg G S j ≤ ∑ j ∈ T, deg G S j :=
+    Finset.single_le_sum (f := fun j => deg G S j) (fun _ _ => Nat.zero_le _) hj
+  have h2 := deg_pos hi h.symm
+  omega
+
+/-- Growing a set inside a connected graph never lowers the number of independent cycles. -/
+lemma excess_mono (hc : Conn G Finset.univ) (S : Finset V) (hS : S.Nonempty) :
+    W G S + 2 * Fintype.card V ≤ W G Finset.univ + 2 * S.card := by
+  induction h : Fintype.card V - S.card generalizing S with
+  | zero =>
+    have h1 : S = Finset.univ :=
+      Finset.eq_univ_of_card S (le_antisymm (Finset.card_le_univ S) (by omega))
+    rw [h1, Finset.card_univ]
+  | succ m ih =>
+    have hne : S ≠ Finset.univ := by rintro rfl; rw [Finset.card_univ] at h; omega
+    obtain ⟨i, hi, w, _, hw, hadj⟩ := hc S (Finset.subset_univ S) hS hne
+    have h1 := ih (insert w S) (Finset.insert_nonempty _ _) (by
+      rw [Finset.card_insert_of_notMem hw]; omega)
+    rw [W_insert hw, Finset.card_insert_of_notMem hw] at h1
+    have h2 := deg_pos hi hadj.symm
+    omega
+
+lemma excess_two (hc : Conn G Finset.univ) (hE : W G Finset.univ ≤ 2 * Fintype.card V + 2)
+    (S T : Finset V) (hS : S.Nonempty) (hT : T.Nonempty) (hd : Disjoint S T) :
+    W G S + W G T ≤ 2 * S.card + 2 * T.card := by
+  induction h : Fintype.card V - S.card generalizing S with
+  | zero =>
+    have h1 : S = Finset.univ :=
+      Finset.eq_univ_of_card S (le_antisymm (Finset.card_le_univ S) (by omega))
+    obtain ⟨t, ht⟩ := hT
+    exact absurd (h1 ▸ Finset.mem_univ t) (Finset.disjoint_right.1 hd ht)
+  | succ m ih =>
+    have hne : S ≠ Finset.univ := by rintro rfl; rw [Finset.card_univ] at h; omega
+    obtain ⟨i, hi, w, _, hw, hadj⟩ := hc S (Finset.subset_univ S) hS hne
+    by_cases hwT : w ∈ T
+    · have h1 := W_union_ge hd hi hwT hadj
+      have h2 := excess_mono hc (S ∪ T) (hS.mono Finset.subset_union_left)
+      rw [Finset.card_union_of_disjoint hd] at h2
+      omega
+    · have h1 := ih (insert w S) (Finset.insert_nonempty _ _)
+        (Finset.disjoint_insert_left.2 ⟨hwT, hd⟩) (by
+        rw [Finset.card_insert_of_notMem hw]; omega)
+      rw [W_insert hw, Finset.card_insert_of_notMem hw] at h1
+      have h2 := deg_pos hi hadj.symm
+      omega
+
+lemma excess_three (hc : Conn G Finset.univ) (hE : W G Finset.univ ≤ 2 * Fintype.card V + 2)
+    (S T U : Finset V) (hS : S.Nonempty) (hT : T.Nonempty) (hU : U.Nonempty) (hST : Disjoint S T)
+    (hSU : Disjoint S U) (hTU : Disjoint T U) :
+    W G S + W G T + W G U + 2 ≤ 2 * S.card + 2 * T.card + 2 * U.card := by
+  induction h : Fintype.card V - S.card generalizing S with
+  | zero =>
+    have h1 : S = Finset.univ :=
+      Finset.eq_univ_of_card S (le_antisymm (Finset.card_le_univ S) (by omega))
+    obtain ⟨t, ht⟩ := hT
+    exact absurd (h1 ▸ Finset.mem_univ t) (Finset.disjoint_right.1 hST ht)
+  | succ m ih =>
+    have hne : S ≠ Finset.univ := by rintro rfl; rw [Finset.card_univ] at h; omega
+    obtain ⟨i, hi, w, _, hw, hadj⟩ := hc S (Finset.subset_univ S) hS hne
+    by_cases hwT : w ∈ T
+    · have h1 := W_union_ge hST hi hwT hadj
+      have h2 := excess_two hc hE (S ∪ T) U (hS.mono Finset.subset_union_left) hU
+        (Finset.disjoint_union_left.2 ⟨hSU, hTU⟩)
+      rw [Finset.card_union_of_disjoint hST] at h2
+      omega
+    · by_cases hwU : w ∈ U
+      · have h1 := W_union_ge hSU hi hwU hadj
+        have h2 := excess_two hc hE (S ∪ U) T (hS.mono Finset.subset_union_left) hT
+          (Finset.disjoint_union_left.2 ⟨hST, hTU.symm⟩)
+        rw [Finset.card_union_of_disjoint hSU] at h2
+        omega
+      · have h1 := ih (insert w S) (Finset.insert_nonempty _ _)
+          (Finset.disjoint_insert_left.2 ⟨hwT, hST⟩) (Finset.disjoint_insert_left.2 ⟨hwU, hSU⟩) (by
+          rw [Finset.card_insert_of_notMem hw]; omega)
+        rw [W_insert hw, Finset.card_insert_of_notMem hw] at h1
+        have h2 := deg_pos hi hadj.symm
+        omega
+
+lemma conn_of_connected (h : G.Connected) : Conn G Finset.univ := by
+  intro A _ ⟨a, ha⟩ hne
+  by_contra hcon
+  apply hne
+  rw [Finset.eq_univ_iff_forall]
+  intro b
+  obtain ⟨p⟩ := h.preconnected a b
+  induction p with
+  | nil => exact ha
+  | @cons u v w huv p ih =>
+    refine ih ?_
+    by_contra hv
+    exact hcon ⟨u, ha, v, Finset.mem_univ v, hv, huv⟩
+
+lemma W_univ {n : ℕ} (H : SimpleGraph (Fin n)) [DecidableRel H.Adj] {m : ℕ}
+    (h : H.edgeSet.ncard = m) : W H Finset.univ = 2 * m := by
+  have h1 : ∀ v, deg H Finset.univ v = H.degree v := by
+    intro v
+    rw [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter]
+    rfl
+  unfold W
+  simp only [h1]
+  rw [H.sum_degrees_eq_twice_card_edges, ← h, ← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset]
+
+/-! ### Two-colourings and parity -/
+
+/-- `χ` is a proper two-colouring on `S`. -/
+def Proper (G : SimpleGraph V) (χ : V → Bool) (S : Finset V) : Prop :=
+  ∀ i ∈ S, ∀ j ∈ S, G.Adj i j → χ i ≠ χ j
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Proper.insert {χ : V → Bool} {S : Finset V} (h : Proper G χ S) {w : V} (hw : w ∉ S) (t : Bool)
+    (ht : ∀ i ∈ S, G.Adj w i → χ i = !t) : Proper G (Function.update χ w t) (insert w S) := by
+  have hne : ∀ i ∈ S, i ≠ w := by rintro i hi rfl; exact hw hi
+  intro i hi j hj hadj
+  rcases Finset.mem_insert.1 hi with rfl | hi <;> rcases Finset.mem_insert.1 hj with rfl | hj
+  · exact absurd hadj (G.loopless.irrefl _)
+  · rw [Function.update_self, Function.update_of_ne (hne j hj), ht j hj hadj]
+    cases t <;> simp
+  · rw [Function.update_self, Function.update_of_ne (hne i hi), ht i hi hadj.symm]
+    cases t <;> simp
+  · rw [Function.update_of_ne (hne i hi), Function.update_of_ne (hne j hj)]
+    exact h i hi j hj hadj
+
+lemma color_ext (hc : Conn G Finset.univ) (S : Finset V) (hS : S.Nonempty) (χ : V → Bool)
+    (hχ : Proper G χ S) (hW : W G Finset.univ + 2 * S.card ≤ W G S + 2 * Fintype.card V) :
+    ∃ χ', Proper G χ' Finset.univ := by
+  induction h : Fintype.card V - S.card generalizing S χ with
+  | zero =>
+    have h1 : S = Finset.univ :=
+      Finset.eq_univ_of_card S (le_antisymm (Finset.card_le_univ S) (by omega))
+    exact ⟨χ, h1 ▸ hχ⟩
+  | succ m ih =>
+    have hne : S ≠ Finset.univ := by rintro rfl; rw [Finset.card_univ] at h; omega
+    obtain ⟨i, hi, w, _, hw, hadj⟩ := hc S (Finset.subset_univ S) hS hne
+    have h1 := excess_mono hc (insert w S) (Finset.insert_nonempty _ _)
+    have h2 := deg_pos hi hadj.symm
+    have h3 := Finset.card_insert_of_notMem hw
+    have h4 := W_insert (G := G) hw
+    have h5 : deg G S w ≤ 1 := by omega
+    refine ih (insert w S) (Finset.insert_nonempty _ _) (Function.update χ w (!χ i))
+      (hχ.insert hw _ ?_) (by omega) (by omega)
+    intro j hj hwj
+    rw [deg_le_one h5 hi hadj.symm hj hwj, Bool.not_not]
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Tail.color {K S : Finset V} {v a : V} {k : ℕ} (h : Tail G K v S a k) (χ : V → Bool)
+    (hχ : Proper G χ K) : ∃ χ', (∀ w ∈ K, χ' w = χ w) ∧ Proper G χ' S ∧
+      χ' a = (if Even k then χ v else !χ v) := by
+  induction h with
+  | nil h => exact ⟨χ, fun _ _ => rfl, hχ, by simp⟩
+  | @cons S b k a h ha hab hu ih =>
+    obtain ⟨χ', h1, h2, h3⟩ := ih
+    refine ⟨Function.update χ' a (!χ' b), ?_, h2.insert ha _ ?_, ?_⟩
+    · intro w hw
+      rw [Function.update_of_ne (by rintro rfl; exact ha (h.sub hw)), h1 w hw]
+    · intro i hi hai
+      rw [hu i hi hai, Bool.not_not]
+    · rw [Function.update_self, h3]
+      by_cases hk : Even k
+      · have : ¬ Even (k + 1) := by simpa [Nat.even_add_one] using hk
+        simp [hk, this]
+      · have : Even (k + 1) := by simpa [Nat.even_add_one] using hk
+        simp [hk, this]
+
+omit [Fintype V] in
+/-- A walk that avoids the edge `pq` alternates colours if the colouring is proper off `pq`. -/
+lemma walk_parity {χ : V → Bool} {p q : V}
+    (hχ : ∀ i j, G.Adj i j → s(i, j) ≠ s(p, q) → χ i ≠ χ j) {i j : V} (w : G.Walk i j)
+    (hw : s(p, q) ∉ w.edges) : χ j = (if Even w.length then χ i else !χ i) := by
+  induction w with
+  | nil => simp
+  | @cons u v t huv w ih =>
+    rw [SimpleGraph.Walk.edges_cons, List.mem_cons, not_or] at hw
+    have h1 := hχ u v huv (fun e => hw.1 e.symm)
+    rw [ih hw.2, SimpleGraph.Walk.length_cons]
+    have h2 : χ v = !χ u := by
+      revert h1; cases χ u <;> cases χ v <;> simp
+    by_cases hk : Even w.length
+    · have : ¬ Even (w.length + 1) := by simpa [Nat.even_add_one] using hk
+      simp [hk, this, h2]
+    · have : Even (w.length + 1) := by simpa [Nat.even_add_one] using hk
+      simp [hk, this, h2]
+
+/-- A proper colouring of everything excludes odd closed walks. -/
+lemma no_odd {χ : V → Bool} (hχ : Proper G χ Finset.univ) {u : V} (c : G.Walk u u)
+    (hc : Odd c.length) : False := by
+  have key : ∀ {i j : V} (w : G.Walk i j), χ j = (if Even w.length then χ i else !χ i) := by
+    intro i j w
+    induction w with
+    | nil => simp
+    | @cons u v t huv w ih =>
+      have h1 := hχ u (Finset.mem_univ _) v (Finset.mem_univ _) huv
+      rw [ih, SimpleGraph.Walk.length_cons]
+      have h2 : χ v = !χ u := by
+        revert h1; cases χ u <;> cases χ v <;> simp
+      by_cases hk : Even w.length
+      · have : ¬ Even (w.length + 1) := by simpa [Nat.even_add_one] using hk
+        simp [hk, this, h2]
+      · have : Even (w.length + 1) := by simpa [Nat.even_add_one] using hk
+        simp [hk, this, h2]
+  have h := key c
+  rw [if_neg (Nat.not_even_iff_odd.2 hc)] at h
+  revert h; cases χ u <;> simp
 
 end Bicyclic
