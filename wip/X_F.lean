@@ -77,7 +77,13 @@ lemma rho_int {N N' : ℕ} {φ : Fin N → E3 → Fin 2 → ℂ} {φ' : Fin N' �
       ‖φ i z.1 σ‖ ^ 2 * ‖φ' j z.2 τ‖ ^ 2 / dist z.1 z.2 := by
     funext z
     unfold density
-    simp only [Finset.sum_mul, Finset.mul_sum, Finset.sum_div]
+    rw [Finset.sum_mul, Finset.sum_div]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.sum_mul, Finset.sum_div]
+    refine Finset.sum_congr rfl fun σ _ => ?_
+    rw [Finset.mul_sum, Finset.sum_div]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [Finset.mul_sum, Finset.sum_div]
   rw [e]
   exact integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun σ _ => integrable_finsetSum _ fun j _ =>
     integrable_finsetSum _ fun τ _ => (coul_pair (h i σ).1 (h' j τ)).1
