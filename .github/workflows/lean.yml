@@ -45,5 +45,8 @@ jobs:
           s=$(date +%s); /usr/bin/time -v lean H3check.lean > ../out/02H3.txt 2>&1; echo "exit $? time $(( $(date +%s) - s ))s" >> ../out/02H3.txt
           grep -v 'linter\|^Hint\|apply\]\|^Note\|^$' ../out/02H3.txt | grep -A6 'error\|axioms\|solution\|Maximum resident\|^exit' > ../out/03H3short.txt
           rm ../out/02H3.txt
+          LEAN_NUM_THREADS=1 /usr/bin/time -v lean -j1 H3check.lean 2>&1 | grep 'Maximum res\|Elapsed' > ../out/04one.txt
+          printf 'import OMAReductions.R_bicyclic_graph_maximal_energy_R1\nimport Mathlib\n' > base.lean; /usr/bin/time -v lean base.lean 2>&1 | grep 'Maximum res\|Elapsed' > ../out/05base.txt
+          lean --profile H3check.lean 2>&1 | grep -E 'took [0-9.]+s' | sort -t' ' -k1 | sed -E 's/^(.*) took ([0-9.]+)s.*/\2 \1/' | sort -rn | head -30 > ../out/06prof.txt; nproc >> ../out/06prof.txt; free -g >> ../out/06prof.txt
           cd ..
           for f in out/*.txt; do echo "== $f"; head -c 14000 "$f"; echo; done; echo "== END"

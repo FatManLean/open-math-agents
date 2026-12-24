@@ -3929,13 +3929,15 @@ theorem main_ineq {n : ℕ} (hn : 14 ≤ n) (he : Even n) (G K : SimpleGraph (Fi
 
 end Bicyclic
 
-open OMA.S_bicyclic_graph_maximal_energy in
-lemma Bicyclic.twoHex_P (n : ℕ) : Bicyclic.TwoHex (P n) := by
+/-- The graph of the problem is two hexagons joined by a path. -/
+lemma twoHex_P (n : ℕ) : Bicyclic.TwoHex (OMA.S_bicyclic_graph_maximal_energy.P n) := by
   intro i j
-  rw [P, SimpleGraph.fromRel_adj, rel, rel, Ne, Fin.ext_iff]
+  rw [OMA.S_bicyclic_graph_maximal_energy.P, SimpleGraph.fromRel_adj,
+    OMA.S_bicyclic_graph_maximal_energy.rel, OMA.S_bicyclic_graph_maximal_energy.rel, Ne,
+    Fin.ext_iff]
 
 theorem OMA.solution : OMA.R_bicyclic_graph_maximal_energy_R1.H3 := by
   intro n hn he G _ _ hconn hcard ⟨u, v, c, d, e, hc, _, hco, hdo, hec, hed⟩ x hx
   rw [Bicyclic.norm_charpoly_eq, Bicyclic.norm_charpoly_eq]
   exact Bicyclic.main_ineq hn he G (OMA.S_bicyclic_graph_maximal_energy.P n)
-    (Bicyclic.twoHex_P n) hconn hcard c d e hc hco hdo hec hed hx
+    (twoHex_P n) hconn hcard c d e hc hco hdo hec hed hx
