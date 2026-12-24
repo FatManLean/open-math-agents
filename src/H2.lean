@@ -512,7 +512,7 @@ lemma weak_mul_coord {f : E3 → ℂ} {g : Fin 3 → E3 → ℂ} (h : IsWeakGrad
     have h2 := h1.mul ((hψ.differentiable one_ne_zero) x).hasFDerivAt
     have h3 : fderiv ℝ (fun x : E3 => ((x m : ℝ) : ℂ) * ψ x) x = _ := h2.fderiv
     rw [h3]
-    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul,
+    simp only [add_apply, smul_apply, smul_eq_mul,
       ContinuousLinearMap.comp_apply]
     congr 1
     by_cases ham : α = m
@@ -573,8 +573,8 @@ theorem closed_shell (u : Fin 5 → E3 → ℝ) (G : Fin 5 → Fin 3 → E3 → 
     (h1 : ∀ k, IsH1 (fun x => (u k x : ℂ)) (fun α x => (G k α x : ℂ)))
     (orth : ∀ k l, ∫ x, u k x * u l x = if k = l then 1 else 0) (Z : ℝ)
     (hint : ∀ k, Integrable fun x => (∑ α, G k α x ^ 2) / 2 - Z / ‖x‖ * u k x ^ 2) :
-    ∃ (φ : Fin 10 → E3 → Fin 2 → ℂ) (g : Fin 10 → Fin 2 → Fin 3 → E3 → ℂ), IsAdmissible φ g ∧
-      hfEnergy Z φ g = 2 * (∫ x, ∑ k, ((∑ α, G k α x ^ 2) / 2 - Z / ‖x‖ * u k x ^ 2)) +
+    ∃ (Φ : Fin 10 → E3 → Fin 2 → ℂ) (g : Fin 10 → Fin 2 → Fin 3 → E3 → ℂ), IsAdmissible Φ g ∧
+      hfEnergy Z Φ g = 2 * (∫ x, ∑ k, ((∑ α, G k α x ^ 2) / 2 - Z / ‖x‖ * u k x ^ 2)) +
         ∫ x, ∫ y, (2 * ((∑ k, u k x ^ 2) * ∑ k, u k y ^ 2) - (∑ k, u k x * u k y) ^ 2) / dist x y := by
   refine ⟨spin u, fun i σ α x => spin (fun k (p : Fin 3 × E3) => G k p.1 p.2) i (α, x) σ, ⟨?_, ?_⟩, ?_⟩
   · intro i σ
@@ -1850,12 +1850,12 @@ theorem energy {A B P : List T1} (hA : PosL A) (hB : PosL B) (hP : PosL P) (zA :
     (zP : Pow0 P) {N1 N2 Np : ℚ} (p1 : 0 < N1) (p2 : 0 < N2) (pp : 0 < Np)
     (e1 : N1 = I1 (shL 2 (comb (mulL A A)))) (e2 : N2 = I1 (shL 2 (comb (mulL B B))))
     (ep : Np = I1 (shL 4 (comb (mulL P P))) / 3) (e12 : I1 (shL 2 (mulL A B)) = 0) :
-    ∃ (φ : Fin 10 → E3 → Fin 2 → ℂ) (g : Fin 10 → Fin 2 → Fin 3 → E3 → ℂ), IsAdmissible φ g ∧
-      hfEnergy 9 φ g = (Etot A B P N1 N2 Np : ℝ) := by
-  obtain ⟨φ, g, h1, h2⟩ := closed_shell (orb A B P (cst N1) (cst N2) (cst Np)) (gorb A B P (cst N1) (cst N2) (cst Np))
+    ∃ (Φ : Fin 10 → E3 → Fin 2 → ℂ) (g : Fin 10 → Fin 2 → Fin 3 → E3 → ℂ), IsAdmissible Φ g ∧
+      hfEnergy 9 Φ g = (Etot A B P N1 N2 Np : ℝ) := by
+  obtain ⟨Φ, g, h1, h2⟩ := closed_shell (orb A B P (cst N1) (cst N2) (cst Np)) (gorb A B P (cst N1) (cst N2) (cst Np))
     (orb_h1 hA hB hP zA zB zP _ _ _) (orth hA hB hP p1 p2 pp e1 e2 ep e12) 9
     (one_int hA hB hP zA zB zP _ _ _)
-  refine ⟨φ, g, h1, ?_⟩
+  refine ⟨Φ, g, h1, ?_⟩
   rw [h2, one_energy hA hB hP p1 p2 pp, two_energy hA hB hP p1 p2 pp]
   unfold Etot
   push_cast
@@ -1883,9 +1883,9 @@ theorem pow3 : Pow0 s3 := by unfold Pow0; decide +kernel
 end HF
 
 theorem OMA.solution : OMA.R_hartree_fock_binds_a_negative_atomic_ion_R1.H2 := by
-  obtain ⟨φ, g, h1, h2⟩ := HF.energy HF.pos1 HF.pos2 HF.pos3 HF.pow1 HF.pow2 HF.pow3 HF.M1_pos HF.M2_pos HF.Mp_pos
+  obtain ⟨Φ, g, h1, h2⟩ := HF.energy HF.pos1 HF.pos2 HF.pos3 HF.pow1 HF.pow2 HF.pow3 HF.M1_pos HF.M2_pos HF.Mp_pos
     rfl rfl rfl HF.orth12
-  refine ⟨φ, g, h1, ?_⟩
+  refine ⟨Φ, g, h1, ?_⟩
   rw [h2]
   have := (Rat.cast_le (K := ℝ)).2 HF.Etot_le
   refine this.trans (le_of_eq ?_)
