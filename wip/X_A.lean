@@ -18,7 +18,8 @@ lemma jensen {X : Type*} [MeasurableSpace X] {μ : Measure X} {k h : X → ℝ} 
   have h1 : ∫ t, k t * (h t - a) ^ 2 ∂μ = (∫ t, k t * h t ^ 2 ∂μ) - 2 * a * a + a ^ 2 := by
     have : ∀ t, k t * (h t - a) ^ 2 = k t * h t ^ 2 - 2 * a * (k t * h t) + a ^ 2 * k t := fun t => by ring
     simp only [this]
-    rw [integral_add (i2.sub (i1.const_mul _)) (ik.const_mul _), integral_sub i2 (i1.const_mul _),
+    have j : Integrable (fun t => k t * h t ^ 2 - 2 * a * (k t * h t)) μ := i2.sub (i1.const_mul _)
+    rw [integral_add j (ik.const_mul _), integral_sub i2 (i1.const_mul _),
       integral_const_mul, integral_const_mul, k1, ← ha]
     ring
   nlinarith
@@ -46,7 +47,7 @@ lemma mo_sq (η : ContDiffBump (0 : E3)) {f : E3 → ℂ} (hf : MemLp f 2) :
   have ik : Integrable k := η.integrable_normed
   have ck : Continuous k := η.continuous_normed
   have k1 : ∫ t, k t = 1 := η.integral_normed
-  obtain ⟨C, hC⟩ := η.hasCompactSupport_normed.exists_bound_of_continuous (μ := (volume : Measure E3)) ck
+  obtain ⟨C, hC⟩ := (η.hasCompactSupport_normed (μ := (volume : Measure E3))).exists_bound_of_continuous ck
   set G : E3 → ℝ := MeasureTheory.convolution k (fun x => ‖f x‖ ^ 2) (ContinuousLinearMap.lsmul ℝ ℝ) volume with hG
   have iG : Integrable G := ik.integrable_convolution _ i2
   have eG : ∫ x, G x = ∫ x, ‖f x‖ ^ 2 := by
