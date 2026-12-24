@@ -1029,16 +1029,22 @@ def Proper (G : SimpleGraph V) (χ : V → Bool) (S : Finset V) : Prop :=
 omit [Fintype V] [DecidableRel G.Adj] in
 lemma Proper.insert {χ : V → Bool} {S : Finset V} (h : Proper G χ S) {w : V} (hw : w ∉ S) (t : Bool)
     (ht : ∀ i ∈ S, G.Adj w i → χ i = !t) : Proper G (Function.update χ w t) (insert w S) := by
-  have hne : ∀ i ∈ S, i ≠ w := by rintro i hi rfl; exact hw hi
   intro i hi j hj hadj
-  rcases Finset.mem_insert.1 hi with rfl | hi <;> rcases Finset.mem_insert.1 hj with rfl | hj
-  · exact absurd hadj (G.loopless.irrefl _)
-  · rw [Function.update_self, Function.update_of_ne (hne j hj), ht j hj hadj]
-    cases t <;> simp
-  · rw [Function.update_self, Function.update_of_ne (hne i hi), ht i hi hadj.symm]
-    cases t <;> simp
-  · rw [Function.update_of_ne (hne i hi), Function.update_of_ne (hne j hj)]
-    exact h i hi j hj hadj
+  by_cases hiw : i = w
+  · by_cases hjw : j = w
+    · rw [hiw, hjw] at hadj; exact absurd hadj (G.loopless.irrefl _)
+    · have hj' := (Finset.mem_insert.1 hj).resolve_left hjw
+      rw [hiw] at hadj ⊢
+      rw [Function.update_self, Function.update_of_ne hjw, ht j hj' hadj]
+      cases t <;> simp
+  · have hi' := (Finset.mem_insert.1 hi).resolve_left hiw
+    by_cases hjw : j = w
+    · rw [hjw] at hadj ⊢
+      rw [Function.update_self, Function.update_of_ne hiw, ht i hi' hadj.symm]
+      cases t <;> simp
+    · have hj' := (Finset.mem_insert.1 hj).resolve_left hjw
+      rw [Function.update_of_ne hiw, Function.update_of_ne hjw]
+      exact h i hi' j hj' hadj
 
 lemma color_ext (hc : Conn G Finset.univ) (S : Finset V) (hS : S.Nonempty) (χ : V → Bool)
     (hχ : Proper G χ S) (hW : W G Finset.univ + 2 * S.card ≤ W G S + 2 * Fintype.card V) :
@@ -1120,5 +1126,210 @@ lemma no_odd {χ : V → Bool} (hχ : Proper G χ Finset.univ) {u : V} (c : G.Wa
   have h := key c
   rw [if_neg (Nat.not_even_iff_odd.2 hc)] at h
   revert h; cases χ u <;> simp
+
+/-! ### Loops -/
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Conn.insert {S : Finset V} (h : Conn G S) {a b : V} (hb : b ∈ S) (hab : G.Adj a b)
+    (ha : a ∉ S) : Conn G (insert a S) := by
+  intro A hA hne hA'
+  by_cases haA : a ∈ A
+  · by_cases h0 : (A.erase a).Nonempty
+    · have h1 : A.erase a ⊆ S := fun i hi =>
+        (Finset.mem_insert.1 (hA (Finset.mem_of_mem_erase hi))).resolve_left (Finset.mem_erase.1 hi).1
+      have h2 : A.erase a ≠ S := by
+        rintro h2; apply hA'; rw [← h2, Finset.insert_erase haA]
+      obtain ⟨i, hi, j, hj, hjA, hadj⟩ := h _ h1 h0 h2
+      have hja : j ≠ a := by rintro rfl; exact ha hj
+      exact ⟨i, Finset.mem_of_mem_erase hi, j, Finset.mem_insert_of_mem hj,
+        fun h' => hjA (Finset.mem_erase.2 ⟨hja, h'⟩), hadj⟩
+    · refine ⟨a, haA, b, Finset.mem_insert_of_mem hb, fun h' => h0 ⟨b, ?_⟩, hab⟩
+      exact Finset.mem_erase.2 ⟨hab.ne', h'⟩
+  · have h1 : A ⊆ S := fun i hi =>
+      (Finset.mem_insert.1 (hA hi)).resolve_left (by rintro rfl; exact haA hi)
+    by_cases h2 : A = S
+    · exact ⟨b, h2 ▸ hb, a, Finset.mem_insert_self _ _, haA, hab.symm⟩
+    · obtain ⟨i, hi, j, hj, hjA, hadj⟩ := h A h1 hne h2
+      exact ⟨i, hi, j, Finset.mem_insert_of_mem hj, hjA, hadj⟩
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Tail.conn {K S : Finset V} {v a : V} {k : ℕ} (h : Tail G K v S a k) (hK : Conn G K) :
+    Conn G S := by
+  induction h with
+  | nil h => exact hK
+  | cons a h ha hab _ ih => exact ih.insert h.a_mem hab ha
+
+omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
+lemma conn_single (z : V) : Conn G {z} := by
+  intro A hA hne hA'
+  exact absurd ((Finset.subset_singleton_iff.1 hA).resolve_left hne.ne_empty) hA'
+
+omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
+lemma walk_prop (Q : V → Prop) {i j : V} (w : G.Walk i j)
+    (h : ∀ a b, s(a, b) ∈ w.edges → (Q a ↔ Q b)) : ∀ y ∈ w.support, (Q i ↔ Q y) := by
+  induction w with
+  | nil => intro y hy; rw [SimpleGraph.Walk.support_nil, List.mem_singleton] at hy; rw [hy]
+  | @cons u v t huv w ih =>
+    intro y hy
+    rw [SimpleGraph.Walk.support_cons, List.mem_cons] at hy
+    rcases hy with rfl | hy
+    · rfl
+    · have h1 := h u v (by rw [SimpleGraph.Walk.edges_cons]; exact List.mem_cons_self)
+      exact h1.trans (ih (fun a b hab => h a b (by
+        rw [SimpleGraph.Walk.edges_cons]; exact List.mem_cons_of_mem _ hab)) y hy)
+
+omit [Fintype V] in
+/-- A two-regular connected set has at least two edges across every cut. -/
+lemma second_edge {C : Finset V} (hdeg : ∀ w ∈ C, deg G C w = 2) (B : Finset V)
+    (hB : B ⊆ C) {p q : V} (hp : p ∈ B) (hq : q ∈ C) (hqB : q ∉ B) (hpq : G.Adj p q) :
+    ∃ i ∈ B, ∃ j ∈ C, j ∉ B ∧ G.Adj i j ∧ ¬ (i = p ∧ j = q) := by
+  by_contra hcon0
+  have hcon : ∀ i ∈ B, ∀ j ∈ C, j ∉ B → G.Adj i j → i = p ∧ j = q := by
+    intro i hi j hj hjB hadj
+    by_contra h
+    exact hcon0 ⟨i, hi, j, hj, hjB, hadj, h⟩
+  have hd : Disjoint B (C \ B) := Finset.disjoint_sdiff
+  have h1 : ∑ i ∈ B, deg G C i = 2 * B.card := by
+    rw [Finset.sum_congr rfl (fun i hi => hdeg i (hB hi)), Finset.sum_const, smul_eq_mul, mul_comm]
+  have h2 : ∑ i ∈ B, deg G C i = W G B + ∑ i ∈ B, deg G (C \ B) i := by
+    unfold W
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← deg_union hd, Finset.union_sdiff_of_subset hB]
+  have h3 : ∑ i ∈ B, deg G (C \ B) i = 1 := by
+    rw [Finset.sum_eq_single p]
+    · unfold deg
+      rw [Finset.card_eq_one]
+      refine ⟨q, ?_⟩
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_sdiff, Finset.mem_singleton]
+      constructor
+      · rintro ⟨⟨h4, h5⟩, h6⟩
+        exact (hcon p hp j h4 h5 h6).2
+      · rintro rfl; exact ⟨⟨hq, hqB⟩, hpq⟩
+    · intro i hi hip
+      refine deg_eq_zero fun j hj hadj => ?_
+      obtain ⟨h4, h5⟩ := Finset.mem_sdiff.1 hj
+      exact hip (hcon i hi j h4 h5 hadj).1
+    · intro h; exact absurd hp h
+  have h4 := W_even (G := G) B
+  rw [h1, h3] at h2
+  obtain ⟨r, hr⟩ := h4
+  omega
+
+/-- If a cycle set `C₁` is properly two-coloured, every odd closed walk uses every edge of any
+other cycle set `C₂`. -/
+lemma odd_uses (hc : Conn G Finset.univ) (hE : W G Finset.univ ≤ 2 * Fintype.card V + 2)
+    {C₁ C₂ : Finset V} (h1 : W G C₁ = 2 * C₁.card) (hne : C₁.Nonempty) {χ : V → Bool}
+    (hχ : Proper G χ C₁) (hdeg : ∀ w ∈ C₂, deg G C₂ w = 2)
+    (hcap : ∀ p ∈ C₁, ∀ q ∈ C₁, p ∈ C₂ → q ∈ C₂ → p = q) {p q : V} (hp : p ∈ C₂) (hq : q ∈ C₂)
+    (hpq : G.Adj p q) {u : V} (c : G.Walk u u) (hodd : Odd c.length) : s(p, q) ∈ c.edges := by
+  classical
+  by_contra hcon
+  obtain ⟨H, hH⟩ : ∃ H : SimpleGraph V, H = G.deleteEdges {s(p, q)} := ⟨_, rfl⟩
+  have hadj : ∀ i j, H.Adj i j ↔ G.Adj i j ∧ s(i, j) ≠ s(p, q) := by
+    intro i j; rw [hH, SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff]
+  -- `H` is still connected
+  have hcH : Conn H Finset.univ := by
+    intro A hA hAne hA'
+    obtain ⟨i, hi, j, hj, hjA, hij⟩ := hc A hA hAne hA'
+    by_cases he : s(i, j) = s(p, q)
+    · have hB : A ∩ C₂ ⊆ C₂ := Finset.inter_subset_right
+      have key : ∀ p' q', p' ∈ A → p' ∈ C₂ → q' ∈ C₂ → q' ∉ A → G.Adj p' q' →
+          s(p', q') = s(p, q) → ∃ i ∈ A, ∃ j ∈ Finset.univ, j ∉ A ∧ H.Adj i j := by
+        intro p' q' h2 h3 h4 h5 h6 h7
+        obtain ⟨i', hi', j', hj', hj'B, h8, h9⟩ := second_edge hdeg (A ∩ C₂) hB
+          (Finset.mem_inter.2 ⟨h2, h3⟩) h4 (fun h => h5 (Finset.mem_inter.1 h).1) h6
+        have hi'A := (Finset.mem_inter.1 hi').1
+        have hj'A : j' ∉ A := fun h => hj'B (Finset.mem_inter.2 ⟨h, hj'⟩)
+        refine ⟨i', hi'A, j', Finset.mem_univ _, hj'A, (hadj _ _).2 ⟨h8, ?_⟩⟩
+        rw [← h7]
+        intro h10
+        rcases Sym2.eq_iff.1 h10 with h | h
+        · exact h9 h
+        · exact hj'A (h.2 ▸ h2)
+      rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact key i j hi hp hq hjA hij rfl
+      · exact key i j hi hq hp hjA hij he
+    · exact ⟨i, hi, j, hj, hjA, (hadj _ _).2 ⟨hij, he⟩⟩
+  have hle : ∀ (S : Finset V) w, deg H S w ≤ deg G S w := by
+    intro S w
+    refine Finset.card_le_card fun j hj => ?_
+    obtain ⟨h2, h3⟩ := Finset.mem_filter.1 hj
+    exact Finset.mem_filter.2 ⟨h2, ((hadj _ _).1 h3).1⟩
+  have hlt : W H Finset.univ < W G Finset.univ := by
+    refine Finset.sum_lt_sum (fun w _ => hle _ w) ⟨p, Finset.mem_univ _, ?_⟩
+    refine Finset.card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨fun j hj => ?_, fun h => ?_⟩)
+    · obtain ⟨h2, h3⟩ := Finset.mem_filter.1 hj
+      exact Finset.mem_filter.2 ⟨h2, ((hadj _ _).1 h3).1⟩
+    · have h2 : q ∈ Finset.univ.filter (G.Adj p) := Finset.mem_filter.2 ⟨Finset.mem_univ _, hpq⟩
+      rw [← h] at h2
+      exact ((hadj _ _).1 (Finset.mem_filter.1 h2).2).2 rfl
+  have hW1 : W H C₁ = W G C₁ := by
+    refine Finset.sum_congr rfl fun i hi => ?_
+    unfold deg
+    congr 1
+    refine Finset.filter_congr fun j hj => ?_
+    rw [hadj]
+    refine ⟨fun h => h.1, fun h => ⟨h, fun he => ?_⟩⟩
+    have hij : i = j := by
+      rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hcap i hi j hj hp hq
+      · exact hcap i hi j hj hq hp
+    exact G.loopless.irrefl _ (hij ▸ h)
+  obtain ⟨a, ha⟩ := W_even (G := H) Finset.univ
+  obtain ⟨b, hb⟩ := W_even (G := G) Finset.univ
+  obtain ⟨χ', hχ'⟩ := color_ext hcH C₁ hne χ
+    (fun i hi j hj hij => hχ i hi j hj ((hadj _ _).1 hij).1) (by omega)
+  have h := walk_parity (χ := χ')
+    (fun i j h2 h3 => hχ' i (Finset.mem_univ _) j (Finset.mem_univ _) ((hadj _ _).2 ⟨h2, h3⟩)) c hcon
+  rw [if_neg (Nat.not_even_iff_odd.2 hodd)] at h
+  revert h; cases χ' u <;> simp
+
+/-- With two different odd cycles in the graph, no cycle set next to another one is even. -/
+lemma loop_contra (hc : Conn G Finset.univ) (hE : W G Finset.univ ≤ 2 * Fintype.card V + 2)
+    {C₁ C₂ : Finset V} (h1 : W G C₁ = 2 * C₁.card) (hne : C₁.Nonempty) {χ : V → Bool}
+    (hχ : Proper G χ C₁) (hdeg : ∀ w ∈ C₂, deg G C₂ w = 2) (hne2 : C₂.Nonempty)
+    (hcap : ∀ p ∈ C₁, ∀ q ∈ C₁, p ∈ C₂ → q ∈ C₂ → p = q)
+    {u v : V} (c : G.Walk u u) (d : G.Walk v v) (hcy : c.IsCycle) (hco : Odd c.length)
+    (hdo : Odd d.length) (e : Sym2 V) (hec : e ∈ c.edges) (hed : e ∉ d.edges) : False := by
+  have hu1 := fun {p q : V} (hp : p ∈ C₂) (hq : q ∈ C₂) (hpq : G.Adj p q) =>
+    odd_uses hc hE h1 hne hχ hdeg hcap hp hq hpq c hco
+  have hu2 := fun {p q : V} (hp : p ∈ C₂) (hq : q ∈ C₂) (hpq : G.Adj p q) =>
+    odd_uses hc hE h1 hne hχ hdeg hcap hp hq hpq d hdo
+  -- along `c`, membership in `C₂` does not change
+  have hstep : ∀ a b, s(a, b) ∈ c.edges → a ∈ C₂ → b ∈ C₂ := by
+    intro a b hab ha
+    obtain ⟨x, y, hxy, hN⟩ := Finset.card_eq_two.1 (hdeg a ha)
+    have hx := Finset.mem_filter.1 (hN ▸ Finset.mem_insert_self x {y} : x ∈ C₂.filter (G.Adj a))
+    have hy := Finset.mem_filter.1
+      (hN ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self y) : y ∈ C₂.filter (G.Adj a))
+    have hsup : a ∈ c.support := c.fst_mem_support_of_mem_edges hab
+    have h2 := hcy.ncard_neighborSet_toSubgraph_eq_two hsup
+    obtain ⟨x', y', hxy', hN'⟩ := Set.ncard_eq_two.1 h2
+    have m : ∀ z, s(a, z) ∈ c.edges ↔ z = x' ∨ z = y' := by
+      intro z
+      rw [← SimpleGraph.Walk.adj_toSubgraph_iff_mem_edges, ← SimpleGraph.Subgraph.mem_neighborSet, hN']
+      simp
+    have mx := (m x).1 (hu1 ha hx.1 hx.2)
+    have my := (m y).1 (hu1 ha hy.1 hy.2)
+    have mb := (m b).1 hab
+    have : b = x ∨ b = y := by
+      rcases mx with rfl | rfl <;> rcases my with rfl | rfl <;> rcases mb with rfl | rfl <;> simp_all
+    rcases this with rfl | rfl
+    · exact hx.1
+    · exact hy.1
+  have hiff : ∀ y ∈ c.support, (u ∈ C₂ ↔ y ∈ C₂) :=
+    walk_prop (fun x => x ∈ C₂) c (fun a b hab =>
+      ⟨hstep a b hab, hstep b a (by rw [Sym2.eq_swap]; exact hab)⟩)
+  obtain ⟨w, hw⟩ := hne2
+  obtain ⟨x, y, _, hN⟩ := Finset.card_eq_two.1 (hdeg w hw)
+  have hx := Finset.mem_filter.1 (hN ▸ Finset.mem_insert_self x {y} : x ∈ C₂.filter (G.Adj w))
+  have hwc : w ∈ c.support := c.fst_mem_support_of_mem_edges (hu1 hw hx.1 hx.2)
+  have hall : ∀ y ∈ c.support, y ∈ C₂ := fun y hy => (hiff y hy).1 ((hiff w hwc).2 hw)
+  induction e with
+  | _ i j =>
+    exact hed (hu2 (hall i (c.fst_mem_support_of_mem_edges hec))
+      (hall j (c.snd_mem_support_of_mem_edges hec)) (c.adj_of_mem_edges hec))
 
 end Bicyclic
