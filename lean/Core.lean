@@ -3598,4 +3598,294 @@ lemma good_core (hG : Setup G) {x s : ℝ} (hx0 : 0 < x) (hs : 0 < s) (hs1 : s <
   · push Not at hcl
     exact good_theta hG hx0 hs hs1 hx hu hv h3 h5 hdeg hcl
 
+/-! ### The extremal graph -/
+
+/-- Lower bound for two hexagons joined by a path, `l` even. -/
+lemma pn_bound {x s : ℝ} (hx0 : 0 < x) (hs : 0 < s) (hs1 : s < 1) (hx : x * s = 1 - s ^ 2)
+    {l : ℕ} (hl : Even l) :
+    limF (s ^ 2) < ‖(P x (l + 2) : ℂ) * (cyc x 4 * cyc x 4)
+        + P x (l + 1) * (cyc x 4 * P x (4 + 3) + P x (4 + 3) * cyc x 4)
+        + P x l * (P x (4 + 3) * P x (4 + 3))‖ * s ^ ((4 + 2) + (4 + 2) + l) * (1 + s ^ 2) ^ 3 := by
+  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = x * P x (4 + 3) + 2 * P x (4 + 2) + 2 := ⟨_, rfl⟩
+  have hcyc : cyc x 4 = c := by
+    rw [cyc, I_pow_zero (by norm_num), hc]; push_cast; ring
+  have hq0 : 0 < s ^ 2 := by positivity
+  have hq1 : s ^ 2 ≤ 1 := by nlinarith
+  have hP : ∀ k, 0 ≤ P x k := fun k => (P_nonneg hx0.le k).1
+  have hc0 : 0 ≤ c := by
+    rw [hc]
+    have := hP (4 + 3)
+    have := hP (4 + 2)
+    positivity
+  obtain ⟨R, hR⟩ : ∃ R : ℝ, R = P x (l + 2) * (c * c)
+      + P x (l + 1) * (c * P x (4 + 3) + P x (4 + 3) * c) + P x l * (P x (4 + 3) * P x (4 + 3)) :=
+    ⟨_, rfl⟩
+  have hR0 : 0 ≤ R := by
+    rw [hR]
+    have := hP (4 + 3)
+    have := hP (l + 2)
+    have := hP (l + 1)
+    have := hP l
+    positivity
+  have e : (P x (l + 2) : ℂ) * (cyc x 4 * cyc x 4)
+        + P x (l + 1) * (cyc x 4 * P x (4 + 3) + P x (4 + 3) * cyc x 4)
+        + P x l * (P x (4 + 3) * P x (4 + 3)) = (R : ℂ) := by
+    rw [hcyc, hR]; push_cast; ring
+  rw [e, Complex.norm_real, Real.norm_of_nonneg hR0]
+  have a1 : c * s ^ 6 = (1 + (s ^ 2) ^ 3) ^ 2 := by
+    have := cyc_real hx 4
+    rw [hc]
+    calc (x * P x (4 + 3) + 2 * P x (4 + 2) + 2) * s ^ 6
+        = (x * P x (4 + 3) + 2 * P x (4 + 2)) * s ^ (4 + 2) + 2 * s ^ 6 := by ring
+      _ = _ := by rw [this]; ring
+  have a2 : P x (4 + 3) * s ^ 6 * (1 + s ^ 2) = s * (1 - (s ^ 2) ^ 6) := by
+    have := (P_closed hx 6).1
+    rw [show (6 : ℕ) + 1 = 4 + 3 from rfl] at this
+    rw [this]; ring
+  have b1 : P x (l + 2) * s ^ l * (1 + s ^ 2) = 1 + s ^ 2 * (s ^ 2) ^ l := by
+    rw [P_closed2 hx l, hl.neg_pow]
+  have b2 : P x (l + 1) * s ^ l * (1 + s ^ 2) = s * (1 - (s ^ 2) ^ l) := by
+    rw [(P_closed hx l).1, hl.neg_pow]
+  have b3 : P x l * s ^ l * (1 + s ^ 2) = s ^ 2 + (s ^ 2) ^ l := by
+    rw [(P_closed hx l).2, hl.neg_pow]
+  have key : R * s ^ ((4 + 2) + (4 + 2) + l) * (1 + s ^ 2) ^ 3
+      = limF (s ^ 2) + (s ^ 2) ^ (l + 3) * ((s ^ 2) ^ 3 + 1) ^ 2
+          * (1 + 2 * (s ^ 2) ^ 2 + (s ^ 2) ^ 3) ^ 2 := by
+    calc R * s ^ ((4 + 2) + (4 + 2) + l) * (1 + s ^ 2) ^ 3
+        = (P x (l + 2) * s ^ l * (1 + s ^ 2)) * (c * s ^ 6) ^ 2 * (1 + s ^ 2) ^ 2
+          + 2 * (P x (l + 1) * s ^ l * (1 + s ^ 2)) * (c * s ^ 6)
+              * (P x (4 + 3) * s ^ 6 * (1 + s ^ 2)) * (1 + s ^ 2)
+          + (P x l * s ^ l * (1 + s ^ 2)) * (P x (4 + 3) * s ^ 6 * (1 + s ^ 2)) ^ 2 := by
+            rw [hR]; ring
+      _ = _ := by rw [a1, a2, b1, b2, b3, limF]; ring
+  rw [key]
+  have : 0 < (s ^ 2) ^ (l + 3) * ((s ^ 2) ^ 3 + 1) ^ 2
+          * (1 + 2 * (s ^ 2) ^ 2 + (s ^ 2) ^ 3) ^ 2 := by positivity
+  linarith
+
+/-- The vertices with labels in `[a, b)`. -/
+def Iv {n : ℕ} (a b : ℕ) : Finset (Fin n) := Finset.univ.filter fun i => a ≤ i.val ∧ i.val < b
+
+lemma mem_Iv {n a b : ℕ} {i : Fin n} : i ∈ (Iv a b : Finset (Fin n)) ↔ a ≤ i.val ∧ i.val < b := by
+  simp [Iv]
+
+/-- Adjacency in two hexagons `0..5`, `6..11` joined by the path `12..n-1`. -/
+def TwoHex {n : ℕ} (K : SimpleGraph (Fin n)) : Prop := ∀ i j : Fin n, K.Adj i j ↔ i.val ≠ j.val ∧
+  (((i.val < 6 ∧ j.val = (i.val + 1) % 6) ∨
+    (6 ≤ i.val ∧ i.val < 12 ∧ j.val = (i.val - 6 + 1) % 6 + 6) ∨
+    (12 ≤ i.val ∧ j.val = i.val + 1) ∨ (i.val = 0 ∧ j.val = 12) ∨ (i.val = 6 ∧ j.val = n - 1)) ∨
+   ((j.val < 6 ∧ i.val = (j.val + 1) % 6) ∨
+    (6 ≤ j.val ∧ j.val < 12 ∧ i.val = (j.val - 6 + 1) % 6 + 6) ∨
+    (12 ≤ j.val ∧ i.val = j.val + 1) ∨ (j.val = 0 ∧ i.val = 12) ∨ (j.val = 6 ∧ i.val = n - 1)))
+
+/-- One of the hexagons, `t = 0` or `t = 6`. -/
+lemma hex_loop {n : ℕ} (hn : 14 ≤ n) {K : SimpleGraph (Fin n)} (hK : TwoHex K) (t : ℕ)
+    (ht : t = 0 ∨ t = 6) :
+    Loop K (⟨t, by omega⟩ : Fin n) ⟨t + 1, by omega⟩ ⟨t + 5, by omega⟩ (Iv (t + 1) (t + 6)) 4 := by
+  have step : ∀ k, ∀ hk : k ≤ 4,
+      Tail K {(⟨t + 5, by omega⟩ : Fin n)} ⟨t + 5, by omega⟩ (Iv (t + 5 - k) (t + 6))
+        ⟨t + 5 - k, by omega⟩ k := by
+    intro k
+    induction k with
+    | zero =>
+      intro _
+      have e : (Iv (t + 5 - 0) (t + 6) : Finset (Fin n)) = {⟨t + 5, by omega⟩} := by
+        ext i
+        rw [mem_Iv, Finset.mem_singleton, Fin.ext_iff]
+        simp only
+        omega
+      rw [e]
+      exact Tail.nil (Finset.mem_singleton_self _)
+    | succ k ih =>
+      intro hk
+      have e : (Iv (t + 5 - (k + 1)) (t + 6) : Finset (Fin n))
+          = insert ⟨t + 5 - (k + 1), by omega⟩ (Iv (t + 5 - k) (t + 6)) := by
+        ext i
+        rw [Finset.mem_insert, mem_Iv, mem_Iv, Fin.ext_iff]
+        simp only
+        omega
+      rw [e]
+      refine Tail.cons _ (ih (by omega)) ?_ ?_ ?_
+      · rw [mem_Iv]; simp only; omega
+      · rw [hK]; simp only; omega
+      · intro w hw hadj
+        rw [hK] at hadj
+        rw [mem_Iv] at hw
+        rw [Fin.ext_iff]
+        simp only at hadj ⊢
+        omega
+  refine ⟨step 4 le_rfl, ?_, ?_, ?_⟩
+  · rw [mem_Iv]; simp only; omega
+  · rw [Ne, Fin.ext_iff]; simp only; omega
+  · intro w hw
+    rw [mem_Iv] at hw
+    rw [hK, Fin.ext_iff, Fin.ext_iff]
+    simp only
+    omega
+
+/-- The path from the second hexagon. -/
+lemma hex_tail {n : ℕ} (hn : 14 ≤ n) {K : SimpleGraph (Fin n)} (hK : TwoHex K) :
+    ∀ k, ∀ hk : k + 13 ≤ n, Tail K (Iv 6 12) (⟨6, by omega⟩ : Fin n)
+      (Iv 6 12 ∪ Iv (n - 1 - k) n) ⟨n - 1 - k, by omega⟩ (k + 1) := by
+  intro k
+  induction k with
+  | zero =>
+    intro _
+    have e : (Iv 6 12 ∪ Iv (n - 1 - 0) n : Finset (Fin n))
+        = insert ⟨n - 1 - 0, by omega⟩ (Iv 6 12) := by
+      ext i
+      have := i.isLt
+      rw [Finset.mem_insert, Finset.mem_union, mem_Iv, mem_Iv, Fin.ext_iff]
+      simp only
+      omega
+    rw [e]
+    refine Tail.cons _ (Tail.nil (mem_Iv.2 (by simp))) ?_ ?_ ?_
+    · rw [mem_Iv]; simp only; omega
+    · rw [hK]; simp only; omega
+    · intro w hw hadj
+      rw [hK] at hadj
+      rw [mem_Iv] at hw
+      rw [Fin.ext_iff]
+      simp only at hadj ⊢
+      omega
+  | succ k ih =>
+    intro hk
+    have e : (Iv 6 12 ∪ Iv (n - 1 - (k + 1)) n : Finset (Fin n))
+        = insert ⟨n - 1 - (k + 1), by omega⟩ (Iv 6 12 ∪ Iv (n - 1 - k) n) := by
+      ext i
+      have := i.isLt
+      rw [Finset.mem_insert, Finset.mem_union, Finset.mem_union, mem_Iv, mem_Iv, mem_Iv, Fin.ext_iff]
+      simp only
+      omega
+    rw [e]
+    refine Tail.cons _ (ih (by omega)) ?_ ?_ ?_
+    · rw [Finset.mem_union, mem_Iv, mem_Iv]; simp only; omega
+    · rw [hK]; simp only; omega
+    · intro w hw hadj
+      have := w.isLt
+      rw [hK] at hadj
+      rw [Finset.mem_union, mem_Iv, mem_Iv] at hw
+      rw [Fin.ext_iff]
+      simp only at hadj ⊢
+      omega
+
+lemma hex_det {n : ℕ} (hn : 14 ≤ n) {K : SimpleGraph (Fin n)} [DecidableRel K.Adj] (hK : TwoHex K)
+    {x : ℝ} (hx0 : 0 < x) {l : ℕ} (hl : n = l + 12) :
+    D K x Finset.univ = (P x (l + 2) : ℂ) * (cyc x 4 * cyc x 4)
+        + P x (l + 1) * (cyc x 4 * P x (4 + 3) + P x (4 + 3) * cyc x 4)
+        + P x l * (P x (4 + 3) * P x (4 + 3)) := by
+  have L1 := hex_loop hn hK 0 (Or.inl rfl)
+  have L2 := hex_loop hn hK 6 (Or.inr rfl)
+  have T1 := hex_tail hn hK (l - 1) (by omega)
+  rw [show l - 1 + 1 = l by omega] at T1
+  obtain ⟨u, hu⟩ : ∃ u : Fin n, u = ⟨0, by omega⟩ := ⟨_, rfl⟩
+  obtain ⟨Q, hQ⟩ : ∃ Q : Finset (Fin n), Q = Iv (0 + 1) (0 + 6) := ⟨_, rfl⟩
+  obtain ⟨R, hR⟩ : ∃ R : Finset (Fin n), R = Iv 6 12 ∪ Iv (n - 1 - (l - 1)) n := ⟨_, rfl⟩
+  rw [← hu, ← hQ] at L1
+  rw [← hR] at T1
+  have mQ : ∀ w, w ∈ Q ↔ 1 ≤ w.val ∧ w.val < 6 := fun w => by rw [hQ, mem_Iv]
+  have mR : ∀ w, w ∈ R ↔ 6 ≤ w.val := by
+    intro w
+    have := w.isLt
+    rw [hR, Finset.mem_union, mem_Iv, mem_Iv]
+    omega
+  have huv : u.val = 0 := by rw [hu]
+  have huR : u ∉ R := by rw [mR]; omega
+  have hd : Disjoint Q R := by
+    rw [Finset.disjoint_left]
+    intro w hw hw'
+    rw [mQ] at hw; rw [mR] at hw'; omega
+  have hedge : ∀ i ∈ Q, ∀ j ∈ R, ¬ K.Adj i j := by
+    intro i hi j hj hadj
+    rw [mQ] at hi; rw [mR] at hj; rw [hK] at hadj
+    omega
+  have hun : (Finset.univ : Finset (Fin n)) = insert u (Q ∪ R) := by
+    ext w
+    simp only [Finset.mem_univ, true_iff, Finset.mem_insert, Finset.mem_union, mQ, mR, Fin.ext_iff, huv]
+    omega
+  have T2 : Tail K (Iv 6 12) (⟨6, by omega⟩ : Fin n) (insert u R) u (l + 1) := by
+    refine Tail.cons u T1 huR ?_ ?_
+    · rw [hK, huv]; simp only; omega
+    · intro w hw hadj
+      rw [hK, huv] at hadj
+      rw [mR] at hw
+      rw [Fin.ext_iff]
+      simp only
+      omega
+  have hK2 : (Iv 6 12 : Finset (Fin n)) = insert ⟨6, by omega⟩ (Iv (6 + 1) (6 + 6)) := by
+    ext w
+    rw [Finset.mem_insert, mem_Iv, mem_Iv, Fin.ext_iff]
+    simp only
+    omega
+  have e1 := (T1.det hx0).1
+  have e2 := (T2.det hx0).1
+  have e3 := (L2.det hx0).1
+  have e4 := (L2.det hx0).2
+  rw [hK2, Finset.erase_insert L2.hu, e3, e4] at e1 e2
+  rw [hun, D_cut K x Q R u L1.hu huR hd hedge, (L1.det hx0).1, (L1.det hx0).2, e1, e2,
+    P_step x (l + 1), P_step x l]
+  push_cast
+  ring
+
+/-! ### Conclusion -/
+
+/-- Step `H3` in terms of the determinants `D`. -/
+theorem main_ineq {n : ℕ} (hn : 14 ≤ n) (he : Even n) (G K : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] [DecidableRel K.Adj] (hK : TwoHex K) (hconn : G.Connected)
+    (hcard : G.edgeSet.ncard = n + 1) {u v : Fin n} (c : G.Walk u u) (d : G.Walk v v)
+    (e : Sym2 (Fin n)) (hc : c.IsCycle) (hco : Odd c.length) (hdo : Odd d.length)
+    (hec : e ∈ c.edges) (hed : e ∉ d.edges) {x : ℝ} (hx0 : 0 < x) :
+    ‖D G x Finset.univ‖ < ‖D K x Finset.univ‖ := by
+  have hE : W G Finset.univ = 2 * Fintype.card (Fin n) + 2 := by
+    rw [W_univ G hcard, Fintype.card_fin]; ring
+  have hC := conn_of_connected hconn
+  have hG : Setup G :=
+    { conn := hC
+      edges := hE
+      nocol := fun χ hχ => no_odd hχ c hco
+      noeven := fun h1 hne hχ hdeg hne2 hcap =>
+        loop_contra hC hE.le h1 hne hχ hdeg hne2 hcap c d hc hco hdo e hec hed }
+  obtain ⟨Y, hY⟩ : ∃ Y : ℝ, Y = (x + Real.sqrt (x ^ 2 + 4)) / 2 := ⟨_, rfl⟩
+  have hsq : Real.sqrt (x ^ 2 + 4) ^ 2 = x ^ 2 + 4 := Real.sq_sqrt (by positivity)
+  have hY0 : 0 < Y := by
+    have := Real.sqrt_nonneg (x ^ 2 + 4)
+    rw [hY]; linarith
+  have hYY : Y * Y = x * Y + 1 := by rw [hY]; linear_combination hsq / 4
+  have hY1 : 1 < Y := by
+    by_contra h
+    have h1 : Y ≤ 1 := not_lt.1 h
+    have h2 : 0 < x * Y := mul_pos hx0 hY0
+    nlinarith
+  have hYi : Y * Y⁻¹ = 1 := mul_inv_cancel₀ hY0.ne'
+  obtain ⟨s, hs'⟩ : ∃ s : ℝ, s = Y⁻¹ := ⟨_, rfl⟩
+  rw [← hs'] at hYi
+  have hs : 0 < s := by rw [hs']; positivity
+  have hs1 : s < 1 := by rw [hs']; exact inv_lt_one_of_one_lt₀ hY1
+  have hxY : x = Y - Y⁻¹ := by
+    rw [← hs']
+    linear_combination (-s) * hYY + (Y - x) * hYi
+  have hxs : x * s = 1 - s ^ 2 := by
+    rw [hxY, ← hs']; linear_combination hYi
+  have hq : 0 < (1 + s ^ 2) ^ 3 := by positivity
+  have hF : 0 ≤ limF (s ^ 2) := by unfold limF; positivity
+  have hpow : ∀ t : ℕ, s ^ t * Y ^ t = 1 := by
+    intro t; rw [← mul_pow, mul_comm s Y, hYi, one_pow]
+  have h1 : ‖D G x Finset.univ‖ ≤ limF (s ^ 2) / (1 + s ^ 2) ^ 3 * Y ^ (Finset.univ : Finset (Fin n)).card := by
+    refine prune hY1 hxY (div_nonneg hF hq.le) Finset.univ (fun T _ hT => ?_)
+    have h2 := good_core hG hx0 hs hs1 hxs hT
+    unfold Good at h2
+    have h3 : ‖D G x T‖ * s ^ T.card ≤ limF (s ^ 2) / (1 + s ^ 2) ^ 3 := (le_div_iff₀ hq).2 h2
+    calc ‖D G x T‖ = ‖D G x T‖ * s ^ T.card * Y ^ T.card := by rw [mul_assoc, hpow, mul_one]
+      _ ≤ _ := mul_le_mul_of_nonneg_right h3 (by positivity)
+  obtain ⟨l, hl⟩ : ∃ l, n = l + 12 := ⟨n - 12, by omega⟩
+  have hle : Even l := by
+    rw [Nat.even_iff] at he ⊢; omega
+  have h4 := pn_bound hx0 hs hs1 hxs hle
+  rw [← hex_det hn hK hx0 hl, show (4 + 2) + (4 + 2) + l = n by omega] at h4
+  have h5 : limF (s ^ 2) / (1 + s ^ 2) ^ 3 < ‖D K x Finset.univ‖ * s ^ n := (div_lt_iff₀ hq).2 h4
+  rw [Finset.card_univ, Fintype.card_fin] at h1
+  calc ‖D G x Finset.univ‖ ≤ limF (s ^ 2) / (1 + s ^ 2) ^ 3 * Y ^ n := h1
+    _ < ‖D K x Finset.univ‖ * s ^ n * Y ^ n := mul_lt_mul_of_pos_right h5 (by positivity)
+    _ = ‖D K x Finset.univ‖ := by rw [mul_assoc, hpow, mul_one]
+
 end Bicyclic
