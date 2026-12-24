@@ -46,7 +46,7 @@ lemma vf_deriv {κ : ℝ} (hκ : 0 < κ) (a : E3) (α : Fin 3) (x : E3) :
 lemma vf_div {κ : ℝ} (hκ : 0 < κ) (a : E3) (α : Fin 3) (x : E3) :
     fderiv ℝ (vf κ a α) x (e α) = (den κ a x)⁻¹ - 2 * (x α - a α) ^ 2 / den κ a x ^ 2 := by
   rw [(vf_deriv hκ a α x).fderiv]
-  simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply, smul_eq_mul, innerSL_apply_apply]
+  simp only [sub_apply, smul_apply, smul_eq_mul, innerSL_apply_apply]
   rw [EuclideanSpace.inner_single_right]
   simp
   ring
@@ -81,7 +81,9 @@ lemma hardy_c1 {F : E3 → ℂ} (c : ContDiff ℝ 1 F) (h0 : MemLp F 2) (h1 : �
     intro α x
     have := (((c.differentiable one_ne_zero) x).hasFDerivAt.norm_sq).fderiv
     rw [this]
-    simp
+    show (2 • ((innerSL ℝ) (F x) ∘SL fderiv ℝ F x)) (e α) = _
+    rw [two_smul, two_mul]
+    rfl
   have cvf : ∀ α, Continuous (vf κ a α) := fun α => by
     unfold vf; exact Continuous.div (by fun_prop) dc fun x => (dp x).ne'
   have i1 : ∀ α, Integrable fun x => fderiv ℝ (fun x => ‖F x‖ ^ 2) x (e α) * vf κ a α x := by
@@ -289,7 +291,7 @@ theorem coulomb {f : E3 → ℂ} {g : Fin 3 → E3 → ℂ} (h : IsH1 f g) (a : 
   have : ∫ x, (t * (‖f x‖ ^ 2 / ‖x - a‖ ^ 2) + ‖f x‖ ^ 2 / (4 * t)) =
       t * (∫ x, ‖f x‖ ^ 2 / ‖x - a‖ ^ 2) + (∫ x, ‖f x‖ ^ 2) / (4 * t) := by
     rw [integral_add (i2.const_mul t) (i0.div_const _), integral_const_mul, integral_div]
-  rw [show (∫ x, ((fun x => t * (‖f x‖ ^ 2 / ‖x - a‖ ^ 2)) + fun x => ‖f x‖ ^ 2 / (4 * t)) x) = _ from this]
+  refine le_trans (le_of_eq this) ?_
   have := mul_le_mul_of_nonneg_left b2 ht.le
   linarith
 end HE

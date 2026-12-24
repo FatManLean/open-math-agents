@@ -34,7 +34,7 @@ lemma transl_c1 {F : E3 → ℂ} (c : ContDiff ℝ 1 F) (h1 : ∀ α, MemLp (pd 
   have cpd : ∀ α, Continuous (pd F α) := fun α => cd.clm_apply continuous_const
   set G : E3 → ℝ := fun y => ‖t‖ ^ 2 * ∑ α, ‖pd F α y‖ ^ 2 with hG
   have cG : Continuous G := by
-    refine continuous_const.mul (continuous_finset_sum _ fun α _ => (cpd α).norm.pow 2)
+    refine continuous_const.mul (continuous_finsetSum _ fun α _ => (cpd α).norm.pow 2)
   have G0 : ∀ y, 0 ≤ G y := fun y => by simp only [hG]; positivity
   have id1 : ∀ α, Integrable fun x => ‖pd F α x‖ ^ 2 := fun α => sq_int (h1 α)
   have iG : Integrable G := (integrable_finsetSum _ fun α _ => id1 α).const_mul _
@@ -54,8 +54,8 @@ lemma transl_c1 {F : E3 → ℂ} (c : ContDiff ℝ 1 F) (h1 : ∀ α, MemLp (pd 
     have fin : ∀ {H : ℝ → ℝ}, Continuous H → IntegrableOn H (Ioc 0 1) := fun hH =>
       hH.integrableOn_Icc.mono_set Ioc_subset_Icc_self
     have j := jensen (μ := volume.restrict (Ioc (0 : ℝ) 1)) (k := fun _ => 1) (h := fun s => ‖fderiv ℝ F (x + s • t) t‖)
-      (fun _ => zero_le_one) (by simp) (fin continuous_const) (by simpa using fin cl.norm)
-      (by simpa using fin (cl.norm.pow 2))
+      (fun _ => zero_le_one) (by simp) (fin continuous_const) (by simp only [one_mul]; exact fin cl.norm)
+      (by simp only [one_mul]; exact fin (cl.norm.pow 2))
     simp only [one_mul] at j
     rw [← h3]
     calc ‖∫ s in Ioc (0 : ℝ) 1, fderiv ℝ F (x + s • t) t‖ ^ 2
