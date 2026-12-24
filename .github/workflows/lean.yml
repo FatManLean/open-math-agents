@@ -29,6 +29,7 @@ jobs:
           lake exe cache get 2>&1 | tail -3
       - name: Compile
         run: |
+          set +e
           mkdir -p out
           ls lean/*.lean | xargs -P 4 -I{} sh -c 'f={}; b=$(basename $f .lean); s=$(date +%s); timeout 2400 lake env lean "$f" > out/$b.txt 2>&1; echo "exit $? time $(( $(date +%s) - s ))s" >> out/$b.txt'
           export L="$(lake env printenv LEAN_PATH)"
@@ -41,7 +42,6 @@ jobs:
           lean -o OMAStatements/S_bicyclic_graph_maximal_energy.olean OMAStatements/S_bicyclic_graph_maximal_energy.lean > ../out/00S.txt 2>&1; echo "exit $?" >> ../out/00S.txt
           lean -o OMAReductions/R_bicyclic_graph_maximal_energy_R1.olean OMAReductions/R_bicyclic_graph_maximal_energy_R1.lean > ../out/01R.txt 2>&1; echo "exit $?" >> ../out/01R.txt
           (cat ../proof/bicyclic-graph-maximal-energy.R1.H3.lean; printf '\n#print axioms OMA.solution\n#check @OMA.solution\n') > H3check.lean
-          sed -i '/^import Mathlib$/d; 1a import Mathlib' H3check.lean
           s=$(date +%s); /usr/bin/time -v lean H3check.lean > ../out/02H3.txt 2>&1; echo "exit $? time $(( $(date +%s) - s ))s" >> ../out/02H3.txt
           grep -v 'linter\|^Hint\|apply\]\|^Note\|^$' ../out/02H3.txt | grep -A6 'error\|axioms\|solution\|Maximum resident\|^exit' > ../out/03H3short.txt
           rm ../out/02H3.txt
