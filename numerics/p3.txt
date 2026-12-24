@@ -1,0 +1,16 @@
+slack(h)=E(P-hh)+99.459367 ; need sigma/(1-lam) < slack, lam=.85
+2p0dn+2s dn th=0.00        slack=0.0500 sigma=0.00493 sigma/.15=0.0329 minF_QQ=0.0267 maxF_gg=-0.6843 OK=True
+2p0dn+2s dn th=0.05        slack=0.0522 sigma=0.00513 sigma/.15=0.0342 minF_QQ=0.0266 maxF_gg=-0.6841 OK=True
+2p0dn+2s dn th=0.10        slack=0.0588 sigma=0.00569 sigma/.15=0.0380 minF_QQ=0.0262 maxF_gg=-0.6835 OK=True
+2p0dn+2s dn th=0.20        slack=0.0847 sigma=0.00785 sigma/.15=0.0523 minF_QQ=0.0253 maxF_gg=-0.6812 OK=True
+2p0dn+2s dn th=0.40        slack=0.1833 sigma=0.01482 sigma/.15=0.0988 minF_QQ=0.0234 maxF_gg=-0.6722 OK=True
+2p0dn+2s dn th=0.80        slack=0.5024 sigma=0.02404 sigma/.15=0.1602 minF_QQ=0.0217 maxF_gg=-0.6431 OK=True
+2p0dn+2s dn th=1.57        slack=0.9291 sigma=0.00462 sigma/.15=0.0308 minF_QQ=0.0266 maxF_gg=-0.6043 OK=True
+2p0dn+1s dn th=0.02        slack=0.0601 sigma=0.00494 sigma/.15=0.0329 minF_QQ=0.0267 maxF_gg=-0.6845 OK=True
+2p0dn+1s dn th=0.10        slack=0.3017 sigma=0.00504 sigma/.15=0.0336 minF_QQ=0.0267 maxF_gg=-0.6886 OK=True
+2p0dn+2s up th=0.10        slack=0.0588 sigma=0.00503 sigma/.15=0.0336 minF_QQ=0.0267 maxF_gg=-0.6853 OK=True
+2p0dn+2s up th=0.30        slack=0.1268 sigma=0.00574 sigma/.15=0.0383 minF_QQ=0.0268 maxF_gg=-0.6929 OK=True
+max sigma over random 2p-shell holes 0.005183587973643875
+occ eps [-26.4037 -26.3618  -1.6617  -1.4834  -0.8214  -0.73    -0.73    -0.6843
+  -0.6843] J_2p2p 0.9209
+separate-polaron threshold lambda* = (np.float64(0.8047728093316755), [7, 8])

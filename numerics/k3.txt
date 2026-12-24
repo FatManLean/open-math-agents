@@ -1,0 +1,2 @@
+C lmax 5 nb 14 exact orbitals per l (5, 5, 4, 3, 2, 1)
+th 0 eig {'0': 0.0569, '1n': 0.0852, '1u': 0.1223, '2': 0.1074} higher L {} total 0.0299 allowed 0.0500 114

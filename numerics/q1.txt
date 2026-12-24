@@ -1,0 +1,4 @@
+th=0.40 w=0.1333 starts=29 minPhi(.85)=0.03998 at q=1.01; -w/2=-0.0667 star_ok=True; bound: E(gamma)-E10 >= 0.0907; with -w/2: 0.0240
+th=0.80 w=0.4524 starts=33 minPhi(.85)=0.00000 at q=0.00; -w/2=-0.2262 star_ok=True; bound: E(gamma)-E10 >= 0.3449; with -w/2: 0.1187
+th=1.20 w=0.7637 starts=33 minPhi(.85)=-0.10460 at q=2.98; -w/2=-0.3818 star_ok=True; bound: E(gamma)-E10 >= 0.6199; with -w/2: 0.3427
+th=1.57 w=0.8791 starts=29 minPhi(.85)=-0.13420 at q=2.99; -w/2=-0.4395 star_ok=True; bound: E(gamma)-E10 >= 0.7641; with -w/2: 0.4588

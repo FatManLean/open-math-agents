@@ -1,0 +1,2 @@
+th=0.7 eta=ps best t,mu=[0.4 0.3] eig [0.0772 0.1409 0.2761] coup 0.1800 D 0.0697 total 0.2497 allowed 0.4148 nu -0.0477 142s
+th=0.55 eta=ps best t,mu=[0.375 0.3  ] eig [0.0849 0.1468 0.287 ] coup 0.1532 D 0.0613 total 0.2145 allowed 0.2902 nu -0.0355 284s

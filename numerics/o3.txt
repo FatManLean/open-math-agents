@@ -1,0 +1,9 @@
+ent sigma(h)=0.00018 occ [-26.39  -26.376  -1.602  -1.543  -0.76   -0.745  -0.73   -0.715  -0.7  ] lowest Q [0.0269 0.0271 0.0294 0.0294]
+   D dropped lam=0.750 minPhi=-0.03005 cost=3.969 X=6.014 D=16.577 q=4.911
+   D dropped lam=0.775 minPhi=0.00000 cost=0.000 X=0.000 D=0.000 q=0.000
+   D dropped lam=0.800 minPhi=0.00000 cost=0.000 X=0.000 D=0.000 q=0.000
+   D dropped lam=0.850 minPhi=0.00000 cost=0.000 X=0.000 D=0.000 q=0.000
+   D kept    lam=0.550 minPhi=5.95915 cost=7.538 X=5.765 D=9.391 q=2.151
+   D kept    lam=0.600 minPhi=5.58345 cost=6.611 X=5.181 D=8.414 q=1.967
+   D kept    lam=0.700 minPhi=0.00000 cost=0.000 X=0.000 D=0.000 q=0.000
+   starts 25 time 502
