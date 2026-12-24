@@ -3444,7 +3444,7 @@ lemma good_theta (hG : Setup G) {x s : ℝ} (hx0 : 0 < x) (hs : 0 < s) (hs1 : s 
     by_cases hj3 : j ∈ K₃
     · have hjv : j = v := by
         by_contra h; exact hj' (Finset.mem_erase.2 ⟨h, hj3⟩)
-      have := deg_pos (F := K₃) hw3 (hjv ▸ hadj.symm : G.Adj v w)
+      have := deg_pos (S := K₃) hw3 (hjv ▸ hadj.symm : G.Adj v w)
       omega
     · by_cases hju : j = u
       · rw [hju] at hadj
@@ -3472,7 +3472,9 @@ lemma good_theta (hG : Setup G) {x s : ℝ} (hx0 : 0 < x) (hs : 0 < s) (hs1 : s 
     obtain ⟨hwv, hw3⟩ := Finset.mem_erase.1 hw
     exact hdeg w (t1.sub (t2.sub (t3.sub hw3))) hwv
   have hK3 : K₃ = {v} := by
-    rw [← Finset.insert_erase hvK3, hemp]
+    have h := Finset.insert_erase hvK3
+    rw [hemp] at h
+    simpa using h.symm
   rw [hK3] at t3
   have hSp : Spider G v (T.erase u) a b c k l m := ⟨K₁, K₂, t1, t2, t3⟩
   -- the three lengths do not all have the same parity
