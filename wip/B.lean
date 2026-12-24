@@ -58,7 +58,6 @@ lemma int_Ioi_pow_exp (n : ℕ) {z : ℝ} (hz : 0 < z) {s : ℝ} (hs : 0 ≤ s) 
       (f' := fun r => exp (-z * r)) (m := 0) (fun r _ => by
         have := (((hasDerivAt_id r).const_mul (-z)).exp).const_mul (-(1 / z))
         convert this using 1
-        simp only [id]
         field_simp) (by simpa using hint 0) (by simpa using (tend 0).const_mul (-(1 / z)))
     simp only [U, pow_zero, one_mul]
     rw [h]
@@ -72,7 +71,7 @@ lemma int_Ioi_pow_exp (n : ℕ) {z : ℝ} (hz : 0 < z) {s : ℝ} (hs : 0 ≤ s) 
         have h2 := (hasDerivAt_pow (n + 1) r).mul h1
         have := h2.const_mul (-(1 / z))
         convert this using 1
-        simp only [id, Nat.add_sub_cancel]
+        simp only [Nat.add_sub_cancel]
         push_cast
         field_simp
         ring) ((hint (n + 1)).sub ((hint n).const_mul _))
@@ -101,7 +100,7 @@ lemma T_spec (A B : ℕ) {α β : ℚ} (hα : 0 < α) (hβ : 0 < β) :
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [show -((α : ℝ) + β) * s = -(β : ℝ) * s + -(α : ℝ) * s by ring, exp_add, pow_add]
     ring
-  rw [e, integral_finset_sum _ fun i _ => (integrable_pow_exp (B + i) (by positivity)).const_mul _]
+  rw [e, integral_finsetSum _ fun i _ => (integrable_pow_exp (B + i) (by positivity)).const_mul _]
   have hT : T A α B β = ∑ i ∈ Finset.range (A + 1),
       ((A ! / i ! : ℕ) : ℚ) * ((B + i)! : ℕ) / (α ^ (A - i + 1) * (α + β) ^ (B + i + 1)) := by
     unfold T

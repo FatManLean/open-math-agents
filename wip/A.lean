@@ -72,7 +72,7 @@ lemma sub_rho (z : ℝ) (G : ℝ → ENNReal) :
       simpa using ((hasDerivAt_pow 2 ρ).const_add (z ^ 2))
     have h2 := h1.sqrt hpos.ne'
     convert h2.hasDerivWithinAt using 1
-    field_simp
+    rw [mul_div_mul_left _ _ two_ne_zero]
   · intro a ha b hb hab
     have ha' : 0 < a := ha
     have hb' : 0 < b := hb
@@ -121,8 +121,7 @@ lemma sub_z {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (H : ℝ → ENNReal) :
       simpa using ((hasDerivAt_id z).const_mul (2 * r)).const_sub (r ^ 2 + s ^ 2)
     have h2 := h1.sqrt (pos z hz).ne'
     convert h2.hasDerivWithinAt using 1
-    have hpos : 0 < √(r ^ 2 + s ^ 2 - 2 * r * z) := sqrt_pos.2 (pos z hz)
-    field_simp
+    rw [show -(2 * r) = 2 * (-r) by ring, mul_div_mul_left _ _ two_ne_zero]
   · intro a ha b hb hab
     simp only at hab
     have h := (sqrt_inj (pos a ha).le (pos b hb).le).1 hab
@@ -183,7 +182,7 @@ lemma bipolar_axis {r : ℝ} (hr : 0 < r) (a h : ℝ → ENNReal) (ha : Measurab
           refine lintegral_congr fun z => ?_
           rw [← lintegral_indicator measurableSet_Ioi]
           refine lintegral_congr fun s => ?_
-          simp only [indicator, mem_Ioi, mem_setOf_eq]
+          simp only [indicator, mem_Ioi, mem_ofPred_eq]
       _ = ∫⁻ s : ℝ, ∫⁻ z : ℝ, {q : ℝ × ℝ | |q.1| < q.2}.indicator
           (fun q => ENNReal.ofReal q.2 * (a q.2 * h (√(r ^ 2 + q.2 ^ 2 - 2 * r * q.1)))) (z, s) :=
           lintegral_lintegral_swap (hm.indicator hS).aemeasurable
@@ -193,11 +192,11 @@ lemma bipolar_axis {r : ℝ} (hr : 0 < r) (a h : ℝ → ENNReal) (ha : Measurab
           by_cases hs : 0 < s
           · rw [indicator_of_mem (mem_Ioi.2 hs), ← lintegral_indicator measurableSet_Ioo]
             refine lintegral_congr fun z => ?_
-            simp only [indicator, mem_Ioo, mem_setOf_eq, abs_lt]
+            simp only [indicator, mem_Ioo, mem_ofPred_eq, abs_lt]
           · rw [indicator_of_notMem (by simpa using hs)]
             refine (lintegral_congr fun z => ?_).trans lintegral_zero
             refine indicator_of_notMem ?_ _
-            simp only [mem_setOf_eq, not_lt]
+            simp only [mem_ofPred_eq, not_lt]
             linarith [abs_nonneg z, not_lt.1 hs]
   rw [e3, e4, mul_left_comm, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   congr 1

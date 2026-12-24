@@ -15,7 +15,7 @@ def comb (A : List T1) : List T1 := A.foldr ins []
 def shL (j : ℕ) (A : List T1) : List T1 := A.map fun a => (a.1, a.2.1 + j, a.2.2)
 def scL (c : ℚ) (A : List T1) : List T1 := A.map fun a => (c * a.1, a.2.1, a.2.2)
 def derL (A : List T1) : List T1 := A.map fun a => (-(a.1 * a.2.2), a.2.1, a.2.2)
-def I1 (A : List T1) : ℚ := (A.map fun a => a.1 * (a.2.1 ! : ℕ) / a.2.2 ^ (a.2.1 + 1)).sum
+def I1 (A : List T1) : ℚ := (A.map fun a => a.1 * ((a.2.1 ! : ℕ) : ℚ) / a.2.2 ^ (a.2.1 + 1)).sum
 def d (i : ℕ) (α : ℚ) (j : ℕ) (β : ℚ) (m : ℕ) : ℚ :=
   2 / (2 * m + 1) * ((List.range (m + 1)).map fun q => ((2 * m + 1).choose (2 * q + 1) : ℚ) *
     (T (i + 1 + 2 * (m - q)) α (j + 2 + 2 * q) β + T (j + 1 + 2 * (m - q)) β (i + 2 + 2 * q) α)).sum
