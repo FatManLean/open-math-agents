@@ -2073,6 +2073,12 @@ lemma dumbbell_bound {x s : ℝ} (hx0 : 0 ≤ x) (hs : 0 < s) (hs1 : s < 1) (hx 
         have := dumbbell_le_limit (s ^ 2) hq0 hq1
         unfold limF; exact this
 
+lemma abs_of_sq_one (ε : ℝ) (h : ε ^ 2 = 1) : |ε| = 1 := by
+  have h1 : (ε - 1) * (ε + 1) = 0 := by linear_combination h
+  rcases mul_eq_zero.1 h1 with h | h
+  · rw [show ε = 1 by linarith]; simp
+  · rw [show ε = -1 by linarith]; simp
+
 /-- Figure eights with two odd cycles. -/
 lemma eight_bound {x s : ℝ} (hs : 0 < s) (hs1 : s < 1) (hx : x * s = 1 - s ^ 2)
     {k₁ k₂ : ℕ} (h1 : k₁ % 2 = 1) (h2 : k₂ % 2 = 1) :
@@ -2120,8 +2126,7 @@ lemma eight_bound {x s : ℝ} (hs : 0 < s) (hs1 : s < 1) (hx : x * s = 1 - s ^ 2
         = 2 * (ε₁ * (s ^ (k₁ + 2) * (π₂ * s ^ (k₂ + 2) * (1 + s ^ 2)))
           + ε₂ * (s ^ (k₂ + 2) * (π₁ * s ^ (k₁ + 2) * (1 + s ^ 2)))) := by ring
       _ = _ := by rw [p1, p2]; ring
-  have abs1 : ∀ ε : ℝ, ε ^ 2 = 1 → |ε| = 1 := fun ε h => by
-    rwa [← sq_abs, sq_eq_one_iff_of_ne_neg_one (by have := abs_nonneg ε; linarith)] at h
+  have abs1 := abs_of_sq_one
   have hJ' : |(2 * (ε₁ * π₂ + ε₂ * π₁)) * s ^ (k₁ + k₂ + 3) * (1 + s ^ 2)|
       ≤ 4 * s ^ 3 * (1 + (s ^ 2) ^ 3) := by
     rw [hJ, abs_mul, abs_two]
@@ -2166,5 +2171,286 @@ lemma eight_bound {x s : ℝ} (hs : 0 < s) (hs1 : s < 1) (hx : x * s = 1 - s ^ 2
           refine pow_le_pow_left₀ (by positivity) ?_ 2
           exact dumbbell_le_limit (s ^ 2) hq0 hq1
   exact le_of_sq_le_sq hsq (by unfold limF; positivity)
+
+/-! ### Theta graphs -/
+
+lemma fin_sq {R J Rs Js L : ℝ} (h1 : R ≤ Rs) (h2 : -Rs ≤ R) (h3 : |J| ≤ Js)
+    (h4 : Rs ^ 2 + Js ^ 2 ≤ L ^ 2) : R ^ 2 + J ^ 2 ≤ L ^ 2 := by
+  have h5 : R ^ 2 ≤ Rs ^ 2 := sq_le_sq' h2 h1
+  have h6 : J ^ 2 ≤ Js ^ 2 := by
+    rw [← sq_abs J]; exact pow_le_pow_left₀ (abs_nonneg J) h3 2
+  linarith
+
+lemma J_bound {h e₂ e₃ u v u₀ v₀ X Y X₀ Y₀ : ℝ} (hh : 0 ≤ h) (he₂ : |e₂| = 1) (he₃ : |e₃| = 1)
+    (hu : 0 ≤ u) (hu' : u ≤ u₀) (hv : 0 ≤ v) (hv' : v ≤ v₀) (hX : 0 ≤ X) (hX' : X ≤ X₀)
+    (hY : 0 ≤ Y) (hY' : Y ≤ Y₀) :
+    |2 * h * (e₂ * (u * X) + e₃ * (v * Y))| ≤ 2 * h * (u₀ * X₀ + v₀ * Y₀) := by
+  rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * h)]
+  refine mul_le_mul_of_nonneg_left ((abs_add_le _ _).trans ?_) (by positivity)
+  rw [abs_mul, abs_mul, he₂, he₃, one_mul, one_mul, abs_of_nonneg (by positivity),
+    abs_of_nonneg (by positivity)]
+  exact add_le_add (mul_le_mul hu' hX' hX (hu.trans hu')) (mul_le_mul hv' hY' hY (hv.trans hv'))
+
+/-- `0, l, m` with `l = 2`. -/
+lemma rowA {q s b g u v e₂ e₃ : ℝ} (hs : 0 ≤ s) (hq : q = s ^ 2) (h0 : 0 ≤ q) (h1 : q ≤ 1)
+    (hb : b = q ^ 3) (hg0 : 0 ≤ g) (hg : g ≤ q ^ 2)
+    (he₂ : |e₂| = 1) (he₃ : |e₃| = 1) (hu : 0 ≤ u) (hu' : u ≤ s ^ 3) (hv : 0 ≤ v) (hv' : v ≤ s ^ 5) :
+    ((1 + 2 * q) ^ 2 + q ^ 2 * (q + b - g) + (q * b - b * g - g * q) - (2 + q) ^ 2 * (q * b * g)
+      + 2 * (-1) * q ^ 2 * (1 + q) ^ 2 * (1 - g)) ^ 2
+      + (2 * (1 + q) ^ 2 * (e₂ * (u * (1 + b)) + e₃ * (v * (1 + q)))) ^ 2 ≤ limF q ^ 2 := by
+  subst hb
+  have hh : 0 ≤ (1 + q) ^ 2 := by positivity
+  have hg1 : 0 ≤ q ^ 2 - g := by linarith
+  refine fin_sq (Rs := q ^ 5 + q ^ 4 + q ^ 3 - 2 * q ^ 2 * (1 - q ^ 2) * (q + 1) ^ 2 + (2 * q + 1) ^ 2)
+    ?_ ?_ (J_bound hh he₂ he₃ hu hu' hv hv' (by positivity) le_rfl (by positivity) le_rfl) ?_
+  · have f1 : 0 ≤ q ^ 2 * (1 + q) ^ 2 * (q ^ 2 - g) := by positivity
+    have f2 : 0 ≤ g * (q ^ 2 + q + q ^ 3 + (2 + q) ^ 2 * q ^ 4) := by positivity
+    linarith
+  · have f1 : 0 ≤ (q ^ 2 - g) * (q ^ 2 + q + q ^ 3 + (2 + q) ^ 2 * q ^ 4) := by positivity
+    have f2 : 0 ≤ q ^ 2 * (1 + q) ^ 2 * g := by positivity
+    have := TA_abs q h0 h1
+    linarith
+  · refine le_trans (le_of_eq ?_) ((TA_le_limit q h0 h1).trans (le_of_eq (by unfold limF; ring)))
+    subst hq; ring
+
+/-- `1, 1, m`. -/
+lemma rowB {q s c u v e₂ e₃ : ℝ} (hs : 0 ≤ s) (hq : q = s ^ 2) (h0 : 0 ≤ q) (h1 : q ≤ 1)
+    (hc0 : 0 ≤ c) (hc : c ≤ q)
+    (he₂ : |e₂| = 1) (he₃ : |e₃| = 1) (hu : 0 ≤ u) (hu' : u ≤ s ^ 3) (hv : 0 ≤ v) (hv' : v ≤ s ^ 3) :
+    ((1 + 2 * q) ^ 2 + q ^ 2 * (-q ^ 2 + -q ^ 2 + c) + (-q ^ 2 * -q ^ 2 + -q ^ 2 * c + c * -q ^ 2)
+      + (2 + q) ^ 2 * (-q ^ 2 * -q ^ 2 * c) + 2 * (-1) * q ^ 2 * (1 + q) ^ 2 * (1 + c)) ^ 2
+      + (2 * (1 + q) ^ 2 * (e₂ * (u * (1 + -q ^ 2)) + e₃ * (v * (1 + -q ^ 2)))) ^ 2 ≤ limF q ^ 2 := by
+  have hh : 0 ≤ (1 + q) ^ 2 := by positivity
+  have hc1 : 0 ≤ q - c := by linarith
+  have hq2 : 0 ≤ 1 + -q ^ 2 := by nlinarith
+  have hco : 0 ≤ 1 + 2 * (1 + q) ^ 2 - (2 + q) ^ 2 * q ^ 2 := by
+    have := TB_coef q h0 h1; linarith
+  refine fin_sq (Rs := -q ^ 4 - 2 * q ^ 2 * (q + 1) ^ 2 + (2 * q + 1) ^ 2)
+    ?_ ?_ (J_bound hh he₂ he₃ hu hu' hv hv' hq2 le_rfl hq2 le_rfl) ?_
+  · have f1 : 0 ≤ c * q ^ 2 * (1 + 2 * (1 + q) ^ 2 - (2 + q) ^ 2 * q ^ 2) := by positivity
+    linarith
+  · have f1 : 0 ≤ (q - c) * q ^ 2 * (1 + 2 * (1 + q) ^ 2 - (2 + q) ^ 2 * q ^ 2) := by positivity
+    have := TB_abs q h0 h1
+    linarith
+  · refine le_trans (le_of_eq ?_) ((TB_le_limit q h0 h1).trans (le_of_eq (by unfold limF; ring)))
+    subst hq; ring
+
+/-- `0, l, 1` with `l ≥ 4`. -/
+lemma row2 {q s b w σ u v e₂ e₃ : ℝ} (hs : 0 ≤ s) (hq : q = s ^ 2) (h0 : 0 ≤ q) (h1 : q ≤ 1)
+    (hb0 : 0 ≤ b) (hb : b ≤ q ^ 5) (hw0 : 0 ≤ w) (hw : w ≤ q ^ 3) (hσ : σ = 1 ∨ σ = -1)
+    (he₂ : |e₂| = 1) (he₃ : |e₃| = 1) (hu : 0 ≤ u) (hu' : u ≤ s ^ 3) (hv : 0 ≤ v) (hv' : v ≤ s ^ 7) :
+    ((1 + 2 * q) ^ 2 + q ^ 2 * (q + b - q ^ 2) + (q * b - b * q ^ 2 - q ^ 2 * q)
+      - (2 + q) ^ 2 * (q * b * q ^ 2) + 2 * σ * w * (1 + q) ^ 2 * (1 - q ^ 2)) ^ 2
+      + (2 * (1 + q) ^ 2 * (e₂ * (u * (1 + b)) + e₃ * (v * (1 + q)))) ^ 2 ≤ limF q ^ 2 := by
+  have hh : 0 ≤ (1 + q) ^ 2 := by positivity
+  have hb1 : 0 ≤ q ^ 5 - b := by linarith
+  have hw1 : 0 ≤ q ^ 3 - w := by linarith
+  have hq2 : 0 ≤ 1 - q ^ 2 := by nlinarith
+  have a1 : 0 ≤ (1 + q) ^ 2 * (1 - q ^ 2) * w := by positivity
+  have a2 : 0 ≤ (1 + q) ^ 2 * (1 - q ^ 2) * (q ^ 3 - w) := by positivity
+  have a3 : 0 ≤ (1 + q) ^ 2 * (1 - q ^ 2) * q ^ 3 := by positivity
+  refine fin_sq (Rs := q ^ 6 - q ^ 4 + 2 * q ^ 3 * (1 - q ^ 2) * (q + 1) ^ 2 + (2 * q + 1) ^ 2)
+    ?_ ?_ (J_bound hh he₂ he₃ hu hu' hv hv' (by positivity) (by linarith : 1 + b ≤ 1 + q ^ 5)
+      (by positivity) le_rfl) ?_
+  · have f1 : 0 ≤ q * (q ^ 5 - b) := by positivity
+    have f2 : 0 ≤ (2 + q) ^ 2 * (q * b * q ^ 2) := by positivity
+    rcases hσ with rfl | rfl <;> linarith
+  · have f1 : 0 ≤ (2 + q) ^ 2 * (q * (q ^ 5 - b) * q ^ 2) := by positivity
+    have f2 : 0 ≤ q * b := by positivity
+    have := T2_abs q h0 h1
+    rcases hσ with rfl | rfl <;> linarith
+  · refine le_trans (le_of_eq ?_) ((T2_le_limit q h0 h1).trans (le_of_eq (by unfold limF; ring)))
+    subst hq; ring
+
+/-- `0, l, m` with `l ≥ 4`, `m ≥ 3`. -/
+lemma row4 {q s b g w σ u v e₂ e₃ : ℝ} (hs : 0 ≤ s) (hq : q = s ^ 2) (h0 : 0 ≤ q) (h1 : q ≤ 1)
+    (hb0 : 0 ≤ b) (hb : b ≤ q ^ 5) (hg0 : 0 ≤ g) (hg : g ≤ q ^ 4) (hw0 : 0 ≤ w) (hw : w ≤ q ^ 3)
+    (hσ : σ = 1 ∨ σ = -1)
+    (he₂ : |e₂| = 1) (he₃ : |e₃| = 1) (hu : 0 ≤ u) (hu' : u ≤ s ^ 5) (hv : 0 ≤ v) (hv' : v ≤ s ^ 9) :
+    ((1 + 2 * q) ^ 2 + q ^ 2 * (q + b - g) + (q * b - b * g - g * q)
+      - (2 + q) ^ 2 * (q * b * g) + 2 * σ * w * (1 + q) ^ 2 * (1 - g)) ^ 2
+      + (2 * (1 + q) ^ 2 * (e₂ * (u * (1 + b)) + e₃ * (v * (1 + q)))) ^ 2 ≤ limF q ^ 2 := by
+  have hh : 0 ≤ (1 + q) ^ 2 := by positivity
+  have hb1 : 0 ≤ q ^ 5 - b := by linarith
+  have hw1 : 0 ≤ q ^ 3 - w := by linarith
+  have hg1 : 0 ≤ q ^ 4 - g := by linarith
+  have hg2 : 0 ≤ 1 - g := by
+    have : q ^ 4 ≤ 1 := pow_le_one₀ h0 h1
+    linarith
+  have a1 : 0 ≤ (1 + q) ^ 2 * (1 - g) * w := by positivity
+  have a2 : 0 ≤ (1 + q) ^ 2 * g * w := by positivity
+  have a3 : 0 ≤ (1 + q) ^ 2 * (q ^ 3 - w) := by positivity
+  have a4 : 0 ≤ (1 + q) ^ 2 * q ^ 3 := by positivity
+  refine fin_sq (Rs := q ^ 7 + q ^ 6 + q ^ 3 + 2 * q ^ 3 * (q + 1) ^ 2 + (2 * q + 1) ^ 2)
+    ?_ ?_ (J_bound hh he₂ he₃ hu hu' hv hv' (by positivity) (by linarith : 1 + b ≤ 1 + q ^ 5)
+      (by positivity) le_rfl) ?_
+  · have f1 : 0 ≤ q * (q ^ 5 - b) := by positivity
+    have f1' : 0 ≤ q ^ 2 * (q ^ 5 - b) := by positivity
+    have f2 : 0 ≤ g * (q ^ 2 + q + b + (2 + q) ^ 2 * (q * b)) := by positivity
+    rcases hσ with rfl | rfl <;> linarith
+  · have f1 : 0 ≤ (q ^ 4 - g) * (q ^ 2 + q + q ^ 5 + (2 + q) ^ 2 * q ^ 6) := by positivity
+    have f2 : 0 ≤ g * (q ^ 5 - b) := by positivity
+    have f3 : 0 ≤ g * ((2 + q) ^ 2 * (q * (q ^ 5 - b))) := by positivity
+    have f4 : 0 ≤ q * b := by positivity
+    have f5 : 0 ≤ q ^ 2 * b := by positivity
+    have f6 : 0 ≤ q ^ 3 := by positivity
+    have := T4_abs q h0 h1
+    rcases hσ with rfl | rfl <;> linarith
+  · refine le_trans (le_of_eq ?_) ((T4_le_limit q h0 h1).trans (le_of_eq (by unfold limF; ring)))
+    subst hq; ring
+
+/-- `k, l ≥ 2` even, `m` odd. -/
+lemma row5 {q s a b g w σ u v e₂ e₃ : ℝ} (hs : 0 ≤ s) (hq : q = s ^ 2) (h0 : 0 ≤ q) (h1 : q ≤ 1)
+    (ha0 : 0 ≤ a) (ha : a ≤ q ^ 3)
+    (hb0 : 0 ≤ b) (hb : b ≤ q ^ 3) (hg0 : 0 ≤ g) (hg : g ≤ q ^ 2) (hw0 : 0 ≤ w) (hw : w ≤ q ^ 3)
+    (hσ : σ = 1 ∨ σ = -1)
+    (he₂ : |e₂| = 1) (he₃ : |e₃| = 1) (hu : 0 ≤ u) (hu' : u ≤ s ^ 5) (hv : 0 ≤ v) (hv' : v ≤ s ^ 5) :
+    ((1 + 2 * q) ^ 2 + q ^ 2 * (a + b - g) + (a * b - b * g - g * a)
+      - (2 + q) ^ 2 * (a * b * g) + 2 * σ * w * (1 + q) ^ 2 * (1 - g)) ^ 2
+      + (2 * (1 + q) ^ 2 * (e₂ * (u * (1 + b)) + e₃ * (v * (1 + a)))) ^ 2 ≤ limF q ^ 2 := by
+  have hh : 0 ≤ (1 + q) ^ 2 := by positivity
+  have ha1 : 0 ≤ q ^ 3 - a := by linarith
+  have hb1 : 0 ≤ q ^ 3 - b := by linarith
+  have hw1 : 0 ≤ q ^ 3 - w := by linarith
+  have hg1 : 0 ≤ q ^ 2 - g := by linarith
+  have hg2 : 0 ≤ 1 - g := by
+    have : q ^ 2 ≤ 1 := pow_le_one₀ h0 h1
+    linarith
+  have a1 : 0 ≤ (1 + q) ^ 2 * (1 - g) * w := by positivity
+  have a2 : 0 ≤ (1 + q) ^ 2 * g * w := by positivity
+  have a3 : 0 ≤ (1 + q) ^ 2 * (q ^ 3 - w) := by positivity
+  have a4 : 0 ≤ (1 + q) ^ 2 * q ^ 3 := by positivity
+  refine fin_sq (Rs := q ^ 6 + 2 * q ^ 5 + 2 * q ^ 3 * (q + 1) ^ 2 + (2 * q + 1) ^ 2)
+    ?_ ?_ (J_bound hh he₂ he₃ hu hu' hv hv' (by positivity) (by linarith : 1 + b ≤ 1 + q ^ 3)
+      (by positivity) (by linarith : 1 + a ≤ 1 + q ^ 3)) ?_
+  · have f1 : 0 ≤ q ^ 2 * (q ^ 3 - a) := by positivity
+    have f1' : 0 ≤ q ^ 2 * (q ^ 3 - b) := by positivity
+    have f3 : 0 ≤ q ^ 3 * (q ^ 3 - a) := by positivity
+    have f4 : 0 ≤ a * (q ^ 3 - b) := by positivity
+    have f2 : 0 ≤ g * (q ^ 2 + a + b + (2 + q) ^ 2 * (a * b)) := by positivity
+    rcases hσ with rfl | rfl <;> linarith
+  · have f1 : 0 ≤ (q ^ 2 - g) * (q ^ 2 + 2 * q ^ 3 + (2 + q) ^ 2 * q ^ 6) := by positivity
+    have f2 : 0 ≤ g * (q ^ 3 - b) := by positivity
+    have f2' : 0 ≤ g * (q ^ 3 - a) := by positivity
+    have f3 : 0 ≤ g * ((2 + q) ^ 2 * (q ^ 3 * (q ^ 3 - a))) := by positivity
+    have f3' : 0 ≤ g * ((2 + q) ^ 2 * (a * (q ^ 3 - b))) := by positivity
+    have f4 : 0 ≤ a * b := by positivity
+    have f5 : 0 ≤ q ^ 2 * b := by positivity
+    have f6 : 0 ≤ q ^ 2 * a := by positivity
+    have := T5_abs q h0 h1
+    rcases hσ with rfl | rfl <;> linarith
+  · refine le_trans (le_of_eq ?_) ((T5_le_limit q h0 h1).trans (le_of_eq (by unfold limF; ring)))
+    subst hq; ring
+
+/-- `1, l, 0` with `l ≥ 3`. -/
+lemma row7 {q s b w σ u v e₂ e₃ : ℝ} (hs : 0 ≤ s) (hq : q = s ^ 2) (h0 : 0 ≤ q) (h1 : q ≤ 1)
+    (hb0 : 0 ≤ b) (hb : b ≤ q ^ 4) (hw0 : 0 ≤ w) (hw : w ≤ q ^ 3) (hσ : σ = 1 ∨ σ = -1)
+    (he₂ : |e₂| = 1) (he₃ : |e₃| = 1) (hu : 0 ≤ u) (hu' : u ≤ s ^ 3) (hv : 0 ≤ v) (hv' : v ≤ s ^ 5) :
+    ((1 + 2 * q) ^ 2 + q ^ 2 * (-q ^ 2 + -b + q) + (-q ^ 2 * -b + -b * q + q * -q ^ 2)
+      + (2 + q) ^ 2 * (-q ^ 2 * -b * q) + 2 * σ * w * (1 + q) ^ 2 * (1 + q)) ^ 2
+      + (2 * (1 + q) ^ 2 * (e₂ * (u * (1 + -b)) + e₃ * (v * (1 + -q ^ 2)))) ^ 2 ≤ limF q ^ 2 := by
+  have hh : 0 ≤ (1 + q) ^ 2 := by positivity
+  have hb1 : 0 ≤ q ^ 4 - b := by linarith
+  have hw1 : 0 ≤ q ^ 3 - w := by linarith
+  have hq2 : 0 ≤ 1 + -q ^ 2 := by nlinarith
+  have hb2 : 0 ≤ 1 + -b := by
+    have : q ^ 4 ≤ 1 := pow_le_one₀ h0 h1
+    linarith
+  have a1 : 0 ≤ (1 + q) ^ 2 * (1 + q) * w := by positivity
+  have a2 : 0 ≤ (1 + q) ^ 2 * (1 + q) * (q ^ 3 - w) := by positivity
+  have a3 : 0 ≤ (1 + q) ^ 2 * (1 + q) * q ^ 3 := by positivity
+  refine fin_sq (Rs := q ^ 7 * (q + 2) ^ 2 - q ^ 4 + 2 * q ^ 3 * (q + 1) ^ 3 + (2 * q + 1) ^ 2)
+    ?_ ?_ (J_bound hh he₂ he₃ hu hu' hv hv' hb2 (by linarith : 1 + -b ≤ 1) hq2 le_rfl) ?_
+  · have f1 : 0 ≤ q * b := by positivity
+    have f2 : 0 ≤ (2 + q) ^ 2 * (q ^ 3 * (q ^ 4 - b)) := by positivity
+    rcases hσ with rfl | rfl <;> linarith
+  · have f1 : 0 ≤ q * (q ^ 4 - b) := by positivity
+    have f2 : 0 ≤ (2 + q) ^ 2 * (q ^ 3 * b) := by positivity
+    have := T7_abs q h0 h1
+    rcases hσ with rfl | rfl <;> linarith
+  · refine le_trans (le_of_eq ?_) ((T7_le_limit q h0 h1).trans (le_of_eq (by unfold limF; ring)))
+    subst hq; ring
+
+/-- `k, l ≥ 3` odd, `m = 0`. -/
+lemma row8 {q s a b w σ u v e₂ e₃ : ℝ} (hs : 0 ≤ s) (hq : q = s ^ 2) (h0 : 0 ≤ q) (h1 : q ≤ 1)
+    (ha0 : 0 ≤ a) (ha : a ≤ q ^ 4) (hb0 : 0 ≤ b) (hb : b ≤ q ^ 4) (hw0 : 0 ≤ w)
+    (hσ : (σ = 1 ∧ w ≤ q ^ 5) ∨ (σ = -1 ∧ w ≤ q ^ 4))
+    (he₂ : |e₂| = 1) (he₃ : |e₃| = 1) (hu : 0 ≤ u) (hu' : u ≤ s ^ 5) (hv : 0 ≤ v) (hv' : v ≤ s ^ 5) :
+    ((1 + 2 * q) ^ 2 + q ^ 2 * (-a + -b + q) + (-a * -b + -b * q + q * -a)
+      + (2 + q) ^ 2 * (-a * -b * q) + 2 * σ * w * (1 + q) ^ 2 * (1 + q)) ^ 2
+      + (2 * (1 + q) ^ 2 * (e₂ * (u * (1 + -b)) + e₃ * (v * (1 + -a)))) ^ 2 ≤ limF q ^ 2 := by
+  have hh : 0 ≤ (1 + q) ^ 2 := by positivity
+  have ha1 : 0 ≤ q ^ 4 - a := by linarith
+  have hb1 : 0 ≤ q ^ 4 - b := by linarith
+  have h41 : q ^ 4 ≤ 1 := pow_le_one₀ h0 h1
+  have a1 : 0 ≤ (1 + q) ^ 2 * (1 + q) * w := by positivity
+  have a3 : 0 ≤ (1 + q) ^ 2 * (1 + q) * q ^ 5 := by positivity
+  have a4 : 0 ≤ (1 + q) ^ 2 * (1 + q) * q ^ 4 := by positivity
+  refine fin_sq (Rs := q ^ 9 * (q + 2) ^ 2 + q ^ 8 + 2 * q ^ 5 * (q + 1) ^ 3 + q ^ 3 + (2 * q + 1) ^ 2)
+    ?_ ?_ (J_bound hh he₂ he₃ hu hu' hv hv' (by linarith) (by linarith : 1 + -b ≤ 1) (by linarith)
+      (by linarith : 1 + -a ≤ 1)) ?_
+  · have f1 : 0 ≤ (q ^ 2 + q) * (a + b) := by positivity
+    have f2 : 0 ≤ q ^ 4 * (q ^ 4 - a) := by positivity
+    have f2' : 0 ≤ a * (q ^ 4 - b) := by positivity
+    have f3 : 0 ≤ (2 + q) ^ 2 * (q * (q ^ 4 * (q ^ 4 - a))) := by positivity
+    have f3' : 0 ≤ (2 + q) ^ 2 * (q * (a * (q ^ 4 - b))) := by positivity
+    rcases hσ with ⟨rfl, hw⟩ | ⟨rfl, hw⟩
+    · have a2 : 0 ≤ (1 + q) ^ 2 * (1 + q) * (q ^ 5 - w) := mul_nonneg (by positivity) (by linarith)
+      linarith
+    · linarith
+  · have f1 : 0 ≤ (q ^ 2 + q) * (q ^ 4 - a) := by positivity
+    have f1' : 0 ≤ (q ^ 2 + q) * (q ^ 4 - b) := by positivity
+    have f2 : 0 ≤ a * b := by positivity
+    have f3 : 0 ≤ (2 + q) ^ 2 * (q * (a * b)) := by positivity
+    have f4 : 0 ≤ q ^ 3 := by positivity
+    have := T8_abs q h0 h1
+    rcases hσ with ⟨rfl, hw⟩ | ⟨rfl, hw⟩
+    · linarith
+    · have a2 : 0 ≤ (1 + q) ^ 2 * (1 + q) * (q ^ 4 - w) := mul_nonneg (by positivity) (by linarith)
+      linarith
+  · refine le_trans (le_of_eq ?_) ((T8_le_limit q h0 h1).trans (le_of_eq (by unfold limF; ring)))
+    subst hq; ring
+
+/-- `k ≥ 1`, `l ≥ 3` odd, `m ≥ 2`. -/
+lemma row10 {q s a b c w σ u v e₂ e₃ : ℝ} (hs : 0 ≤ s) (hq : q = s ^ 2) (h0 : 0 ≤ q) (h1 : q ≤ 1)
+    (ha0 : 0 ≤ a) (ha : a ≤ q ^ 2) (hb0 : 0 ≤ b) (hb : b ≤ q ^ 4) (hc0 : 0 ≤ c) (hc : c ≤ q ^ 3)
+    (hw0 : 0 ≤ w) (hw : w ≤ q ^ 3) (hσ : σ = 1 ∨ σ = -1)
+    (he₂ : |e₂| = 1) (he₃ : |e₃| = 1) (hu : 0 ≤ u) (hu' : u ≤ s ^ 5) (hv : 0 ≤ v) (hv' : v ≤ s ^ 7) :
+    ((1 + 2 * q) ^ 2 + q ^ 2 * (-a + -b + c) + (-a * -b + -b * c + c * -a)
+      + (2 + q) ^ 2 * (-a * -b * c) + 2 * σ * w * (1 + q) ^ 2 * (1 + c)) ^ 2
+      + (2 * (1 + q) ^ 2 * (e₂ * (u * (1 + -b)) + e₃ * (v * (1 + -a)))) ^ 2 ≤ limF q ^ 2 := by
+  have hh : 0 ≤ (1 + q) ^ 2 := by positivity
+  have ha1 : 0 ≤ q ^ 2 - a := by linarith
+  have hb1 : 0 ≤ q ^ 4 - b := by linarith
+  have hc1 : 0 ≤ q ^ 3 - c := by linarith
+  have hw1 : 0 ≤ q ^ 3 - w := by linarith
+  have h41 : q ^ 4 ≤ 1 := pow_le_one₀ h0 h1
+  have h21 : q ^ 2 ≤ 1 := pow_le_one₀ h0 h1
+  have a1 : 0 ≤ (1 + q) ^ 2 * (1 + c) * w := by positivity
+  have a2 : 0 ≤ (1 + q) ^ 2 * (1 + c) * (q ^ 3 - w) := by positivity
+  have a3 : 0 ≤ (1 + q) ^ 2 * (q ^ 3 * (q ^ 3 - c)) := by positivity
+  have a4 : 0 ≤ (1 + q) ^ 2 * (1 + q ^ 3) * q ^ 3 := by positivity
+  refine fin_sq (Rs := q ^ 9 * (q + 2) ^ 2 + q ^ 6 + q ^ 5 + 2 * q ^ 3 * (q + 1) ^ 2 * (q ^ 3 + 1)
+      + (2 * q + 1) ^ 2)
+    ?_ ?_ (J_bound hh he₂ he₃ hu hu' hv hv' (by linarith) (by linarith : 1 + -b ≤ 1) (by linarith)
+      (by linarith : 1 + -a ≤ 1)) ?_
+  · have f1 : 0 ≤ (q ^ 2 + c) * (a + b) := by positivity
+    have f0 : 0 ≤ q ^ 2 * (q ^ 3 - c) := by positivity
+    have f2 : 0 ≤ q ^ 4 * (q ^ 2 - a) := by positivity
+    have f2' : 0 ≤ a * (q ^ 4 - b) := by positivity
+    have f3 : 0 ≤ (2 + q) ^ 2 * (q ^ 6 * (q ^ 3 - c)) := by positivity
+    have f3' : 0 ≤ (2 + q) ^ 2 * (c * (q ^ 4 * (q ^ 2 - a))) := by positivity
+    have f3'' : 0 ≤ (2 + q) ^ 2 * (c * (a * (q ^ 4 - b))) := by positivity
+    rcases hσ with rfl | rfl <;> linarith
+  · have f1 : 0 ≤ (q ^ 2 + c) * (q ^ 2 - a) := by positivity
+    have f1' : 0 ≤ (q ^ 2 + c) * (q ^ 4 - b) := by positivity
+    have f1'' : 0 ≤ (q ^ 2 + q ^ 4) * (q ^ 3 - c) := by positivity
+    have f2 : 0 ≤ a * b := by positivity
+    have f3 : 0 ≤ (2 + q) ^ 2 * (a * b * c) := by positivity
+    have f4 : 0 ≤ q ^ 2 * c := by positivity
+    have := T10_abs q h0 h1
+    rcases hσ with rfl | rfl <;> linarith
+  · refine le_trans (le_of_eq ?_) ((T10_le_limit q h0 h1).trans (le_of_eq (by unfold limF; ring)))
+    subst hq; ring
 
 end Bicyclic
