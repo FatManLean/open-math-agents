@@ -2575,7 +2575,7 @@ lemma rows {s : ℝ} (hs : 0 < s) (hs1 : s < 1) {k l m : ℕ} (hkl : k ≤ l) (h
               · exact Or.inr ⟨h, by rw [c4]; exact hp (by omega)⟩)
             he₂ he₃ (hp0 _) (hp (by omega)) (hp0 _) (hp (by omega))
           refine le_trans (le_of_eq ?_) this
-          rw [ha, hb, hc]; ring
+          rw [ha, hb, hc]
       · have := row10 (q := s ^ 2) (a := s ^ (2 * k + 2)) (b := s ^ (2 * l + 2)) (c := c)
           (w := s ^ (k + l + 2)) (σ := σ)
           (u := s ^ (k + m + 2)) (v := s ^ (l + m + 2)) hs.le rfl h0' h1' (hp0 _)
@@ -2674,5 +2674,294 @@ lemma theta_bound {x s : ℝ} (hs : 0 < s) (hs1 : s < 1) (hx : x * s = 1 - s ^ 2
     exact two hkm h1 h2
   · rw [thetaVal_swap, thetaVal_swap', show k + l + m + 2 = l + m + k + 2 by ring]
     exact two hlm h1 h2
+
+/-! ### Finding the cycles and paths -/
+
+omit [Fintype V] in
+lemma Tail.interior {K S : Finset V} {v a : V} {k : ℕ} (h : Tail G K v S a k) :
+    (k ≠ 0 → 1 ≤ deg G S a) ∧ ∀ w ∈ S, w ∉ K → w ≠ a → 2 ≤ deg G S w := by
+  induction h with
+  | nil h => exact ⟨fun h => absurd rfl h, fun w hw hw' => absurd hw hw'⟩
+  | @cons S b k a h ha hab hu ih =>
+    have hsub : S ⊆ insert a S := Finset.subset_insert _ _
+    refine ⟨fun _ => deg_pos (hsub h.a_mem) hab, fun w hw hwK hwa => ?_⟩
+    have hwS := (Finset.mem_insert.1 hw).resolve_left hwa
+    by_cases hwb : w = b
+    · subst hwb
+      have hk : k ≠ 0 := by
+        rintro rfl
+        obtain ⟨h1, h2⟩ := h.zero
+        exact hwK (h1 ▸ h.v_mem)
+      have h1 := ih.1 hk
+      have h2 := deg_erase (G := G) (F := insert a S) (Finset.mem_insert_self a S) hab.symm
+      rw [Finset.erase_insert ha] at h2
+      omega
+    · exact (ih.2 w hwS hwK hwb).trans (deg_mono hsub w)
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Tail.no_adj {K S : Finset V} {v a : V} {k : ℕ} (h : Tail G K v S a k) :
+    ∀ i ∈ S, i ∉ K → ∀ j ∈ K, G.Adj i j → j = v := by
+  induction h with
+  | nil h => exact fun i hi hi' => absurd hi hi'
+  | @cons S b k a h ha hab hu ih =>
+    intro i hi hiK j hj hadj
+    rcases Finset.mem_insert.1 hi with hia | hi
+    · rw [hia] at hadj
+      have hjb := hu j (h.sub hj) hadj
+      by_cases hk : k = 0
+      · subst hk; rw [hjb, h.zero.1]
+      · exact absurd (hjb ▸ hj) (h.a_notMem hk)
+    · exact ih i hi hiK j hj hadj
+
+omit [Fintype V] in
+lemma Tail.deg_v {K S : Finset V} {v a : V} {k : ℕ} (h : Tail G K v S a k) :
+    deg G S v = deg G K v + (if k = 0 then 0 else 1) := by
+  induction h with
+  | nil h => simp
+  | @cons S b k a h ha hab hu ih =>
+    have hvS : v ∈ S := h.sub h.v_mem
+    have e : (insert a S).erase a = S := Finset.erase_insert ha
+    by_cases hk : k = 0
+    · subst hk
+      obtain ⟨h1, h2⟩ := h.zero
+      have h3 := deg_erase (G := G) (F := insert a S) (Finset.mem_insert_self a S)
+        (w := v) (h1 ▸ hab.symm)
+      rw [e] at h3
+      simp only [if_true, add_zero] at ih
+      simp only [Nat.succ_ne_zero, if_false]
+      omega
+    · have hva : ¬ G.Adj v a := by
+        intro hadj
+        have := hu v hvS hadj.symm
+        exact h.a_notMem hk (this ▸ h.v_mem)
+      have h3 := deg_erase' (G := G) (F := insert a S) hva
+      rw [e] at h3
+      rw [if_neg hk] at ih
+      simp only [Nat.succ_ne_zero, if_false]
+      omega
+
+omit [Fintype V] [DecidableEq V] in
+lemma deg_eq_of_closed {C T : Finset V} (hCT : C ⊆ T) {w : V}
+    (h : ∀ j ∈ T, j ∉ C → ¬ G.Adj w j) : deg G C w = deg G T w := by
+  unfold deg
+  congr 1
+  ext j
+  simp only [Finset.mem_filter]
+  exact ⟨fun ⟨h1, h2⟩ => ⟨hCT h1, h2⟩, fun ⟨h1, h2⟩ => ⟨by_contra fun h3 => h j h1 h3 h2, h2⟩⟩
+
+/-- A cycle through `u`: a path `Q` from `a` to `z` whose ends are the neighbours of `u`. -/
+structure Loop (G : SimpleGraph V) (u a z : V) (Q : Finset V) (k : ℕ) : Prop where
+  tail : Tail G {z} z Q a k
+  hu : u ∉ Q
+  haz : a ≠ z
+  hN : ∀ w ∈ Q, G.Adj u w ↔ w = a ∨ w = z
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Loop.z_mem {u a z : V} {Q : Finset V} {k : ℕ} (h : Loop G u a z Q k) : z ∈ Q :=
+  h.tail.sub (Finset.mem_singleton_self z)
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Loop.pos {u a z : V} {Q : Finset V} {k : ℕ} (h : Loop G u a z Q k) : 1 ≤ k := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · exact absurd h.tail.zero.1 h.haz
+  · exact hk
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Loop.card {u a z : V} {Q : Finset V} {k : ℕ} (h : Loop G u a z Q k) :
+    (insert u Q).card = k + 2 := by
+  rw [Finset.card_insert_of_notMem h.hu, h.tail.card, Finset.card_singleton]; ring
+
+lemma Loop.det {x : ℝ} (hx : 0 < x) {u a z : V} {Q : Finset V} {k : ℕ} (h : Loop G u a z Q k) :
+    D G x (insert u Q) = cyc x k ∧ D G x Q = P x (k + 3) := by
+  refine ⟨cycle_det hx h.tail h.hu h.haz h.hN, ?_⟩
+  rw [(h.tail.det hx).1, D_single, Finset.erase_singleton, D_empty, P_step x (k + 1)]
+  push_cast; ring
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma Loop.color {u a z : V} {Q : Finset V} {k : ℕ} (h : Loop G u a z Q k) (hk : k % 2 = 0) :
+    ∃ χ, Proper G χ (insert u Q) := by
+  obtain ⟨χ, h1, h2, h3⟩ := h.tail.color (fun _ => true) (by
+    intro i hi j hj hadj
+    rw [Finset.mem_singleton.1 hi, Finset.mem_singleton.1 hj] at hadj
+    exact absurd hadj (G.loopless.irrefl _))
+  rw [if_pos (Nat.even_iff.2 hk)] at h3
+  refine ⟨_, h2.insert h.hu false ?_⟩
+  intro i hi hadj
+  rcases (h.hN i hi).1 hadj with rfl | rfl
+  · simpa using h3
+  · simpa using h1 _ (Finset.mem_singleton_self _)
+
+omit [Fintype V] in
+/-- If the cycle has no other neighbours in `T` except at `u`, it is two-regular. -/
+lemma Loop.reg {T : Finset V} {u a z : V} {Q : Finset V} {k : ℕ} (h : Loop G u a z Q k)
+    (hT : insert u Q ⊆ T) (hdeg : ∀ w ∈ Q, deg G T w = 2)
+    (hno : ∀ i ∈ Q, ∀ j ∈ T, j ∉ insert u Q → ¬ G.Adj i j) :
+    ∀ w ∈ insert u Q, deg G (insert u Q) w = 2 := by
+  intro w hw
+  rcases Finset.mem_insert.1 hw with rfl | hw
+  · unfold deg
+    rw [Finset.card_eq_two]
+    refine ⟨a, z, h.haz, ?_⟩
+    ext j
+    simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨h1 | h1, h2⟩
+      · rw [h1] at h2; exact absurd h2 (G.loopless.irrefl _)
+      · exact (h.hN j h1).1 h2
+    · rintro (rfl | rfl)
+      · exact ⟨Or.inr h.tail.a_mem, (h.hN _ h.tail.a_mem).2 (Or.inl rfl)⟩
+      · exact ⟨Or.inr h.z_mem, (h.hN _ h.z_mem).2 (Or.inr rfl)⟩
+  · rw [deg_eq_of_closed hT (hno w hw)]
+    exact hdeg w hw
+
+omit [Fintype V] in
+lemma W_reg {C : Finset V} (h : ∀ w ∈ C, deg G C w = 2) : W G C = 2 * C.card := by
+  unfold W
+  rw [Finset.sum_congr rfl h, Finset.sum_const, smul_eq_mul, mul_comm]
+
+omit [Fintype V] in
+/-- In a two-regular set, the cycle through `v`. -/
+lemma two_reg {K : Finset V} (hK : ∀ w ∈ K, deg G K w = 2) {v : V} (hv : v ∈ K) :
+    ∃ a z Q k, insert v Q ⊆ K ∧ Loop G v a z Q k ∧
+      ∀ i ∈ insert v Q, ∀ j ∈ K, j ∉ insert v Q → ¬ G.Adj i j := by
+  obtain ⟨a, b, hab, hN⟩ := Finset.card_eq_two.1 (hK v hv)
+  have mN : ∀ w, (w ∈ K ∧ G.Adj v w) ↔ (w = a ∨ w = b) := by
+    intro w
+    rw [← Finset.mem_filter, hN]; simp
+  have ha := (mN a).2 (Or.inl rfl)
+  have haF : a ∈ K.erase v := Finset.mem_erase.2 ⟨ha.2.ne', ha.1⟩
+  have hda : deg G (K.erase v) a = 1 := by
+    have := deg_erase hv ha.2.symm
+    rw [hK a ha.1] at this; omega
+  rcases trace v (K.erase v) a haF (fun w hw _ =>
+      (deg_mono (Finset.erase_subset _ _) w).trans (hK w (Finset.mem_of_mem_erase hw)).le)
+      (Or.inr hda.le) with ⟨K', k, hT⟩ | ⟨z, Q, k, hQ, hvQ, hT, hno, hz, hz0⟩
+  · exact absurd (hT.sub hT.v_mem) (Finset.notMem_erase v K)
+  · have hzQ : z ∈ Q := hT.sub (Finset.mem_singleton_self z)
+    have hzK : z ∈ K := Finset.mem_of_mem_erase (hQ hzQ)
+    have hzv : G.Adj z v := by
+      by_contra hcon
+      have := deg_erase' (F := K) hcon
+      rw [hK z hzK] at this; omega
+    have haz : a ≠ z := by
+      rintro rfl
+      by_cases hk : k = 0
+      · have := hz0 hk; omega
+      · exact hT.a_notMem hk (Finset.mem_singleton_self _)
+    have hzb : z = b := ((mN z).1 ⟨hzK, hzv.symm⟩).resolve_left haz.symm
+    refine ⟨a, z, Q, k, ?_, ⟨hT, hvQ, haz, ?_⟩, ?_⟩
+    · exact Finset.insert_subset hv (hQ.trans (Finset.erase_subset _ _))
+    · intro w hw
+      rw [hzb, ← mN w]
+      exact ⟨fun h => ⟨Finset.mem_of_mem_erase (hQ hw), h⟩, fun h => h.2⟩
+    · intro i hi j hj hjC hadj
+      have hjv : j ≠ v := by rintro rfl; exact hjC (Finset.mem_insert_self _ _)
+      have hjQ : j ∉ Q := fun h => hjC (Finset.mem_insert_of_mem h)
+      rcases Finset.mem_insert.1 hi with rfl | hi
+      · rcases (mN j).1 ⟨hj, hadj⟩ with rfl | rfl
+        · exact hjQ hT.a_mem
+        · exact hjQ (hzb ▸ hzQ)
+      · exact hno i hi j (Finset.mem_erase.2 ⟨hjv, hj⟩) hjQ hadj
+
+omit [Fintype V] in
+lemma sdiff_reg {K C : Finset V} (hK : ∀ w ∈ K, deg G K w = 2)
+    (hno : ∀ i ∈ C, ∀ j ∈ K, j ∉ C → ¬ G.Adj i j) (hCK : C ⊆ K) :
+    ∀ w ∈ K \ C, deg G (K \ C) w = 2 := by
+  intro w hw
+  obtain ⟨h1, h2⟩ := Finset.mem_sdiff.1 hw
+  rw [deg_eq_of_closed Finset.sdiff_subset, hK w h1]
+  intro j hj hj' hadj
+  have hjC : j ∈ C := by
+    by_contra h; exact hj' (Finset.mem_sdiff.2 ⟨hj, h⟩)
+  exact hno j hjC w h1 h2 hadj.symm
+
+/-! ### The bound on every core -/
+
+/-- What we know about the whole graph. -/
+structure Setup (G : SimpleGraph V) [DecidableRel G.Adj] : Prop where
+  conn : Conn G Finset.univ
+  edges : W G Finset.univ = 2 * Fintype.card V + 2
+  nocol : ∀ χ, ¬ Proper G χ Finset.univ
+  noeven : ∀ {C₁ C₂ : Finset V} {χ : V → Bool}, W G C₁ = 2 * C₁.card → C₁.Nonempty →
+    Proper G χ C₁ → (∀ w ∈ C₂, deg G C₂ w = 2) → C₂.Nonempty →
+    (∀ p ∈ C₁, ∀ q ∈ C₁, p ∈ C₂ → q ∈ C₂ → p = q) → False
+
+/-- The bound to be proved for a vertex set. -/
+def Good (G : SimpleGraph V) [DecidableRel G.Adj] (x s : ℝ) (T : Finset V) : Prop :=
+  ‖D G x T‖ * s ^ T.card * (1 + s ^ 2) ^ 3 ≤ limF (s ^ 2)
+
+lemma small_limF {s A : ℝ} (hs : 0 < s) (hs1 : s < 1) (h : A ≤ (1 + (s ^ 2) ^ 3) ^ 2) :
+    A * (1 + s ^ 2) ^ 3 ≤ limF (s ^ 2) := by
+  have hq0 : 0 ≤ s ^ 2 := by positivity
+  have hq1 : s ^ 2 ≤ 1 := by nlinarith
+  calc A * (1 + s ^ 2) ^ 3 ≤ (1 + (s ^ 2) ^ 3) ^ 2 * (1 + s ^ 2) ^ 3 := by gcongr
+    _ = (s ^ 2 + 1) ^ 3 * ((s ^ 2) ^ 3 + 1) ^ 2 := by ring
+    _ ≤ (s ^ 2 + 1) * ((s ^ 2) ^ 3 + 1) ^ 2 * ((s ^ 2) ^ 2 + 3 * s ^ 2 + 1) :=
+        uni_le_dumbbell (s ^ 2) hq0 hq1
+    _ ≤ limF (s ^ 2) := dumbbell_le_limit (s ^ 2) hq0 hq1
+
+/-- Two cycles meeting in at most one vertex are both odd. -/
+lemma Setup.odd (hG : Setup G) {u a z v b y : V} {Q R : Finset V} {k l : ℕ}
+    (h1 : Loop G u a z Q k) (r1 : ∀ w ∈ insert u Q, deg G (insert u Q) w = 2)
+    (h2 : Loop G v b y R l) (r2 : ∀ w ∈ insert v R, deg G (insert v R) w = 2)
+    (hcap : ∀ p ∈ insert u Q, ∀ q ∈ insert u Q, p ∈ insert v R → q ∈ insert v R → p = q) :
+    k % 2 = 1 ∧ l % 2 = 1 := by
+  constructor
+  · by_contra h
+    obtain ⟨χ, hχ⟩ := h1.color (by omega)
+    exact hG.noeven (W_reg r1) (Finset.insert_nonempty _ _) hχ r2 (Finset.insert_nonempty _ _) hcap
+  · by_contra h
+    obtain ⟨χ, hχ⟩ := h2.color (by omega)
+    exact hG.noeven (W_reg r2) (Finset.insert_nonempty _ _) hχ r1 (Finset.insert_nonempty _ _)
+      (fun p hp q hq hp' hq' => hcap p hp' q hq' hp hq)
+
+/-- Two-regular sets: one cycle, or two odd cycles. -/
+lemma good_reg (hG : Setup G) {x s : ℝ} (hx0 : 0 < x) (hs : 0 < s) (hs1 : s < 1)
+    (hx : x * s = 1 - s ^ 2) {T : Finset V} (hT : ∀ w ∈ T, deg G T w = 2) (hne : T.Nonempty) :
+    Good G x s T := by
+  obtain ⟨u, hu⟩ := hne
+  obtain ⟨a, z, Q, k, hQ, hL, hno⟩ := two_reg hT hu
+  have r1 := hL.reg hQ (fun w hw => hT w (hQ (Finset.mem_insert_of_mem hw)))
+    (fun i hi => hno i (Finset.mem_insert_of_mem hi))
+  have r2 := sdiff_reg hT hno hQ
+  have hTe : insert u Q ∪ (T \ insert u Q) = T := Finset.union_sdiff_of_subset hQ
+  have hdis : Disjoint (insert u Q) (T \ insert u Q) := Finset.disjoint_sdiff
+  unfold Good
+  by_cases hR : T \ insert u Q = ∅
+  · have hT' : T = insert u Q := by rw [← hTe, hR, Finset.union_empty]
+    rw [hT', (hL.det hx0).1, hL.card]
+    exact small_limF hs hs1 (cyc_norm hs hs1 hx hL.pos)
+  · obtain ⟨v, hv⟩ := Finset.nonempty_iff_ne_empty.2 hR
+    obtain ⟨b, y, R, l, hR', hL2, hno2⟩ := two_reg r2 hv
+    have r3 := hL2.reg hR' (fun w hw => r2 w (hR' (Finset.mem_insert_of_mem hw)))
+      (fun i hi => hno2 i (Finset.mem_insert_of_mem hi))
+    have r4 := sdiff_reg r2 hno2 hR'
+    have hrest : (T \ insert u Q) \ insert v R = ∅ := by
+      by_contra h
+      have h3 := excess_three hG.conn hG.edges.le (insert u Q) (insert v R)
+        ((T \ insert u Q) \ insert v R) (Finset.insert_nonempty _ _) (Finset.insert_nonempty _ _)
+        (Finset.nonempty_iff_ne_empty.2 h) (hdis.mono_right hR')
+        (hdis.mono_right Finset.sdiff_subset) Finset.disjoint_sdiff
+      rw [W_reg r1, W_reg r3, W_reg r4] at h3
+      omega
+    have hR2 : T \ insert u Q = insert v R := by
+      rw [← Finset.union_sdiff_of_subset hR', hrest, Finset.union_empty]
+    have hdis2 : Disjoint (insert u Q) (insert v R) := hdis.mono_right hR'
+    obtain ⟨hk, hl⟩ := hG.odd hL r1 hL2 r3
+      (fun p hp _ _ hp' _ => absurd hp' (Finset.disjoint_left.1 hdis2 hp))
+    rw [← hTe, D_union G x _ _ hdis (fun i hi j hj => hno i hi j (Finset.mem_sdiff.1 hj).1
+      (Finset.mem_sdiff.1 hj).2), Finset.card_union_of_disjoint hdis, hR2, (hL.det hx0).1,
+      (hL2.det hx0).1, hL.card, hL2.card, norm_mul]
+    apply small_limF hs hs1
+    have hq0 : 0 ≤ s ^ 2 := by positivity
+    have hq1 : s ^ 2 ≤ 1 := by nlinarith
+    have e1 : (s ^ 2) ^ (k + 2) ≤ (s ^ 2) ^ 3 := pow_le_pow_of_le_one hq0 hq1 (by omega)
+    have e2 : (s ^ 2) ^ (l + 2) ≤ (s ^ 2) ^ 3 := pow_le_pow_of_le_one hq0 hq1 (by omega)
+    calc ‖cyc x k‖ * ‖cyc x l‖ * s ^ (k + 2 + (l + 2))
+        = (‖cyc x k‖ * s ^ (k + 2)) * (‖cyc x l‖ * s ^ (l + 2)) := by ring
+      _ = (1 + (s ^ 2) ^ (k + 2)) * (1 + (s ^ 2) ^ (l + 2)) := by
+          rw [cyc_odd_norm hs hx hk, cyc_odd_norm hs hx hl]
+      _ ≤ (1 + (s ^ 2) ^ 3) * (1 + (s ^ 2) ^ 3) := by gcongr
+      _ = _ := by ring
 
 end Bicyclic
