@@ -44,7 +44,7 @@ lemma det_clean' (A : Matrix V V ℂ) (u : V) (h : ∀ i, A i u = (Pi.single u 1
   by_cases hj : j = u
   · subst hj
     simp [h]
-  · simp [updateCol_apply, hj]
+  · simp [hj]
 
 lemma det_row_unit (x : ℝ) (S : Finset V) (v : V) :
     ((M G x S).updateRow v (Pi.single v 1)).det = D G x (S.erase v) := by
@@ -55,13 +55,13 @@ lemma det_row_unit (x : ℝ) (S : Finset V) (v : V) :
   · subst hi; subst hj; simp [M_apply]
   · subst hi
     have : ¬ i = j := fun h => hj h.symm
-    simp [M_apply, updateCol_apply, hj, this]
+    simp [M_apply, hj, this]
   · subst hj
-    simp [M_apply, updateCol_apply, hi]
+    simp [M_apply, hi]
   · by_cases hij : i = j
     · subst hij
-      simp [M_apply, updateCol_apply, updateRow_apply, hi]
-    · simp [M_apply, updateCol_apply, updateRow_apply, hi, hj, hij]
+      simp [M_apply, updateRow_apply, hi]
+    · simp [M_apply, updateRow_apply, hi, hj, hij]
 
 /-- A vertex with no neighbour in `S`. -/
 lemma D_isolated (x : ℝ) (S : Finset V) (u : V) (hu : u ∈ S) (h : ∀ w ∈ S, ¬ G.Adj u w) :
@@ -93,7 +93,8 @@ lemma D_pendant {x : ℝ} (hx : 0 < x) (S : Finset V) (u v : V) (hu : u ∈ S) (
   obtain ⟨E, hE⟩ : ∃ E : Matrix V V ℂ, E = (M G x (S.erase u)).updateRow v
       (M G x (S.erase u) v + (x : ℂ)⁻¹ • (Pi.single v 1 : V → ℂ)) := ⟨_, rfl⟩
   have h1 : E.det = D G x (S.erase u) + (x : ℂ)⁻¹ * D G x ((S.erase u).erase v) := by
-    rw [hE, det_updateRow_add, det_updateRow_smul, det_row_unit, updateRow_eq_self, D]
+    rw [hE, det_updateRow_add, det_updateRow_smul, det_row_unit, updateRow_eq_self]
+    rfl
   -- eliminate the entry `(v,u)`
   obtain ⟨B, hB⟩ : ∃ B : Matrix V V ℂ, B = (M G x S).updateRow v
       (M G x S v + (-(Complex.I * (x : ℂ)⁻¹)) • M G x S u) := ⟨_, rfl⟩
@@ -171,13 +172,9 @@ lemma D_pendant {x : ℝ} (hx : 0 < x) (S : Finset V) (u v : V) (hu : u ∈ S) (
   rw [← h2, h3, h4, h1]
   field_simp
 
-/-- Every nonempty subset has a vertex with at most one neighbour inside: `S` spans a forest. -/
-def Forest (S : Finset V) : Prop := ∀ T ⊆ S, T.Nonempty →
-  ∃ u ∈ T, ∀ v ∈ T, ∀ w ∈ T, G.Adj u v → G.Adj u w → v = w
-
-omit [Fintype V] in
-lemma Forest.mono {S T : Finset V} (h : Forest G S) (hT : T ⊆ S) : Forest G T :=
-  fun U hU hne => h U (hU.trans hT) hne
+/-- Every vertex of `S` has two different neighbours in `S`. -/
+def IsCore (S : Finset V) : Prop :=
+  ∀ u ∈ S, ∃ v ∈ S, ∃ w ∈ S, v ≠ w ∧ G.Adj u v ∧ G.Adj u w
 
 lemma step_bound {Y x a b : ℝ} (hY : 1 < Y) (hx : x = Y - Y⁻¹) {k : ℕ} {B : ℝ}
     (ha : a ≤ B * Y ^ (k + 1)) (hb : b ≤ B * Y ^ k) : x * a + b ≤ B * Y ^ (k + 2) := by
@@ -192,8 +189,9 @@ lemma step_bound {Y x a b : ℝ} (hY : 1 < Y) (hx : x = Y - Y⁻¹) {k : ℕ} {B
         field_simp
         ring
 
-lemma forest_bound {Y x : ℝ} (hY : 1 < Y) (hx : x = Y - Y⁻¹) (S : Finset V) (hS : Forest G S) :
-    ‖D G x S‖ ≤ Y ^ S.card := by
+/-- Trees never matter: a bound on all cores inside `S` gives the same bound on `S`. -/
+lemma prune {Y x Z : ℝ} (hY : 1 < Y) (hx : x = Y - Y⁻¹) (hZ : 0 ≤ Z) (S : Finset V)
+    (h : ∀ T ⊆ S, IsCore G T → ‖D G x T‖ ≤ Z * Y ^ T.card) : ‖D G x S‖ ≤ Z * Y ^ S.card := by
   have hY0 : 0 < Y := by linarith
   have hi1 : Y⁻¹ < 1 := inv_lt_one_of_one_lt₀ hY
   have hx0 : 0 < x := by rw [hx]; linarith
@@ -202,17 +200,25 @@ lemma forest_bound {Y x : ℝ} (hY : 1 < Y) (hx : x = Y - Y⁻¹) (S : Finset V)
     linarith
   induction S using Finset.strongInduction with
   | H S ih =>
-    rcases S.eq_empty_or_nonempty with rfl | hne
-    · simp [D_empty]
-    · obtain ⟨u, hu, hu'⟩ := hS S subset_rfl hne
+    by_cases hc : IsCore G S
+    · exact h S subset_rfl hc
+    · obtain ⟨u, hu, hu'⟩ : ∃ u ∈ S, ∀ v ∈ S, ∀ w ∈ S, G.Adj u v → G.Adj u w → v = w := by
+        by_contra hcon
+        apply hc
+        intro u hu
+        by_contra h2
+        apply hcon
+        refine ⟨u, hu, fun v hv w hw h3 h4 => ?_⟩
+        by_contra h5
+        exact h2 ⟨v, hv, w, hw, h5, h3, h4⟩
       have hsub : S.erase u ⊂ S := Finset.erase_ssubset hu
-      have b1 := ih _ hsub (hS.mono G hsub.subset)
+      have b1 := ih _ hsub (fun T hT => h T (hT.trans hsub.subset))
       have c1 : (S.erase u).card + 1 = S.card := Finset.card_erase_add_one hu
       by_cases hv : ∃ v ∈ S, G.Adj u v
       · obtain ⟨v, hvS, huv⟩ := hv
         have hvu : v ∈ S.erase u := Finset.mem_erase.2 ⟨huv.ne', hvS⟩
         have hsub2 : (S.erase u).erase v ⊂ S := (Finset.erase_ssubset hvu).trans hsub
-        have b2 := ih _ hsub2 (hS.mono G hsub2.subset)
+        have b2 := ih _ hsub2 (fun T hT => h T (hT.trans hsub2.subset))
         have c2 : ((S.erase u).erase v).card + 1 = (S.erase u).card := Finset.card_erase_add_one hvu
         rw [D_pendant G hx0 S u v hu hvS huv (fun w hw hadj => hu' w hw v hvS hadj huv)]
         have hn : ‖(x : ℂ)‖ = x := by rw [Complex.norm_real, Real.norm_of_nonneg hx0.le]
@@ -220,14 +226,28 @@ lemma forest_bound {Y x : ℝ} (hY : 1 < Y) (hx : x = Y - Y⁻¹) (S : Finset V)
             ≤ x * ‖D G x (S.erase u)‖ + ‖D G x ((S.erase u).erase v)‖ := by
               refine (norm_add_le _ _).trans ?_
               rw [norm_mul, hn]
-          _ ≤ 1 * Y ^ (((S.erase u).erase v).card + 2) := by
-              refine step_bound hY hx ?_ ?_
-              · rw [c2, one_mul]; exact b1
-              · rw [one_mul]; exact b2
-          _ = Y ^ S.card := by rw [one_mul]; congr 1; omega
-      · push_neg at hv
-        rw [D_isolated G x S u hu hv, norm_mul, Complex.norm_real, Real.norm_of_nonneg hx0.le, ← c1,
-          pow_succ, mul_comm]
+          _ ≤ Z * Y ^ (((S.erase u).erase v).card + 2) := by
+              refine step_bound hY hx ?_ b2
+              rw [c2]; exact b1
+          _ = Z * Y ^ S.card := by congr 2; omega
+      · have hv' : ∀ w ∈ S, ¬ G.Adj u w := fun w hw hadj => hv ⟨w, hw, hadj⟩
+        rw [D_isolated G x S u hu hv', norm_mul, Complex.norm_real, Real.norm_of_nonneg hx0.le,
+          ← c1, pow_succ, ← mul_assoc, mul_comm x]
         exact mul_le_mul b1 hxY hx0.le (by positivity)
+
+/-- The characteristic polynomial at `ix` has the modulus of `det (x + iA)`. -/
+lemma norm_charpoly_eq {n : ℕ} (H : SimpleGraph (Fin n)) [DecidableRel H.Adj] (x : ℝ) :
+    ‖((H.adjMatrix ℝ).charpoly.map (algebraMap ℝ ℂ)).eval ((x : ℂ) * Complex.I)‖
+      = ‖D H x Finset.univ‖ := by
+  rw [← Matrix.charpoly_map, Matrix.eval_charpoly]
+  have : Matrix.scalar (Fin n) ((x : ℂ) * Complex.I) - (H.adjMatrix ℝ).map (algebraMap ℝ ℂ)
+      = Complex.I • M H x Finset.univ := by
+    ext i j
+    by_cases hij : i = j
+    · subst hij
+      simp [M_apply, mul_comm]
+    · by_cases ha : H.Adj i j <;> simp [M_apply, hij, ha, Matrix.scalar_apply]
+  rw [this, det_smul, norm_mul, norm_pow, Complex.norm_I, one_pow, one_mul]
+  rfl
 
 end Bicyclic
