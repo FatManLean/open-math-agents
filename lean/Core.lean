@@ -250,4 +250,260 @@ lemma norm_charpoly_eq {n : ℕ} (H : SimpleGraph (Fin n)) [DecidableRel H.Adj] 
   rw [this, det_smul, norm_mul, norm_pow, Complex.norm_I, one_pow, one_mul]
   rfl
 
+lemma M_symm (x : ℝ) (S : Finset V) : (M G x S)ᵀ = M G x S := by
+  ext i j
+  rw [transpose_apply, M_apply, M_apply]
+  by_cases h : i = j
+  · subst h; rfl
+  · have h' : ¬ j = i := fun e => h e.symm
+    simp only [h, h', if_false]
+    congr 1
+    rw [G.adj_comm]
+    exact propext ⟨fun ⟨a, b, c⟩ => ⟨b, a, c⟩, fun ⟨a, b, c⟩ => ⟨b, a, c⟩⟩
+
+lemma adj_symm (x : ℝ) (S : Finset V) (i j : V) :
+    (M G x S).adjugate i j = (M G x S).adjugate j i := by
+  conv_lhs => rw [← M_symm, ← adjugate_transpose, transpose_apply]
+
+lemma adj_diag (x : ℝ) (S : Finset V) (v : V) : (M G x S).adjugate v v = D G x (S.erase v) := by
+  rw [adjugate_apply, det_row_unit]
+
+/-- Determinant of a matrix with no entries from outside `S` into `S`. -/
+lemma det_blocks (A B C : Matrix V V ℂ) (S : Finset V)
+    (hA : ∀ i ∉ S, ∀ j ∈ S, A i j = 0)
+    (hB : ∀ i ∈ S, ∀ j ∈ S, B i j = A i j)
+    (hB' : ∀ i ∉ S, ∀ j, B i j = if i = j then 1 else 0)
+    (hC : ∀ i ∉ S, ∀ j ∉ S, C i j = A i j)
+    (hC' : ∀ i ∈ S, ∀ j, C i j = if i = j then 1 else 0) : A.det = B.det * C.det := by
+  rw [twoBlockTriangular_det A (fun i => i ∈ S) hA,
+    twoBlockTriangular_det B (fun i => i ∈ S) (fun i hi j hj => by
+      rw [hB' i hi, if_neg]; rintro rfl; exact hi hj),
+    twoBlockTriangular_det' C (fun i => i ∈ S) (fun i hi j hj => by
+      rw [hC' i hi, if_neg]; rintro rfl; exact hj hi)]
+  have e1 : B.toSquareBlockProp (fun i => i ∈ S) = A.toSquareBlockProp (fun i => i ∈ S) := by
+    ext i j; exact hB i i.2 j j.2
+  have e2 : B.toSquareBlockProp (fun i => ¬ i ∈ S) = 1 := by
+    ext i j
+    rw [toSquareBlockProp_def, of_apply, hB' i i.2, one_apply]
+    simp only [Subtype.ext_iff]
+  have e3 : C.toSquareBlockProp (fun i => ¬ i ∈ S) = A.toSquareBlockProp (fun i => ¬ i ∈ S) := by
+    ext i j; exact hC i i.2 j j.2
+  have e4 : C.toSquareBlockProp (fun i => i ∈ S) = 1 := by
+    ext i j
+    rw [toSquareBlockProp_def, of_apply, hC' i i.2, one_apply]
+    simp only [Subtype.ext_iff]
+  rw [e1, e2, e3, e4, det_one, det_one, mul_one, one_mul]
+
+omit [Fintype V] in
+lemma M_out (x : ℝ) (S : Finset V) (i j : V) (hi : i ∉ S) :
+    M G x S i j = if i = j then 1 else 0 := by
+  rw [M_apply]
+  by_cases h : i = j
+  · simp [h, h ▸ hi]
+  · simp [h, hi]
+
+lemma D_union (x : ℝ) (S T : Finset V) (hd : Disjoint S T) (h : ∀ i ∈ S, ∀ j ∈ T, ¬ G.Adj i j) :
+    D G x (S ∪ T) = D G x S * D G x T := by
+  have hTS : ∀ j ∈ T, j ∉ S := fun j hj hj' => Finset.disjoint_left.1 hd hj' hj
+  refine det_blocks _ _ _ S ?_ ?_ (fun i hi j => M_out G x S i j hi) ?_
+    (fun i hi j => M_out G x T i j (fun h' => hTS i h' hi))
+  · intro i hi j hj
+    have hij : ¬ i = j := by rintro rfl; exact hi hj
+    rw [M_apply, if_neg hij, if_neg]
+    rintro ⟨a, _, c⟩
+    rcases Finset.mem_union.1 a with a | a
+    · exact hi a
+    · exact h j hj i a c.symm
+  · intro i hi j hj
+    simp [M_apply, hi, hj]
+  · intro i hi j hj
+    simp [M_apply, hi, hj]
+
+/-- Cut-vertex formula. -/
+lemma D_cut (x : ℝ) (S T : Finset V) (u : V) (hS : u ∉ S) (hT : u ∉ T) (hd : Disjoint S T)
+    (h : ∀ i ∈ S, ∀ j ∈ T, ¬ G.Adj i j) :
+    D G x (insert u (S ∪ T)) = D G x (insert u S) * D G x T + D G x S * D G x (insert u T)
+      - x * (D G x S * D G x T) := by
+  have hTS : ∀ j ∈ T, j ∉ S := fun j hj hj' => Finset.disjoint_left.1 hd hj' hj
+  have hUT : ∀ j ∈ T, ¬ j = u := by rintro j hj rfl; exact hT hj
+  have hUS : ∀ j ∈ S, ¬ j = u := by rintro j hj rfl; exact hS hj
+  have hu : u ∉ S ∪ T := by simp [hS, hT]
+  -- one side of the row expansion
+  have side : ∀ S T : Finset V, u ∉ S → u ∉ T → (∀ j ∈ T, j ∉ S) →
+      (∀ i ∈ S, ∀ j ∈ T, ¬ G.Adj i j) →
+      ((M G x (insert u (S ∪ T))).updateRow u (M G x (insert u S) u)).det
+        = D G x T * D G x (insert u S) := by
+    intro S T hS hT hTS h
+    have hUT : ∀ j ∈ T, ¬ j = u := by rintro j hj rfl; exact hT hj
+    refine det_blocks _ _ _ T ?_ ?_ (fun i hi j => M_out G x T i j hi) ?_
+      (fun i hi j => M_out G x (insert u S) i j (by simp [hUT i hi, hTS i hi]))
+    · intro i hi j hj
+      have hij : ¬ i = j := by rintro rfl; exact hi hj
+      by_cases hiu : i = u
+      · subst hiu
+        rw [updateRow_self, M_apply, if_neg hij, if_neg]
+        rintro ⟨_, b, _⟩
+        exact (by simp [hUT j hj, hTS j hj] : j ∉ insert i S) b
+      · rw [updateRow_ne hiu, M_apply, if_neg hij, if_neg]
+        rintro ⟨a, _, c⟩
+        rcases Finset.mem_union.1 ((Finset.mem_insert.1 a).resolve_left hiu) with a | a
+        · exact h i a j hj c
+        · exact hi a
+    · intro i hi j hj
+      rw [updateRow_ne (hUT i hi)]
+      simp [M_apply, hi, hj]
+    · intro i hi j hj
+      by_cases hiu : i = u
+      · subst hiu; rw [updateRow_self]
+      · rw [updateRow_ne hiu]
+        simp [M_apply, hi, hj]
+  have hrow : M G x (insert u (S ∪ T)) u
+      = (M G x (insert u S) u + M G x (insert u T) u) + (-(x : ℂ)) • (Pi.single u 1 : V → ℂ) := by
+    ext j
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    by_cases hj : j = u
+    · subst hj
+      simp [M_apply]
+    · have hj' : ¬ u = j := fun e => hj e.symm
+      rw [Pi.single_eq_of_ne hj]
+      by_cases h1 : j ∈ S
+      · have h2 : j ∉ T := fun h' => hTS j h' h1
+        simp [M_apply, hj, hj', h1, h2]
+      · simp [M_apply, hj, hj', h1]
+  have e0 : D G x (insert u (S ∪ T)) = ((M G x (insert u (S ∪ T))).updateRow u
+      ((M G x (insert u S) u + M G x (insert u T) u) + (-(x : ℂ)) • (Pi.single u 1 : V → ℂ))).det := by
+    rw [← hrow, updateRow_eq_self]; rfl
+  have e2 := side T S hT hS (fun j hj hj' => hTS j hj' hj) (fun i hi j hj hadj => h j hj i hi hadj.symm)
+  rw [Finset.union_comm T S] at e2
+  rw [e0, det_updateRow_add, det_updateRow_add, det_updateRow_smul, side S T hS hT hTS h, e2,
+    det_row_unit, Finset.erase_insert hu, D_union G x S T hd h]
+  ring
+
+/-- Two unit rows, swapped. -/
+lemma det_swap_aux (x : ℝ) (F : Finset V) (u i j : V) (hu : u ∉ F) (hi : i ≠ u) (hj : j ≠ u) :
+    (((M G x (insert u F)).updateRow u (Pi.single j 1)).updateRow i (Pi.single u 1)).det
+      = - (M G x F).adjugate j i := by
+  have hi' : u ≠ i := hi.symm
+  have h1 : (((M G x (insert u F)).updateRow u (Pi.single j 1)).updateRow i (Pi.single u 1)).submatrix
+      (Equiv.swap u i) id
+      = ((M G x (insert u F)).updateRow u (Pi.single u 1)).updateRow i (Pi.single j 1) := by
+    ext a b
+    rw [submatrix_apply, id]
+    by_cases ha : a = u
+    · subst ha
+      rw [Equiv.swap_apply_left, updateRow_self, updateRow_ne hi', updateRow_self]
+    · by_cases ha' : a = i
+      · subst ha'
+        rw [Equiv.swap_apply_right, updateRow_ne hi', updateRow_self, updateRow_self]
+      · rw [Equiv.swap_apply_of_ne_of_ne ha ha', updateRow_ne ha', updateRow_ne ha,
+          updateRow_ne ha', updateRow_ne ha]
+  have h2 := det_permute (Equiv.swap u i)
+    (((M G x (insert u F)).updateRow u (Pi.single j 1)).updateRow i (Pi.single u 1))
+  rw [h1, Equiv.Perm.sign_swap hi'] at h2
+  have h3 : (((M G x (insert u F)).updateRow u (Pi.single u 1)).updateRow i (Pi.single j 1)).det
+      = (M G x F).adjugate j i := by
+    rw [adjugate_apply, det_clean _ u (by rw [updateRow_ne hi', updateRow_self])]
+    congr 1
+    ext a b
+    by_cases hb : b = u
+    · subst hb
+      rw [updateCol_self]
+      by_cases ha : a = i
+      · subst ha
+        rw [updateRow_self, Pi.single_eq_of_ne hi, Pi.single_eq_of_ne hj.symm]
+      · rw [updateRow_ne ha]
+        by_cases hab : a = b
+        · subst hab; simp [M_apply, hu]
+        · simp [M_apply, hab, hu]
+    · rw [updateCol_ne hb]
+      by_cases ha : a = i
+      · subst ha; rw [updateRow_self, updateRow_self]
+      · rw [updateRow_ne ha, updateRow_ne ha]
+        by_cases hau : a = u
+        · subst hau
+          have : ¬ a = b := fun e => hb e.symm
+          rw [updateRow_self, Pi.single_eq_of_ne hb]
+          simp [M_apply, this, hu]
+        · rw [updateRow_ne hau]
+          simp [M_apply, hau, hb]
+  rw [h3] at h2
+  simp only [Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one, neg_mul, one_mul] at h2
+  rw [h2, neg_neg]
+
+/-- Expansion at a vertex. -/
+lemma D_vertex (x : ℝ) (F : Finset V) (u : V) (hu : u ∉ F) :
+    D G x (insert u F) = x * D G x F
+      + ∑ j ∈ F.filter (G.Adj u), ∑ i ∈ F.filter (G.Adj u), (M G x F).adjugate j i := by
+  have hI : Complex.I * Complex.I = -1 := Complex.I_mul_I
+  have hne : ∀ i ∈ F, i ≠ u := by rintro i hi rfl; exact hu hi
+  have key : ∀ j ∈ F, G.Adj u j → (M G x (insert u F)).adjugate j u
+      = - Complex.I * ∑ i ∈ F.filter (G.Adj u), (M G x F).adjugate j i := by
+    intro j hj hadj
+    rw [adjugate_apply, det_eq_sum_mul_adjugate_col _ u, Finset.mul_sum,
+      ← Finset.sum_subset (Finset.subset_univ (F.filter (G.Adj u)))]
+    · refine Finset.sum_congr rfl fun i hi => ?_
+      obtain ⟨hiF, hui⟩ := Finset.mem_filter.1 hi
+      have hiu := hne i hiF
+      rw [updateRow_ne hiu, adjugate_apply, det_swap_aux G x F u i j hu hiu (hne j hj)]
+      have : M G x (insert u F) i u = Complex.I := by simp [M_apply, hiu, hiF, hui.symm]
+      rw [this]; ring
+    · intro i _ hi
+      by_cases hiu : i = u
+      · subst hiu
+        rw [updateRow_self, Pi.single_eq_of_ne (hne j hj).symm, zero_mul]
+      · have : M G x (insert u F) i u = 0 := by
+          rw [M_apply, if_neg hiu, if_neg]
+          rintro ⟨a, _, c⟩
+          exact hi (Finset.mem_filter.2 ⟨(Finset.mem_insert.1 a).resolve_left hiu, c.symm⟩)
+        rw [updateRow_ne hiu, this, zero_mul]
+  rw [D, det_eq_sum_mul_adjugate_row _ u, ← Finset.add_sum_erase _ _ (Finset.mem_univ u)]
+  congr 1
+  · rw [adj_diag, Finset.erase_insert hu]
+    simp [M_apply]
+  · rw [← Finset.sum_subset (s₁ := F.filter (G.Adj u))]
+    · refine Finset.sum_congr rfl fun j hj => ?_
+      obtain ⟨hjF, huj⟩ := Finset.mem_filter.1 hj
+      have hju := (hne j hjF).symm
+      rw [key j hjF huj]
+      have : M G x (insert u F) u j = Complex.I := by simp [M_apply, hju, hjF, huj]
+      rw [this]
+      linear_combination (-(∑ i ∈ F.filter (G.Adj u), (M G x F).adjugate j i)) * hI
+    · intro j hj
+      exact Finset.mem_erase.2 ⟨hne j (Finset.mem_filter.1 hj).1, Finset.mem_univ j⟩
+    · intro j hj hj'
+      have hju : ¬ u = j := fun e => (Finset.mem_erase.1 hj).1 e.symm
+      have : M G x (insert u F) u j = 0 := by
+        rw [M_apply, if_neg hju, if_neg]
+        rintro ⟨_, b, c⟩
+        exact hj' (Finset.mem_filter.2 ⟨(Finset.mem_insert.1 b).resolve_left (fun e => hju e.symm), c⟩)
+      rw [this, zero_mul]
+
+/-- Cofactor recursion along a pendant vertex. -/
+lemma adj_pendant (x : ℝ) (F : Finset V) (a b w : V) (ha : a ∉ F) (hb : b ∈ F) (hab : G.Adj a b)
+    (h : ∀ v ∈ F, G.Adj a v → v = b) (hw : w ≠ a) :
+    (M G x (insert a F)).adjugate a w = - Complex.I * (M G x F).adjugate b w := by
+  have hba : b ≠ a := by rintro rfl; exact ha hb
+  have hab' : ¬ a = b := fun e => hba e.symm
+  rw [adjugate_apply, det_eq_sum_mul_adjugate_row _ a, Finset.sum_eq_single b]
+  · rw [updateRow_ne hw.symm, adjugate_apply, updateRow_comm _ hw.symm.symm,
+      det_swap_aux G x F a w b ha hw hba]
+    have : M G x (insert a F) a b = Complex.I := by simp [M_apply, hab', hb, hab]
+    rw [this]; ring
+  · intro j _ hj
+    rw [updateRow_ne hw.symm]
+    by_cases hja : j = a
+    · subst hja
+      have : ((M G x (insert j F)).updateRow w (Pi.single j 1)).adjugate j j = 0 := by
+        rw [adjugate_apply]
+        refine det_zero_of_row_eq hw ?_
+        rw [updateRow_ne hw, updateRow_self, updateRow_self]
+      rw [this, mul_zero]
+    · have hja' : ¬ a = j := fun e => hja e.symm
+      have : M G x (insert a F) a j = 0 := by
+        rw [M_apply, if_neg hja', if_neg]
+        rintro ⟨_, c, d⟩
+        exact hj (h j ((Finset.mem_insert.1 c).resolve_left hja) d)
+      rw [this, zero_mul]
+  · intro hb'; exact absurd (Finset.mem_univ b) hb'
+
 end Bicyclic
