@@ -43,13 +43,13 @@ lemma weak1 (u : ℕ → E3 → ℂ) (h : ∀ n, MemLp (u n) 2) (C : ℝ) (hC : 
     have : ‖InnerProductSpace.toDual ℂ (Lp ℂ 2 (volume : Measure E3)) (U n)‖ ≤ √C := by
       rw [LinearIsometryEquiv.norm_map]; exact hU n
     simpa [Φ, mem_closedBall_zero_iff] using this
-  haveI : Fact ((2 : ENNReal) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
-  haveI : SecondCountableTopology (Lp ℂ 2 (volume : Measure E3)) := inferInstance
-  haveI : TopologicalSpace.SeparableSpace (Lp ℂ 2 (volume : Measure E3)) := inferInstance
+  have : Fact ((2 : ENNReal) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
+  have : SecondCountableTopology (Lp ℂ 2 (volume : Measure E3)) := inferInstance
+  have : TopologicalSpace.SeparableSpace (Lp ℂ 2 (volume : Measure E3)) := inferInstance
   obtain ⟨a, _, k, hk, ht⟩ := WeakDual.isSeqCompact_closedBall ℂ (Lp ℂ 2 (volume : Measure E3)) 0 (√C) hΦ
   let v0 : Lp ℂ 2 (volume : Measure E3) := (InnerProductSpace.toDual ℂ _).symm (WeakDual.toStrongDual a)
   refine ⟨k, hk, v0, Lp.memLp v0, fun q hq => ?_⟩
-  have h1 := (WeakDual.tendsto_iff_forall_eval_tendsto_topDualPairing.1 ht) (hq.toLp q)
+  have h1 := (tendsto_iff_forall_eval_tendsto_topDualPairing.1 ht) (hq.toLp q)
   have e1 : ∀ n, topDualPairing ℂ (Lp ℂ 2 (volume : Measure E3)) (Φ (k n)) (hq.toLp q) =
       ∫ x, conj (u (k n) x) * q x := by
     intro n
