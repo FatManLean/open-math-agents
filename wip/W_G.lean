@@ -156,7 +156,7 @@ lemma pos_comb {A : List T1} (h : PosL A) : PosL (comb A) := by
 lemma int1 (A : List T1) (h : PosL A) :
     IntegrableOn (ev A) (Ioi 0) ∧ ∫ r in Ioi (0 : ℝ), ev A r = I1 A := by
   induction A with
-  | nil => exact ⟨by simpa [ev] using integrableOn_zero, by simp [ev, I1]⟩
+  | nil => exact ⟨integrable_zero _ _ _, by simp [ev, I1]⟩
   | cons a A ih =>
     obtain ⟨i1, i2⟩ := ih (pos_tail h)
     have ha : (0 : ℝ) < a.2.2 := by exact_mod_cast h a (by simp)

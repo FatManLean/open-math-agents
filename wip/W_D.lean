@@ -144,9 +144,7 @@ theorem closed_shell (u : Fin 5 → E3 → ℝ) (G : Fin 5 → Fin 3 → E3 → 
         · simp
       · rw [if_neg h]
         refine Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun s _ => ?_
-        rw [if_neg]
-        rintro ⟨h1, h2⟩
-        exact h (h1.symm.trans h2)
+        exact if_neg fun h1 => h (h1.1.symm.trans h1.2)
     unfold hfEnergy
     rw [one]
     congr 1

@@ -48,7 +48,9 @@ lemma ev_lip (A : List T1) (h : PosL A) (h0 : Pow0 A) :
       refine mul_le_mul_of_nonneg_left ?_ ha.le
       rw [dist_eq_norm]
       exact abs_norm_sub_norm_le x y
-    refine ⟨_, (h1.add hC).congr' ?_⟩
+    have e : (fun x : E3 => ev (a :: A) ‖x‖) = fun x : E3 => tm a ‖x‖ + ev A ‖x‖ :=
+      funext fun x => ev_cons a A ‖x‖
+    exact ⟨_, by rw [e]; exact h1.add hC⟩
 
 lemma norm_line {x : E3} (hx : x ≠ 0) (α : Fin 3) :
     HasLineDerivAt ℝ (fun x : E3 => ‖x‖) (x α / ‖x‖) x (EuclideanSpace.single α 1) := by
