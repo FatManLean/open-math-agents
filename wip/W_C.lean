@@ -69,11 +69,9 @@ lemma weak_of_lipschitz {f : E3 → ℝ} {C : NNReal} (hf : LipschitzWith C f) (
     have a := (gint _ hre.continuous hcre).ofReal (𝕜 := ℂ)
     have b := ((gint _ him.continuous hcim).ofReal (𝕜 := ℂ)).mul_const Complex.I
     refine (a.add b).congr (Filter.Eventually.of_forall fun x => ?_)
-    simp only [Pi.add_apply]
+    show ((g α x * (ψ x).re : ℝ) : ℂ) + ((g α x * (ψ x).im : ℝ) : ℂ) * Complex.I = (g α x : ℂ) * ψ x
     push_cast
-    conv_rhs => rw [← Complex.re_add_im (ψ x)]
-    simp
-    ring
+    linear_combination (g α x : ℂ) * Complex.re_add_im (ψ x)
   apply Complex.ext
   · have h1 : (∫ x, (f x : ℂ) * fderiv ℝ ψ x v).re = ∫ x, f x * (fderiv ℝ ψ x v).re := by
       have := (Complex.reCLM.integral_comp_comm I1)
@@ -109,7 +107,8 @@ lemma weak_mul_coord {f : E3 → ℂ} {g : Fin 3 → E3 → ℂ} (h : IsWeakGrad
     Complex.ofRealCLM.contDiff.comp ((EuclideanSpace.proj (𝕜 := ℝ) m).contDiff)
   have hψ' : ContDiff ℝ 1 (fun x : E3 => ((x m : ℝ) : ℂ) * ψ x) := hcoord.mul hψ
   have hc' : HasCompactSupport (fun x : E3 => ((x m : ℝ) : ℂ) * ψ x) := hc.mul_left
-  have key := h _ hψ' hc' α
+  have key : ∫ x, f x * fderiv ℝ (fun x : E3 => ((x m : ℝ) : ℂ) * ψ x) x v =
+      -∫ x, g α x * (((x m : ℝ) : ℂ) * ψ x) := h _ hψ' hc' α
   have dv : ∀ x, fderiv ℝ (fun x : E3 => ((x m : ℝ) : ℂ) * ψ x) x v =
       (x m : ℂ) * fderiv ℝ ψ x v + (if α = m then ψ x else 0) := by
     intro x
@@ -117,7 +116,8 @@ lemma weak_mul_coord {f : E3 → ℂ} {g : Fin 3 → E3 → ℂ} (h : IsWeakGrad
         (Complex.ofRealCLM.comp (EuclideanSpace.proj (𝕜 := ℝ) m)) x :=
       (Complex.ofRealCLM.comp (EuclideanSpace.proj (𝕜 := ℝ) m : E3 →L[ℝ] ℝ)).hasFDerivAt
     have h2 := h1.mul ((hψ.differentiable one_ne_zero) x).hasFDerivAt
-    rw [h2.fderiv]
+    have h3 : fderiv ℝ (fun x : E3 => ((x m : ℝ) : ℂ) * ψ x) x = _ := h2.fderiv
+    rw [h3]
     simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul,
       ContinuousLinearMap.comp_apply]
     congr 1

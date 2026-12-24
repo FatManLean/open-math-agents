@@ -71,8 +71,7 @@ lemma sub_rho (z : ℝ) (G : ℝ → ENNReal) :
     have h1 : HasDerivAt (fun ρ : ℝ => z ^ 2 + ρ ^ 2) (2 * ρ) ρ := by
       simpa using ((hasDerivAt_pow 2 ρ).const_add (z ^ 2))
     have h2 := h1.sqrt hpos.ne'
-    convert h2.hasDerivWithinAt using 1
-    rw [mul_div_mul_left _ _ two_ne_zero]
+    exact h2.hasDerivWithinAt.congr_deriv (mul_div_mul_left _ _ two_ne_zero)
   · intro a ha b hb hab
     have ha' : 0 < a := ha
     have hb' : 0 < b := hb
@@ -120,7 +119,7 @@ lemma sub_z {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (H : ℝ → ENNReal) :
     have h1 : HasDerivAt (fun z : ℝ => r ^ 2 + s ^ 2 - 2 * r * z) (-(2 * r)) z := by
       simpa using ((hasDerivAt_id z).const_mul (2 * r)).const_sub (r ^ 2 + s ^ 2)
     have h2 := h1.sqrt (pos z hz).ne'
-    convert h2.hasDerivWithinAt using 1
+    refine h2.hasDerivWithinAt.congr_deriv ?_
     rw [show -(2 * r) = 2 * (-r) by ring, mul_div_mul_left _ _ two_ne_zero]
   · intro a ha b hb hab
     simp only at hab

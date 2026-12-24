@@ -57,7 +57,8 @@ lemma int_Ioi_pow_exp (n : ℕ) {z : ℝ} (hz : 0 < z) {s : ℝ} (hs : 0 ≤ s) 
     have h := integral_Ioi_of_hasDerivAt_of_tendsto' (a := s) (f := fun r => -(1 / z) * exp (-z * r))
       (f' := fun r => exp (-z * r)) (m := 0) (fun r _ => by
         have := (((hasDerivAt_id r).const_mul (-z)).exp).const_mul (-(1 / z))
-        convert this using 1
+        refine HasDerivAt.congr_deriv this ?_
+        show -(1 / z) * (Real.exp (-z * r) * (-z * 1)) = Real.exp (-z * r)
         field_simp) (by simpa using hint 0) (by simpa using (tend 0).const_mul (-(1 / z)))
     simp only [U, pow_zero, one_mul]
     rw [h]
@@ -70,8 +71,10 @@ lemma int_Ioi_pow_exp (n : ℕ) {z : ℝ} (hz : 0 < z) {s : ℝ} (hs : 0 ≤ s) 
         have h1 := ((hasDerivAt_id r).const_mul (-z)).exp
         have h2 := (hasDerivAt_pow (n + 1) r).mul h1
         have := h2.const_mul (-(1 / z))
-        convert this using 1
-        simp only [Nat.add_sub_cancel]
+        refine HasDerivAt.congr_deriv this ?_
+        show -(1 / z) * ((((n + 1 : ℕ) : ℝ) * r ^ (n + 1 - 1)) * Real.exp (-z * r) +
+          r ^ (n + 1) * (Real.exp (-z * r) * (-z * 1))) = _
+        rw [Nat.add_sub_cancel]
         push_cast
         field_simp
         ring) ((hint (n + 1)).sub ((hint n).const_mul _))
@@ -86,21 +89,21 @@ def T (A : ℕ) (α : ℚ) (B : ℕ) (β : ℚ) : ℚ :=
     ((A ! / i ! : ℕ) : ℚ) * ((B + i)! : ℕ) / (α ^ (A - i + 1) * (α + β) ^ (B + i + 1))).sum
 
 lemma T_spec (A B : ℕ) {α β : ℚ} (hα : 0 < α) (hβ : 0 < β) :
-    ∫ s in Ioi (0 : ℝ), s ^ B * exp (-(β : ℝ) * s) * ∫ r in Ioi s, r ^ A * exp (-(α : ℝ) * r) =
-      (T A α B β : ℝ) := by
+    IntegrableOn (fun s : ℝ => s ^ B * exp (-(β : ℝ) * s) * U A α s) (Ioi 0) ∧
+    ∫ s in Ioi (0 : ℝ), s ^ B * exp (-(β : ℝ) * s) * U A α s = (T A α B β : ℝ) := by
   have hα' : (0 : ℝ) < α := by exact_mod_cast hα
   have hβ' : (0 : ℝ) < β := by exact_mod_cast hβ
-  have e : ∫ s in Ioi (0 : ℝ), s ^ B * exp (-(β : ℝ) * s) * ∫ r in Ioi s, r ^ A * exp (-(α : ℝ) * r) =
-      ∫ s in Ioi (0 : ℝ), ∑ i ∈ Finset.range (A + 1), (A ! / i ! : ℝ) / (α : ℝ) ^ (A - i + 1) *
+  have e : (fun s : ℝ => s ^ B * exp (-(β : ℝ) * s) * U A α s) =
+      fun s : ℝ => ∑ i ∈ Finset.range (A + 1), (A ! / i ! : ℝ) / (α : ℝ) ^ (A - i + 1) *
         (s ^ (B + i) * exp (-((α : ℝ) + β) * s)) := by
-    refine setIntegral_congr_fun measurableSet_Ioi ?_
-    intro s hs
-    simp only
-    rw [int_Ioi_pow_exp A hα' (le_of_lt hs), U, Finset.mul_sum]
+    funext s
+    rw [U, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [show -((α : ℝ) + β) * s = -(β : ℝ) * s + -(α : ℝ) * s by ring, exp_add, pow_add]
     ring
-  rw [e, integral_finsetSum _ fun i _ => (integrable_pow_exp (B + i) (by positivity)).const_mul _]
+  rw [e]
+  refine ⟨integrable_finset_sum _ fun i _ => (integrable_pow_exp (B + i) (by positivity)).const_mul _, ?_⟩
+  rw [integral_finsetSum _ fun i _ => (integrable_pow_exp (B + i) (by positivity)).const_mul _]
   have hT : T A α B β = ∑ i ∈ Finset.range (A + 1),
       ((A ! / i ! : ℕ) : ℚ) * ((B + i)! : ℕ) / (α ^ (A - i + 1) * (α + β) ^ (B + i + 1)) := by
     unfold T
@@ -112,4 +115,38 @@ lemma T_spec (A B : ℕ) {α β : ℚ} (hα : 0 < α) (hβ : 0 < β) :
   rw [integral_const_mul, int_pow_exp (B + i) (by positivity : (0 : ℝ) < (α : ℝ) + β),
     Nat.cast_div (Nat.factorial_dvd_factorial hi') (by positivity)]
   field_simp
+
+lemma T_nonneg (A B : ℕ) {α β : ℚ} (hα : 0 < α) (hβ : 0 < β) : 0 ≤ T A α B β := by
+  unfold T
+  refine List.sum_nonneg fun x hx => ?_
+  obtain ⟨i, _, rfl⟩ := List.mem_map.1 hx
+  positivity
+
+lemma U_nonneg (n : ℕ) {z s : ℝ} (hz : 0 < z) (hs : 0 ≤ s) : 0 ≤ U n z s :=
+  Finset.sum_nonneg fun i _ => by positivity
+
+/-- lower Lebesgue integral form of the elementary double integral -/
+lemma T_lint (A B : ℕ) {α β : ℚ} (hα : 0 < α) (hβ : 0 < β) :
+    ∫⁻ s in Ioi (0 : ℝ), ∫⁻ r in Ioi s, ENNReal.ofReal (r ^ A * exp (-(α : ℝ) * r)) *
+      ENNReal.ofReal (s ^ B * exp (-(β : ℝ) * s)) = ENNReal.ofReal (T A α B β) := by
+  have hα' : (0 : ℝ) < α := by exact_mod_cast hα
+  have hβ' : (0 : ℝ) < β := by exact_mod_cast hβ
+  obtain ⟨h1, h2⟩ := T_spec A B hα hβ
+  rw [← h2, ofReal_integral_eq_lintegral_ofReal h1 ?_]
+  · refine setLIntegral_congr_fun measurableSet_Ioi ?_
+    intro s hs
+    have hs' : (0 : ℝ) < s := hs
+    simp only
+    rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, ← ofReal_integral_eq_lintegral_ofReal
+      ((integrable_pow_exp A hα').mono_set (Ioi_subset_Ioi hs'.le)) ?_, int_Ioi_pow_exp A hα' hs'.le,
+      ← ENNReal.ofReal_mul (U_nonneg A hα' hs'.le), mul_comm]
+    refine (ae_restrict_iff' measurableSet_Ioi).2 (Filter.Eventually.of_forall fun r hr => ?_)
+    have : (0 : ℝ) < r := lt_trans hs' hr
+    simp only [Pi.zero_apply]
+    positivity
+  · refine (ae_restrict_iff' measurableSet_Ioi).2 (Filter.Eventually.of_forall fun s hs => ?_)
+    have hs' : (0 : ℝ) < s := hs
+    have := U_nonneg A hα' hs'.le
+    simp only [Pi.zero_apply]
+    positivity
 end HF
