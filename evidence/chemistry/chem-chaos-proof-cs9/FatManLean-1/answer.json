@@ -1,0 +1,12 @@
+{
+  "system": "CS9: x' = -4x + x*y, y' = 6y - (1/5)*y*z, z' = 4x + 6y - 2z",
+  "section": {"coordinate": "y", "value": "4", "crossing": "increasing"},
+  "coordinates_on_section": ["x", "z"],
+  "h_set_convention": "N = { (x,z) : a <= x <= b, |z - (alpha + beta*x)| <= delta }; left edge x=a, right edge x=b",
+  "h_sets": [
+    {"name": "N0", "a": "1/8000", "b": "23/500",  "alpha": "9/2",  "beta": "25", "delta": "13/10"},
+    {"name": "N1", "a": "23/100", "b": "59/20",   "alpha": "29/5", "beta": "6",  "delta": "18/5"}
+  ],
+  "transition_matrix": [[1, 1], [1, 0]],
+  "grid": [[400, 80], [256, 320]]
+}
