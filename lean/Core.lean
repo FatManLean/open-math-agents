@@ -2187,7 +2187,7 @@ lemma J_bound {h e₂ e₃ u v u₀ v₀ X Y X₀ Y₀ : ℝ} (hh : 0 ≤ h) (he
     |2 * h * (e₂ * (u * X) + e₃ * (v * Y))| ≤ 2 * h * (u₀ * X₀ + v₀ * Y₀) := by
   rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * h)]
   refine mul_le_mul_of_nonneg_left ((abs_add_le _ _).trans ?_) (by positivity)
-  rw [abs_mul, abs_mul, he₂, he₃, one_mul, one_mul, abs_of_nonneg (by positivity),
+  rw [abs_mul e₂, abs_mul e₃, he₂, he₃, one_mul, one_mul, abs_of_nonneg (by positivity),
     abs_of_nonneg (by positivity)]
   exact add_le_add (mul_le_mul hu' hX' hX (hu.trans hu')) (mul_le_mul hv' hY' hY (hv.trans hv'))
 
@@ -2452,5 +2452,227 @@ lemma row10 {q s a b c w σ u v e₂ e₃ : ℝ} (hs : 0 ≤ s) (hq : q = s ^ 2)
     rcases hσ with rfl | rfl <;> linarith
   · refine le_trans (le_of_eq ?_) ((T10_le_limit q h0 h1).trans (le_of_eq (by unfold limF; ring)))
     subst hq; ring
+
+/-- Determinant of a theta graph with `k`, `l`, `m` inner vertices. -/
+noncomputable def thetaVal (x : ℝ) (k l m : ℕ) : ℂ :=
+  ((x ^ 2 * (P x (k + 2) * P x (l + 2) * P x (m + 2))
+        + 2 * x * (P x (k + 1) * P x (l + 2) * P x (m + 2) + P x (k + 2) * P x (l + 1) * P x (m + 2)
+          + P x (k + 2) * P x (l + 2) * P x (m + 1))
+        + 2 * (P x (k + 1) * P x (l + 1) * P x (m + 2) + P x (k + 1) * P x (l + 2) * P x (m + 1)
+          + P x (k + 2) * P x (l + 1) * P x (m + 1))
+        + (P x k * P x (l + 2) * P x (m + 2) + P x (k + 2) * P x l * P x (m + 2)
+          + P x (k + 2) * P x (l + 2) * P x m) : ℝ) : ℂ)
+      + 2 * ((-Complex.I) ^ (k + l) * P x (m + 2) + (-Complex.I) ^ (k + m) * P x (l + 2)
+          + (-Complex.I) ^ (l + m) * P x (k + 2))
+
+lemma thetaVal_swap (x : ℝ) (k l m : ℕ) : thetaVal x k l m = thetaVal x l k m := by
+  unfold thetaVal
+  rw [Nat.add_comm k l]
+  push_cast
+  ring
+
+lemma thetaVal_swap' (x : ℝ) (k l m : ℕ) : thetaVal x k l m = thetaVal x k m l := by
+  unfold thetaVal
+  rw [Nat.add_comm l m]
+  push_cast
+  ring
+
+/-- All cases of the theta inequality in the normalized variables. -/
+lemma rows {s : ℝ} (hs : 0 < s) (hs1 : s < 1) {k l m : ℕ} (hkl : k ≤ l) (hl : 1 ≤ l)
+    (h1 : k % 2 = l % 2) (h2 : k % 2 ≠ m % 2) {σ e₂ e₃ : ℝ}
+    (hσ : (σ = 1 ∧ (k + l) % 4 = 0) ∨ (σ = -1 ∧ (k + l) % 4 = 2))
+    (he₂ : |e₂| = 1) (he₃ : |e₃| = 1) {a b c : ℝ} (ha : a = s ^ 2 * (-s ^ 2) ^ k)
+    (hb : b = s ^ 2 * (-s ^ 2) ^ l) (hc : c = s ^ 2 * (-s ^ 2) ^ m) :
+    ((1 + 2 * s ^ 2) ^ 2 + (s ^ 2) ^ 2 * (a + b + c) + (a * b + b * c + c * a)
+      + (2 + s ^ 2) ^ 2 * (a * b * c) + 2 * σ * s ^ (k + l + 2) * (1 + s ^ 2) ^ 2 * (1 + c)) ^ 2
+      + (2 * (1 + s ^ 2) ^ 2 * (e₂ * (s ^ (k + m + 2) * (1 + b)) + e₃ * (s ^ (l + m + 2) * (1 + a)))) ^ 2
+      ≤ limF (s ^ 2) ^ 2 := by
+  have h0' : 0 ≤ s ^ 2 := by positivity
+  have h1' : s ^ 2 ≤ 1 := by nlinarith
+  have hp : ∀ {i n : ℕ}, i ≤ n → s ^ n ≤ s ^ i := fun h => pow_le_pow_of_le_one hs.le hs1.le h
+  have hp0 : ∀ n : ℕ, 0 ≤ s ^ n := fun n => pow_nonneg hs.le n
+  have hσ' : σ = 1 ∨ σ = -1 := hσ.imp And.left And.left
+  have ev : ∀ {n : ℕ}, n % 2 = 0 → s ^ 2 * (-s ^ 2) ^ n = s ^ (2 * n + 2) := by
+    intro n hn
+    rw [(Nat.even_iff.2 hn).neg_pow]; ring
+  have od : ∀ {n : ℕ}, n % 2 = 1 → s ^ 2 * (-s ^ 2) ^ n = -s ^ (2 * n + 2) := by
+    intro n hn
+    rw [(Nat.odd_iff.2 hn).neg_pow]; ring
+  have c2 : (s ^ 2) ^ 2 = s ^ 4 := by ring
+  have c3 : (s ^ 2) ^ 3 = s ^ 6 := by ring
+  have c4 : (s ^ 2) ^ 4 = s ^ 8 := by ring
+  have c5 : (s ^ 2) ^ 5 = s ^ 10 := by ring
+  rcases Nat.mod_two_eq_zero_or_one k with hk | hk
+  · have hl2 : l % 2 = 0 := by omega
+    have hm : m % 2 = 1 := by omega
+    rw [ev hk] at ha
+    rw [ev hl2] at hb
+    rw [od hm] at hc
+    by_cases hk0 : k = 0
+    · subst hk0
+      by_cases hl3 : l = 2
+      · subst hl3
+        have hσ1 : σ = -1 := by rcases hσ with ⟨_, h⟩ | ⟨h, _⟩ <;> [omega; exact h]
+        have := rowA (q := s ^ 2) (b := b) (g := s ^ (2 * m + 2)) (u := s ^ (0 + m + 2))
+          (v := s ^ (2 + m + 2)) hs.le rfl h0' h1' (by rw [hb]; ring) (hp0 _)
+          (by rw [c2]; exact hp (by omega)) he₂ he₃ (hp0 _) (hp (by omega)) (hp0 _) (hp (by omega))
+        refine le_trans (le_of_eq ?_) this
+        rw [ha, hc, hσ1]; ring
+      · by_cases hm1 : m = 1
+        · subst hm1
+          have := row2 (q := s ^ 2) (b := b) (w := s ^ (0 + l + 2)) (σ := σ) (u := s ^ (0 + 1 + 2))
+            (v := s ^ (l + 1 + 2)) hs.le rfl h0' h1' (by rw [hb]; exact hp0 _)
+            (by rw [hb, c5]; exact hp (by omega)) (hp0 _) (by rw [c3]; exact hp (by omega)) hσ'
+            he₂ he₃ (hp0 _) (hp (by omega)) (hp0 _) (hp (by omega))
+          refine le_trans (le_of_eq ?_) this
+          rw [ha, hc]; ring
+        · have := row4 (q := s ^ 2) (b := b) (g := s ^ (2 * m + 2)) (w := s ^ (0 + l + 2)) (σ := σ)
+            (u := s ^ (0 + m + 2)) (v := s ^ (l + m + 2)) hs.le rfl h0' h1' (by rw [hb]; exact hp0 _)
+            (by rw [hb, c5]; exact hp (by omega)) (hp0 _) (by rw [c4]; exact hp (by omega))
+            (hp0 _) (by rw [c3]; exact hp (by omega)) hσ'
+            he₂ he₃ (hp0 _) (hp (by omega)) (hp0 _) (hp (by omega))
+          refine le_trans (le_of_eq ?_) this
+          rw [ha, hc]; ring
+    · have := row5 (q := s ^ 2) (a := a) (b := b) (g := s ^ (2 * m + 2)) (w := s ^ (k + l + 2))
+        (σ := σ) (u := s ^ (k + m + 2)) (v := s ^ (l + m + 2)) hs.le rfl h0' h1'
+        (by rw [ha]; exact hp0 _) (by rw [ha, c3]; exact hp (by omega))
+        (by rw [hb]; exact hp0 _) (by rw [hb, c3]; exact hp (by omega)) (hp0 _)
+        (by rw [c2]; exact hp (by omega)) (hp0 _) (by rw [c3]; exact hp (by omega)) hσ'
+        he₂ he₃ (hp0 _) (hp (by omega)) (hp0 _) (hp (by omega))
+      refine le_trans (le_of_eq ?_) this
+      rw [hc]; ring
+  · have hl2 : l % 2 = 1 := by omega
+    have hm : m % 2 = 0 := by omega
+    rw [od hk] at ha
+    rw [od hl2] at hb
+    rw [ev hm] at hc
+    by_cases hl1 : l = 1
+    · have hk1 : k = 1 := by omega
+      subst hl1; subst hk1
+      have hσ1 : σ = -1 := by rcases hσ with ⟨_, h⟩ | ⟨h, _⟩ <;> [omega; exact h]
+      have := rowB (q := s ^ 2) (c := c) (u := s ^ (1 + m + 2))
+        (v := s ^ (1 + m + 2)) hs.le rfl h0' h1' (by rw [hc]; exact hp0 _)
+        (by rw [hc]; exact hp (by omega)) he₂ he₃ (hp0 _) (hp (by omega)) (hp0 _) (hp (by omega))
+      refine le_trans (le_of_eq ?_) this
+      rw [ha, hb, hσ1]; ring
+    · by_cases hm0 : m = 0
+      · subst hm0
+        by_cases hk1 : k = 1
+        · subst hk1
+          have := row7 (q := s ^ 2) (b := s ^ (2 * l + 2)) (w := s ^ (1 + l + 2)) (σ := σ)
+            (u := s ^ (1 + 0 + 2)) (v := s ^ (l + 0 + 2)) hs.le rfl h0' h1' (hp0 _)
+            (by rw [c4]; exact hp (by omega)) (hp0 _) (by rw [c3]; exact hp (by omega)) hσ'
+            he₂ he₃ (hp0 _) (hp (by omega)) (hp0 _) (hp (by omega))
+          refine le_trans (le_of_eq ?_) this
+          rw [ha, hb, hc]; ring
+        · have := row8 (q := s ^ 2) (a := s ^ (2 * k + 2)) (b := s ^ (2 * l + 2))
+            (w := s ^ (k + l + 2)) (σ := σ)
+            (u := s ^ (k + 0 + 2)) (v := s ^ (l + 0 + 2)) hs.le rfl h0' h1' (hp0 _)
+            (by rw [c4]; exact hp (by omega)) (hp0 _) (by rw [c4]; exact hp (by omega)) (hp0 _)
+            (by
+              rcases hσ with ⟨h, h'⟩ | ⟨h, h'⟩
+              · exact Or.inl ⟨h, by rw [c5]; exact hp (by omega)⟩
+              · exact Or.inr ⟨h, by rw [c4]; exact hp (by omega)⟩)
+            he₂ he₃ (hp0 _) (hp (by omega)) (hp0 _) (hp (by omega))
+          refine le_trans (le_of_eq ?_) this
+          rw [ha, hb, hc]; ring
+      · have := row10 (q := s ^ 2) (a := s ^ (2 * k + 2)) (b := s ^ (2 * l + 2)) (c := c)
+          (w := s ^ (k + l + 2)) (σ := σ)
+          (u := s ^ (k + m + 2)) (v := s ^ (l + m + 2)) hs.le rfl h0' h1' (hp0 _)
+          (by rw [c2]; exact hp (by omega)) (hp0 _) (by rw [c4]; exact hp (by omega))
+          (by rw [hc]; exact hp0 _) (by rw [hc, c3]; exact hp (by omega)) (hp0 _)
+          (by rw [c3]; exact hp (by omega)) hσ'
+          he₂ he₃ (hp0 _) (hp (by omega)) (hp0 _) (hp (by omega))
+        refine le_trans (le_of_eq ?_) this
+        rw [ha, hb]
+
+lemma theta_bound_aux {x s : ℝ} (hs : 0 < s) (hs1 : s < 1) (hx : x * s = 1 - s ^ 2) {k l m : ℕ}
+    (hkl : k ≤ l) (hl : 1 ≤ l) (h1 : k % 2 = l % 2) (h2 : k % 2 ≠ m % 2) :
+    ‖thetaVal x k l m‖ * s ^ (k + l + m + 2) * (1 + s ^ 2) ^ 3 ≤ limF (s ^ 2) := by
+  obtain ⟨σ, hσ, hσI⟩ : ∃ σ : ℝ, ((σ = 1 ∧ (k + l) % 4 = 0) ∨ (σ = -1 ∧ (k + l) % 4 = 2)) ∧
+      (-Complex.I) ^ (k + l) = σ := by
+    rcases (by omega : (k + l) % 4 = 0 ∨ (k + l) % 4 = 2) with h | h
+    · exact ⟨1, Or.inl ⟨rfl, h⟩, by rw [I_pow_zero h]; simp⟩
+    · exact ⟨-1, Or.inr ⟨rfl, h⟩, by rw [I_pow_two h]; simp⟩
+  obtain ⟨e₂, he₂, hI₂⟩ := I_pow_odd (k := k + m) (by omega)
+  obtain ⟨e₃, he₃, hI₃⟩ := I_pow_odd (k := l + m) (by omega)
+  have A1 := P_closed2 hx k
+  obtain ⟨A0, Am⟩ := P_closed hx k
+  have B1 := P_closed2 hx l
+  obtain ⟨B0, Bm⟩ := P_closed hx l
+  have C1 := P_closed2 hx m
+  obtain ⟨C0, Cm⟩ := P_closed hx m
+  have key := rows hs hs1 hkl hl h1 h2 hσ (abs_of_sq_one _ he₂) (abs_of_sq_one _ he₃) rfl rfl rfl
+  set R := x ^ 2 * (P x (k + 2) * P x (l + 2) * P x (m + 2))
+        + 2 * x * (P x (k + 1) * P x (l + 2) * P x (m + 2) + P x (k + 2) * P x (l + 1) * P x (m + 2)
+          + P x (k + 2) * P x (l + 2) * P x (m + 1))
+        + 2 * (P x (k + 1) * P x (l + 1) * P x (m + 2) + P x (k + 1) * P x (l + 2) * P x (m + 1)
+          + P x (k + 2) * P x (l + 1) * P x (m + 1))
+        + (P x k * P x (l + 2) * P x (m + 2) + P x (k + 2) * P x l * P x (m + 2)
+          + P x (k + 2) * P x (l + 2) * P x m) with hRdef
+  have hz : thetaVal x k l m = ((R + 2 * σ * P x (m + 2) : ℝ) : ℂ)
+      + ((2 * (e₂ * P x (l + 2) + e₃ * P x (k + 2)) : ℝ) : ℂ) * Complex.I := by
+    rw [thetaVal, ← hRdef, hσI, hI₂, hI₃]; push_cast; ring
+  have hR : (R + 2 * σ * P x (m + 2)) * s ^ (k + l + m + 2) * (1 + s ^ 2) ^ 3
+      = (1 + 2 * s ^ 2) ^ 2 + (s ^ 2) ^ 2 * (s ^ 2 * (-s ^ 2) ^ k + s ^ 2 * (-s ^ 2) ^ l
+          + s ^ 2 * (-s ^ 2) ^ m)
+        + (s ^ 2 * (-s ^ 2) ^ k * (s ^ 2 * (-s ^ 2) ^ l) + s ^ 2 * (-s ^ 2) ^ l * (s ^ 2 * (-s ^ 2) ^ m)
+          + s ^ 2 * (-s ^ 2) ^ m * (s ^ 2 * (-s ^ 2) ^ k))
+        + (2 + s ^ 2) ^ 2 * (s ^ 2 * (-s ^ 2) ^ k * (s ^ 2 * (-s ^ 2) ^ l) * (s ^ 2 * (-s ^ 2) ^ m))
+        + 2 * σ * s ^ (k + l + 2) * (1 + s ^ 2) ^ 2 * (1 + s ^ 2 * (-s ^ 2) ^ m) := by
+    calc (R + 2 * σ * P x (m + 2)) * s ^ (k + l + m + 2) * (1 + s ^ 2) ^ 3
+        = (x * s) ^ 2 * ((P x (k + 2) * s ^ k * (1 + s ^ 2)) * (P x (l + 2) * s ^ l * (1 + s ^ 2))
+              * (P x (m + 2) * s ^ m * (1 + s ^ 2)))
+          + 2 * (x * s) * s * ((P x (k + 1) * s ^ k * (1 + s ^ 2)) * (P x (l + 2) * s ^ l * (1 + s ^ 2))
+              * (P x (m + 2) * s ^ m * (1 + s ^ 2))
+            + (P x (k + 2) * s ^ k * (1 + s ^ 2)) * (P x (l + 1) * s ^ l * (1 + s ^ 2))
+              * (P x (m + 2) * s ^ m * (1 + s ^ 2))
+            + (P x (k + 2) * s ^ k * (1 + s ^ 2)) * (P x (l + 2) * s ^ l * (1 + s ^ 2))
+              * (P x (m + 1) * s ^ m * (1 + s ^ 2)))
+          + 2 * s ^ 2 * ((P x (k + 1) * s ^ k * (1 + s ^ 2)) * (P x (l + 1) * s ^ l * (1 + s ^ 2))
+              * (P x (m + 2) * s ^ m * (1 + s ^ 2))
+            + (P x (k + 1) * s ^ k * (1 + s ^ 2)) * (P x (l + 2) * s ^ l * (1 + s ^ 2))
+              * (P x (m + 1) * s ^ m * (1 + s ^ 2))
+            + (P x (k + 2) * s ^ k * (1 + s ^ 2)) * (P x (l + 1) * s ^ l * (1 + s ^ 2))
+              * (P x (m + 1) * s ^ m * (1 + s ^ 2)))
+          + s ^ 2 * ((P x k * s ^ k * (1 + s ^ 2)) * (P x (l + 2) * s ^ l * (1 + s ^ 2))
+              * (P x (m + 2) * s ^ m * (1 + s ^ 2))
+            + (P x (k + 2) * s ^ k * (1 + s ^ 2)) * (P x l * s ^ l * (1 + s ^ 2))
+              * (P x (m + 2) * s ^ m * (1 + s ^ 2))
+            + (P x (k + 2) * s ^ k * (1 + s ^ 2)) * (P x (l + 2) * s ^ l * (1 + s ^ 2))
+              * (P x m * s ^ m * (1 + s ^ 2)))
+          + 2 * σ * s ^ (k + l + 2) * (1 + s ^ 2) ^ 2 * (P x (m + 2) * s ^ m * (1 + s ^ 2)) := by
+          rw [hRdef]; ring
+      _ = _ := by rw [hx, A1, A0, Am, B1, B0, Bm, C1, C0, Cm]; ring
+  have hJ : (2 * (e₂ * P x (l + 2) + e₃ * P x (k + 2))) * s ^ (k + l + m + 2) * (1 + s ^ 2) ^ 3
+      = 2 * (1 + s ^ 2) ^ 2 * (e₂ * (s ^ (k + m + 2) * (1 + s ^ 2 * (-s ^ 2) ^ l))
+        + e₃ * (s ^ (l + m + 2) * (1 + s ^ 2 * (-s ^ 2) ^ k))) := by
+    rw [← A1, ← B1]; ring
+  have hsq : (‖thetaVal x k l m‖ * s ^ (k + l + m + 2) * (1 + s ^ 2) ^ 3) ^ 2 ≤ limF (s ^ 2) ^ 2 := by
+    calc _ = ((R + 2 * σ * P x (m + 2)) * s ^ (k + l + m + 2) * (1 + s ^ 2) ^ 3) ^ 2
+          + ((2 * (e₂ * P x (l + 2) + e₃ * P x (k + 2))) * s ^ (k + l + m + 2) * (1 + s ^ 2) ^ 3) ^ 2 := by
+          rw [mul_pow, mul_pow, hz, norm_sq_add]; ring
+      _ ≤ _ := by rw [hR, hJ]; exact key
+  exact le_of_sq_le_sq hsq (by unfold limF; positivity)
+
+/-- Theta graphs with an odd cycle. -/
+lemma theta_bound {x s : ℝ} (hs : 0 < s) (hs1 : s < 1) (hx : x * s = 1 - s ^ 2) {k l m : ℕ}
+    (hkl : ¬ (k = 0 ∧ l = 0)) (hkm : ¬ (k = 0 ∧ m = 0)) (hlm : ¬ (l = 0 ∧ m = 0))
+    (hpar : ¬ (k % 2 = l % 2 ∧ k % 2 = m % 2)) :
+    ‖thetaVal x k l m‖ * s ^ (k + l + m + 2) * (1 + s ^ 2) ^ 3 ≤ limF (s ^ 2) := by
+  have two : ∀ {k l m : ℕ}, ¬ (k = 0 ∧ l = 0) → k % 2 = l % 2 → k % 2 ≠ m % 2 →
+      ‖thetaVal x k l m‖ * s ^ (k + l + m + 2) * (1 + s ^ 2) ^ 3 ≤ limF (s ^ 2) := by
+    intro k l m h h1 h2
+    rcases le_total k l with h3 | h3
+    · exact theta_bound_aux hs hs1 hx h3 (by omega) h1 h2
+    · rw [thetaVal_swap, Nat.add_comm k l]
+      exact theta_bound_aux hs hs1 hx h3 (by omega) h1.symm (by omega)
+  rcases (by omega : (k % 2 = l % 2 ∧ k % 2 ≠ m % 2) ∨ (k % 2 = m % 2 ∧ k % 2 ≠ l % 2) ∨
+      (l % 2 = m % 2 ∧ l % 2 ≠ k % 2)) with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact two hkl h1 h2
+  · rw [thetaVal_swap', show k + l + m + 2 = k + m + l + 2 by ring]
+    exact two hkm h1 h2
+  · rw [thetaVal_swap, thetaVal_swap', show k + l + m + 2 = l + m + k + 2 by ring]
+    exact two hlm h1 h2
 
 end Bicyclic
