@@ -42,10 +42,9 @@ lemma drop_zero {φ : Fin N → E3 → Fin 2 → ℂ} {g : Fin N → Fin 2 → F
     unfold TT
     refine Finset.sum_le_sum fun i _ => ?_
     have : 0 ≤ ∑ σ, kin (g i σ) := Finset.sum_nonneg fun _ _ => kin_nonneg _
-    rcases h01 i with h | h <;> rw [h] <;> [skip; skip]
-    · simp
-    · rcases h with ⟨h, _⟩
-      rw [h]; simpa using this
+    rcases h01 i with h | ⟨h, _⟩
+    · rw [h]; simp
+    · rw [h]; simpa using this
   have hA : AA (scφ m φ) = AA φ := by
     unfold AA
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun σ _ => ?_
@@ -158,6 +157,7 @@ lemma energy_lower {φ : Fin N → E3 → Fin 2 → ℂ} {g : Fin N → Fin 2 �
       simp only [sub_zero] at this
       refine this.trans (le_of_eq ?_)
       field_simp
+      ring
     calc ∑ i, ∑ σ, ∫ x, ‖φ i x σ‖ ^ 2 / ‖x‖
         ≤ ∑ i, ∑ σ, (1 / (16 * Z) * (4 * kin (g i σ)) + (∫ x, ‖φ i x σ‖ ^ 2) * (4 * Z)) :=
           Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun σ _ => e i σ
@@ -168,7 +168,7 @@ lemma energy_lower {φ : Fin N → E3 → Fin 2 → ℂ} {g : Fin N → Fin 2 �
   rw [energy_eq hF]
   have hD := DD_nonneg φ
   have := mul_le_mul_of_nonneg_left hA hZ0.le
-  have e1 : Z * (1 / (16 * Z) * (4 * TT g) + N * (4 * Z)) = TT g / 4 + 4 * Z ^ 2 * N := by field_simp
+  have e1 : Z * (1 / (16 * Z) * (4 * TT g) + N * (4 * Z)) = TT g / 4 + 4 * Z ^ 2 * N := by field_simp; ring
   rw [e1] at this
   linarith
 end HE
