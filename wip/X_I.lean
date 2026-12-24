@@ -85,6 +85,7 @@ lemma WW_fill {φ : Fin N → E3 → Fin 2 → ℂ} {k : Fin N} (hk : ∀ x σ, 
   refine div_le_div_of_nonneg_right ?_ dist_nonneg
   nlinarith
 
+set_option maxHeartbeats 1000000 in
 /-- an empty orbital can be filled at an arbitrarily small cost -/
 theorem fill {φ : Fin N → E3 → Fin 2 → ℂ} {g : Fin N → Fin 2 → Fin 3 → E3 → ℂ} (hF : Fam φ g) {k : Fin N}
     (hk : ∀ x σ, φ k x σ = 0) (hg : ∀ σ α x, g k σ α x = 0) {Z : ℝ} (hZ : 0 ≤ Z) {ε : ℝ} (hε : 0 < ε) :
@@ -147,7 +148,6 @@ theorem fill {φ : Fin N → E3 → Fin 2 → ℂ} {g : Fin N → Fin 2 → Fin 
         simpa using this
       · rw [Function.update_of_ne hi]
     -- the interaction with the new orbital
-    have hu : ∀ x : E3, ∀ f : E3 → ℂ, MemLp f 2 → True := fun _ _ _ => trivial
     have pr : ∀ i σ, Integrable (fun z : E3 × E3 => ‖φ i z.1 σ‖ ^ 2 * ‖u z.2‖ ^ 2 / dist z.1 z.2) ((volume : Measure E3).prod volume) ∧
         ∫ z : E3 × E3, ‖φ i z.1 σ‖ ^ 2 * ‖u z.2‖ ^ 2 / dist z.1 z.2 ∂((volume : Measure E3).prod volume) ≤ (∫ x, ‖φ i x σ‖ ^ 2) * δ := by
       intro i σ
@@ -181,7 +181,10 @@ theorem fill {φ : Fin N → E3 → Fin 2 → ℂ} {g : Fin N → Fin 2 → Fin 
     have I2 : Integrable (fun z : E3 × E3 => (∑ σ, ‖h z.1 σ‖ ^ 2) * density φ z.2 / dist z.1 z.2) ((volume : Measure E3).prod volume) := by
       rw [e2]; exact I1.swap
     have V2 : ∫ z : E3 × E3, (∑ σ, ‖h z.1 σ‖ ^ 2) * density φ z.2 / dist z.1 z.2 ∂((volume : Measure E3).prod volume) ≤ R * δ := by
-      rw [e2, integral_prod_swap]; exact V1
+      rw [e2]
+      refine le_trans (le_of_eq ?_) V1
+      exact integral_prod_swap (μ := (volume : Measure E3)) (ν := (volume : Measure E3))
+        (fun z : E3 × E3 => density φ z.1 * (∑ σ, ‖h z.2 σ‖ ^ 2) / dist z.1 z.2)
     have d1 : DD (Function.update φ k h) ≤ DD φ + 2 * (R * δ + R * δ) := by
       have I12 : Integrable (fun z : E3 × E3 => density φ z.1 * (∑ σ, ‖h z.2 σ‖ ^ 2) / dist z.1 z.2 +
           (∑ σ, ‖h z.1 σ‖ ^ 2) * density φ z.2 / dist z.1 z.2) ((volume : Measure E3).prod volume) := I1.add I2
@@ -196,8 +199,9 @@ theorem fill {φ : Fin N → E3 → Fin 2 → ℂ} {g : Fin N → Fin 2 → Fin 
       refine (le_of_eq e3).trans ?_
       linarith
     have R1 : R * δ ≤ ε / 4 := by
-      rw [hδ, mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
-      nlinarith
+      have q1 : (R + 1) * δ = ε / 4 := by rw [hδ]; field_simp
+      have q2 : R * δ ≤ (R + 1) * δ := mul_le_mul_of_nonneg_right (by linarith) δ0.le
+      linarith
     rw [t1]
     have := mul_le_mul_of_nonneg_left a1 hZ
     linarith
