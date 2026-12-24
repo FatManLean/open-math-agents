@@ -30,7 +30,7 @@ lemma scale {F : E3 → ℂ} (c : ContDiff ℝ 1 F) (s : HasCompactSupport F) {L
   have s' : HasCompactSupport fun x => F (L⁻¹ • x) := s.comp_homeomorph (Homeomorph.smulOfNeZero _ hi)
   have d : ∀ α x, pd (fun x => F (L⁻¹ • x)) α x = (L⁻¹ : ℝ) • pd F α (L⁻¹ • x) := by
     intro α x
-    have h1 : HasFDerivAt (fun x : E3 => L⁻¹ • x) (L⁻¹ • ContinuousLinearMap.id ℝ E3) x := (hasFDerivAt_id x).const_smul _
+    have h1 : HasFDerivAt (fun x : E3 => L⁻¹ • x) (L⁻¹ • ContinuousLinearMap.id ℝ E3) x := (L⁻¹ • ContinuousLinearMap.id ℝ E3).hasFDerivAt
     have h2 := ((c.differentiable one_ne_zero) (L⁻¹ • x)).hasFDerivAt.comp x h1
     have h3 : fderiv ℝ (fun x => F (L⁻¹ • x)) x = _ := h2.fderiv
     unfold pd
@@ -100,7 +100,10 @@ lemma bb_kin (j : ℕ) (α : Fin 3) : ∫ x, ‖pd (bb j) α x‖ ^ 2 = ∫ x, �
     intro j x
     unfold pd
     have : bb j = fun x => (fun x => ((bu x : ℝ) : ℂ)) (x - (3 * j : ℝ) • e 0) := rfl
-    rw [this, fderiv_comp_sub_right]
+    rw [this]
+    have h := fderiv_comp_add_right (𝕜 := ℝ) (f := fun x => ((bu x : ℝ) : ℂ)) (x := x) (-((3 * j : ℝ) • e 0))
+    simp only [← sub_eq_add_neg] at h
+    rw [h]
   simp only [hd]
   have h := integral_sub_right_eq_self (μ := (volume : Measure E3)) (fun x => ‖pd (fun x => ((bu x : ℝ) : ℂ)) α x‖ ^ 2)
   exact (h ((3 * j : ℝ) • e 0)).trans (h ((3 * (0 : ℕ) : ℝ) • e 0)).symm
@@ -133,7 +136,9 @@ lemma cmb_cs {n : ℕ} (c : Fin n → ℂ) : HasCompactSupport (cmb c) := by
   have : ∀ s : Finset (Fin n), HasCompactSupport fun x => ∑ j ∈ s, c j * bb j x := by
     intro s
     induction s using Finset.induction_on with
-    | empty => simpa using (HasCompactSupport.zero : HasCompactSupport (0 : E3 → ℂ))
+    | empty =>
+      simp only [Finset.sum_empty]
+      exact (HasCompactSupport.zero : HasCompactSupport (0 : E3 → ℂ))
     | insert a s ha ih =>
       simp only [Finset.sum_insert ha]
       exact HasCompactSupport.add (bb_cs a).mul_left ih
@@ -156,7 +161,9 @@ lemma cmb_norm {n : ℕ} (c : Fin n → ℂ) : ∫ x, ‖cmb c x‖ ^ 2 = (∑ j
       · left; rw [(bb_supp _ h).eq_of_nhds, mul_zero]
       · right; rw [(bb_supp _ h).eq_of_nhds, mul_zero]
   simp only [e1]
-  rw [integral_finsetSum _ fun j _ => (sq_int ((bb_c1 j).continuous.memLp_of_hasCompactSupport (bb_cs j))).const_mul _, Finset.sum_mul]
+  have ii : ∀ j : Fin n, Integrable fun x => ‖c j‖ ^ 2 * ‖bb j x‖ ^ 2 := fun j =>
+    (sq_int ((bb_c1 j).continuous.memLp_of_hasCompactSupport (bb_cs j))).const_mul _
+  rw [integral_finsetSum _ fun j _ => ii j, Finset.sum_mul]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [integral_const_mul, bb_norm]
 
@@ -178,7 +185,9 @@ lemma cmb_kin {n : ℕ} (c : Fin n → ℂ) : kin (pd (cmb c)) = (∑ j, ‖c j�
       · left; rw [dz _ h, mul_zero]
       · right; rw [dz _ h, mul_zero]
   simp only [e1]
-  rw [integral_finsetSum _ fun j _ => (sq_int ((c1_h1 (bb_c1 j) (bb_cs j)).2.1 α)).const_mul _, Finset.sum_mul]
+  have ii : ∀ j : Fin n, Integrable fun x => ‖c j‖ ^ 2 * ‖pd (bb j) α x‖ ^ 2 := fun j =>
+    (sq_int ((c1_h1 (bb_c1 j) (bb_cs j)).2.1 α)).const_mul _
+  rw [integral_finsetSum _ fun j _ => ii j, Finset.sum_mul]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [integral_const_mul, bb_kin]
 
@@ -245,7 +254,9 @@ theorem spread {N : ℕ} (χ : Fin N → E3 → ℂ) (hχ : ∀ i, MemLp (χ i) 
       rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
       exact Finset.sum_congr rfl fun j _ => by ring
     simp only [e1]
-    rw [integral_const_mul, integral_finsetSum _ fun j _ => (mul_int (hχ i) (mb j)).const_mul _]
+    have ii : ∀ j : Fin (N + 1), Integrable fun x => c j * (conj (χ i x) * bb j (L⁻¹ • x)) := fun j =>
+      (mul_int (hχ i) (mb j)).const_mul _
+    rw [integral_const_mul, integral_finsetSum _ fun j _ => ii j]
     simp only [integral_const_mul]
     rw [hA i, mul_zero]
 end HE
