@@ -1,11 +1,9 @@
-import Mathlib
+import OMAReductions.R_hartree_fock_binds_a_negative_atomic_ion_R1
+import W_A
+open OMA.S_hartree_fock_binds_a_negative_atomic_ion
 open MeasureTheory Set Real
 
 namespace HF
-abbrev E3 := EuclideanSpace ℝ (Fin 3)
-def IsWeakGradient (f : E3 → ℂ) (g : Fin 3 → E3 → ℂ) : Prop :=
-  ∀ ψ : E3 → ℂ, ContDiff ℝ 1 ψ → HasCompactSupport ψ → ∀ α : Fin 3,
-    (∫ x, f x * fderiv ℝ ψ x (EuclideanSpace.single α 1)) = -(∫ x, g α x * ψ x)
 
 /-- weak gradient of a real Lipschitz function from its line derivatives -/
 lemma weak_of_lipschitz {f : E3 → ℝ} {C : NNReal} (hf : LipschitzWith C f) (g : Fin 3 → E3 → ℝ)

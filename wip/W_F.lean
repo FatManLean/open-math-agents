@@ -190,7 +190,7 @@ lemma double (i j m : ℕ) (hm : m ≤ 2) {α β : ℚ} (hα : 0 < α) (hβ : 0 
     intro i j α β hα hβ
     refine Finset.sum_nonneg fun q _ => mul_nonneg (by positivity) (by exact_mod_cast T_nonneg _ _ hα hβ)
   have split : ∀ r ∈ Ioi (0 : ℝ), ∫⁻ s in Ioi (0 : ℝ), F r s =
-      ∫⁻ s in Ioo 0 r, F r s + ∫⁻ s in Ioi r, F r s := by
+      (∫⁻ s in Ioo 0 r, F r s) + ∫⁻ s in Ioi r, F r s := by
     intro r hr
     have hr' : (0 : ℝ) < r := hr
     rw [← Ioo_union_Ici_eq_Ioi hr', lintegral_union measurableSet_Ici
@@ -288,7 +288,7 @@ lemma base_lint (i j m : ℕ) (hm : m ≤ 2) {α β : ℚ} (hα : 0 < α) (hβ :
     rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity), mul_assoc]
   have hd : (0 : ℝ) ≤ 4 * π * (2 * π) := by positivity
   rw [e1, lint_radial G mG, show 8 * π ^ 2 * (d i α j β m : ℝ) = 4 * π * (2 * π) * d i α j β m by ring,
-    ENNReal.ofReal_mul hd, ENNReal.ofReal_mul (by positivity), mul_assoc, ← double i j m hm hα hβ,
+    ENNReal.ofReal_mul hd, ENNReal.ofReal_mul (p := 4 * π) (by positivity), mul_assoc, ← double i j m hm hα hβ,
     ← lintegral_const_mul' (ENNReal.ofReal (2 * π)) _ ENNReal.ofReal_ne_top]
   congr 1
   refine setLIntegral_congr_fun measurableSet_Ioi ?_
