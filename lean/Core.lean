@@ -3678,95 +3678,129 @@ def TwoHex {n : ℕ} (K : SimpleGraph (Fin n)) : Prop := ∀ i j : Fin n, K.Adj 
     (6 ≤ j.val ∧ j.val < 12 ∧ i.val = (j.val - 6 + 1) % 6 + 6) ∨
     (12 ≤ j.val ∧ i.val = j.val + 1) ∨ (j.val = 0 ∧ i.val = 12) ∨ (j.val = 6 ∧ i.val = n - 1)))
 
-/-- One of the hexagons, `t = 0` or `t = 6`. -/
-lemma hex_loop {n : ℕ} (hn : 14 ≤ n) {K : SimpleGraph (Fin n)} (hK : TwoHex K) (t : ℕ)
-    (ht : t = 0 ∨ t = 6) :
-    Loop K (⟨t, by omega⟩ : Fin n) ⟨t + 1, by omega⟩ ⟨t + 5, by omega⟩ (Iv (t + 1) (t + 6)) 4 := by
-  have step : ∀ k, ∀ hk : k ≤ 4,
-      Tail K {(⟨t + 5, by omega⟩ : Fin n)} ⟨t + 5, by omega⟩ (Iv (t + 5 - k) (t + 6))
-        ⟨t + 5 - k, by omega⟩ k := by
-    intro k
-    induction k with
-    | zero =>
-      intro _
-      have e : (Iv (t + 5 - 0) (t + 6) : Finset (Fin n)) = {⟨t + 5, by omega⟩} := by
-        ext i
-        rw [mem_Iv, Finset.mem_singleton, Fin.ext_iff]
-        simp only
-        omega
-      rw [e]
-      exact Tail.nil (Finset.mem_singleton_self _)
-    | succ k ih =>
-      intro hk
-      have e : (Iv (t + 5 - (k + 1)) (t + 6) : Finset (Fin n))
-          = insert ⟨t + 5 - (k + 1), by omega⟩ (Iv (t + 5 - k) (t + 6)) := by
-        ext i
-        rw [Finset.mem_insert, mem_Iv, mem_Iv, Fin.ext_iff]
-        simp only
-        omega
-      rw [e]
-      refine Tail.cons _ (ih (by omega)) ?_ ?_ ?_
-      · rw [mem_Iv]; simp only; omega
-      · rw [hK]; simp only; omega
-      · intro w hw hadj
-        rw [hK] at hadj
-        rw [mem_Iv] at hw
-        rw [Fin.ext_iff]
-        simp only at hadj ⊢
-        omega
-  refine ⟨step 4 le_rfl, ?_, ?_, ?_⟩
-  · rw [mem_Iv]; simp only; omega
-  · rw [Ne, Fin.ext_iff]; simp only; omega
-  · intro w hw
-    rw [mem_Iv] at hw
-    rw [hK, Fin.ext_iff, Fin.ext_iff]
-    simp only
-    omega
+/-- Adjacency inside one of the hexagons, `t = 0` or `t = 6`. -/
+lemma hex_adj {n : ℕ} (hn : 14 ≤ n) {K : SimpleGraph (Fin n)} (hK : TwoHex K) {t : ℕ}
+    (ht : t = 0 ∨ t = 6) {i j : Fin n} (hi : t ≤ i.val) (hi' : i.val < t + 6) (hj : t ≤ j.val)
+    (hj' : j.val < t + 6) : K.Adj i j ↔ (j.val = i.val + 1 ∨ i.val = j.val + 1 ∨
+      (i.val = t ∧ j.val = t + 5) ∨ (j.val = t ∧ i.val = t + 5)) := by
+  rw [hK]
+  generalize i.val = p at *
+  generalize j.val = q at *
+  rcases ht with rfl | rfl
+  · have h1 : p < 6 := by omega
+    have h2 : q < 6 := by omega
+    constructor
+    · rintro ⟨h0, (h | h | h | h | h) | (h | h | h | h | h)⟩ <;> omega
+    · rintro (h | h | h | h)
+      · exact ⟨by omega, Or.inl (Or.inl (by omega))⟩
+      · exact ⟨by omega, Or.inr (Or.inl (by omega))⟩
+      · exact ⟨by omega, Or.inr (Or.inl (by omega))⟩
+      · exact ⟨by omega, Or.inl (Or.inl (by omega))⟩
+  · constructor
+    · rintro ⟨h0, (h | h | h | h | h) | (h | h | h | h | h)⟩ <;> omega
+    · rintro (h | h | h | h)
+      · exact ⟨by omega, Or.inl (Or.inr (Or.inl (by omega)))⟩
+      · exact ⟨by omega, Or.inr (Or.inr (Or.inl (by omega)))⟩
+      · exact ⟨by omega, Or.inr (Or.inr (Or.inl (by omega)))⟩
+      · exact ⟨by omega, Or.inl (Or.inr (Or.inl (by omega)))⟩
 
-/-- The path from the second hexagon. -/
-lemma hex_tail {n : ℕ} (hn : 14 ≤ n) {K : SimpleGraph (Fin n)} (hK : TwoHex K) :
-    ∀ k, ∀ hk : k + 13 ≤ n, Tail K (Iv 6 12) (⟨6, by omega⟩ : Fin n)
-      (Iv 6 12 ∪ Iv (n - 1 - k) n) ⟨n - 1 - k, by omega⟩ (k + 1) := by
+lemma hex_path {n : ℕ} (hn : 14 ≤ n) {K : SimpleGraph (Fin n)} (hK : TwoHex K) {t : ℕ}
+    (ht : t = 0 ∨ t = 6) {z : Fin n} (hz : z.val = t + 5) : ∀ k, k ≤ 4 → ∀ a : Fin n,
+      a.val + k = t + 5 → Tail K {z} z (Iv a.val (t + 6)) a k := by
   intro k
   induction k with
   | zero =>
-    intro _
-    have e : (Iv 6 12 ∪ Iv (n - 1 - 0) n : Finset (Fin n))
-        = insert ⟨n - 1 - 0, by omega⟩ (Iv 6 12) := by
+    intro _ a ha
+    have haz : a = z := Fin.ext (by omega)
+    have e : (Iv a.val (t + 6) : Finset (Fin n)) = {z} := by
+      ext i
+      rw [mem_Iv, Finset.mem_singleton, Fin.ext_iff]
+      omega
+    rw [e, haz]
+    exact Tail.nil (Finset.mem_singleton_self _)
+  | succ k ih =>
+    intro hk a ha
+    obtain ⟨b, hb⟩ : ∃ b : Fin n, b.val = a.val + 1 := ⟨⟨a.val + 1, by omega⟩, rfl⟩
+    have e : (Iv a.val (t + 6) : Finset (Fin n)) = insert a (Iv b.val (t + 6)) := by
+      ext i
+      rw [Finset.mem_insert, mem_Iv, mem_Iv, Fin.ext_iff]
+      omega
+    rw [e]
+    refine Tail.cons a (ih (by omega) b (by omega)) ?_ ?_ ?_
+    · rw [mem_Iv]; omega
+    · rw [hex_adj hn hK ht (by omega) (by omega) (by omega) (by omega)]; omega
+    · intro w hw hadj
+      rw [mem_Iv] at hw
+      rw [hex_adj hn hK ht (by omega) (by omega) (by omega) (by omega)] at hadj
+      rw [Fin.ext_iff]
+      omega
+
+/-- One of the hexagons, `t = 0` or `t = 6`. -/
+lemma hex_loop {n : ℕ} (hn : 14 ≤ n) {K : SimpleGraph (Fin n)} (hK : TwoHex K) {t : ℕ}
+    (ht : t = 0 ∨ t = 6) {u a z : Fin n} (hu : u.val = t) (ha : a.val = t + 1)
+    (hz : z.val = t + 5) : Loop K u a z (Iv (t + 1) (t + 6)) 4 := by
+  refine ⟨ha ▸ hex_path hn hK ht hz 4 le_rfl a (by omega), ?_, ?_, ?_⟩
+  · rw [mem_Iv]; omega
+  · rw [Ne, Fin.ext_iff]; omega
+  · intro w hw
+    rw [mem_Iv] at hw
+    rw [hex_adj hn hK ht (by omega) (by omega) (by omega) (by omega), Fin.ext_iff, Fin.ext_iff]
+    omega
+
+/-- Adjacency from the path to the second hexagon and the path. -/
+lemma path_adj {n : ℕ} {K : SimpleGraph (Fin n)} (hK : TwoHex K) {i j : Fin n}
+    (hi : 12 ≤ i.val) (hj : 6 ≤ j.val) (hij : i.val < j.val ∨ j.val < 12) :
+    K.Adj i j ↔ (j.val = i.val + 1 ∨ (j.val = 6 ∧ i.val = n - 1)) := by
+  rw [hK]
+  have := i.isLt
+  have := j.isLt
+  generalize i.val = p at *
+  generalize j.val = q at *
+  constructor
+  · rintro ⟨h0, (h | h | h | h | h) | (h | h | h | h | h)⟩ <;> omega
+  · rintro (h | h)
+    · exact ⟨by omega, Or.inl (Or.inr (Or.inr (Or.inl ⟨hi, h⟩)))⟩
+    · exact ⟨by omega, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))⟩
+
+/-- The path from the second hexagon. -/
+lemma hex_tail {n : ℕ} {K : SimpleGraph (Fin n)} (hK : TwoHex K) {v : Fin n} (hv : v.val = 6) :
+    ∀ k, k + 13 ≤ n → ∀ a : Fin n, a.val + k + 1 = n →
+      Tail K (Iv 6 12) v (Iv 6 12 ∪ Iv a.val n) a (k + 1) := by
+  intro k
+  induction k with
+  | zero =>
+    intro hk a ha
+    have e : (Iv 6 12 ∪ Iv a.val n : Finset (Fin n)) = insert a (Iv 6 12) := by
       ext i
       have := i.isLt
       rw [Finset.mem_insert, Finset.mem_union, mem_Iv, mem_Iv, Fin.ext_iff]
-      simp only
       omega
     rw [e]
-    refine Tail.cons _ (Tail.nil (mem_Iv.2 (by simp))) ?_ ?_ ?_
-    · rw [mem_Iv]; simp only; omega
-    · rw [hK]; simp only; omega
+    refine Tail.cons a (Tail.nil (mem_Iv.2 (by omega))) ?_ ?_ ?_
+    · rw [mem_Iv]; omega
+    · rw [path_adj hK (by omega) (by omega) (by omega)]; omega
     · intro w hw hadj
-      rw [hK] at hadj
       rw [mem_Iv] at hw
+      rw [path_adj hK (by omega) (by omega) (by omega)] at hadj
       rw [Fin.ext_iff]
-      simp only at hadj ⊢
       omega
   | succ k ih =>
-    intro hk
-    have e : (Iv 6 12 ∪ Iv (n - 1 - (k + 1)) n : Finset (Fin n))
-        = insert ⟨n - 1 - (k + 1), by omega⟩ (Iv 6 12 ∪ Iv (n - 1 - k) n) := by
+    intro hk a ha
+    obtain ⟨b, hb⟩ : ∃ b : Fin n, b.val = a.val + 1 := ⟨⟨a.val + 1, by omega⟩, rfl⟩
+    have e : (Iv 6 12 ∪ Iv a.val n : Finset (Fin n)) = insert a (Iv 6 12 ∪ Iv b.val n) := by
       ext i
       have := i.isLt
       rw [Finset.mem_insert, Finset.mem_union, Finset.mem_union, mem_Iv, mem_Iv, mem_Iv, Fin.ext_iff]
-      simp only
       omega
     rw [e]
-    refine Tail.cons _ (ih (by omega)) ?_ ?_ ?_
-    · rw [Finset.mem_union, mem_Iv, mem_Iv]; simp only; omega
-    · rw [hK]; simp only; omega
+    refine Tail.cons a (ih (by omega) b (by omega)) ?_ ?_ ?_
+    · rw [Finset.mem_union, mem_Iv, mem_Iv]; omega
+    · rw [path_adj hK (by omega) (by omega) (by omega)]; omega
     · intro w hw hadj
       have := w.isLt
-      rw [hK] at hadj
       rw [Finset.mem_union, mem_Iv, mem_Iv] at hw
+      rw [path_adj hK (by omega) (by omega) (by omega)] at hadj
       rw [Fin.ext_iff]
-      simp only at hadj ⊢
       omega
 
 lemma hex_det {n : ℕ} (hn : 14 ≤ n) {K : SimpleGraph (Fin n)} [DecidableRel K.Adj] (hK : TwoHex K)
@@ -3774,14 +3808,20 @@ lemma hex_det {n : ℕ} (hn : 14 ≤ n) {K : SimpleGraph (Fin n)} [DecidableRel 
     D K x Finset.univ = (P x (l + 2) : ℂ) * (cyc x 4 * cyc x 4)
         + P x (l + 1) * (cyc x 4 * P x (4 + 3) + P x (4 + 3) * cyc x 4)
         + P x l * (P x (4 + 3) * P x (4 + 3)) := by
-  have L1 := hex_loop hn hK 0 (Or.inl rfl)
-  have L2 := hex_loop hn hK 6 (Or.inr rfl)
-  have T1 := hex_tail hn hK (l - 1) (by omega)
+  obtain ⟨u, huv⟩ : ∃ u : Fin n, u.val = 0 := ⟨⟨0, by omega⟩, rfl⟩
+  obtain ⟨a, ha⟩ : ∃ a : Fin n, a.val = 0 + 1 := ⟨⟨0 + 1, by omega⟩, rfl⟩
+  obtain ⟨z, hz⟩ : ∃ z : Fin n, z.val = 0 + 5 := ⟨⟨0 + 5, by omega⟩, rfl⟩
+  obtain ⟨v, hv⟩ : ∃ v : Fin n, v.val = 6 := ⟨⟨6, by omega⟩, rfl⟩
+  obtain ⟨b, hb⟩ : ∃ b : Fin n, b.val = 6 + 1 := ⟨⟨6 + 1, by omega⟩, rfl⟩
+  obtain ⟨y, hy⟩ : ∃ y : Fin n, y.val = 6 + 5 := ⟨⟨6 + 5, by omega⟩, rfl⟩
+  obtain ⟨p, hp⟩ : ∃ p : Fin n, p.val = 12 := ⟨⟨12, by omega⟩, rfl⟩
+  have L1 := hex_loop hn hK (Or.inl rfl) huv ha hz
+  have L2 := hex_loop hn hK (Or.inr rfl) hv hb hy
+  have T1 := hex_tail hK hv (l - 1) (by omega) p (by omega)
   rw [show l - 1 + 1 = l by omega] at T1
-  obtain ⟨u, hu⟩ : ∃ u : Fin n, u = ⟨0, by omega⟩ := ⟨_, rfl⟩
   obtain ⟨Q, hQ⟩ : ∃ Q : Finset (Fin n), Q = Iv (0 + 1) (0 + 6) := ⟨_, rfl⟩
-  obtain ⟨R, hR⟩ : ∃ R : Finset (Fin n), R = Iv 6 12 ∪ Iv (n - 1 - (l - 1)) n := ⟨_, rfl⟩
-  rw [← hu, ← hQ] at L1
+  obtain ⟨R, hR⟩ : ∃ R : Finset (Fin n), R = Iv 6 12 ∪ Iv p.val n := ⟨_, rfl⟩
+  rw [← hQ] at L1
   rw [← hR] at T1
   have mQ : ∀ w, w ∈ Q ↔ 1 ≤ w.val ∧ w.val < 6 := fun w => by rw [hQ, mem_Iv]
   have mR : ∀ w, w ∈ R ↔ 6 ≤ w.val := by
@@ -3789,7 +3829,6 @@ lemma hex_det {n : ℕ} (hn : 14 ≤ n) {K : SimpleGraph (Fin n)} [DecidableRel 
     have := w.isLt
     rw [hR, Finset.mem_union, mem_Iv, mem_Iv]
     omega
-  have huv : u.val = 0 := by rw [hu]
   have huR : u ∉ R := by rw [mR]; omega
   have hd : Disjoint Q R := by
     rw [Finset.disjoint_left]
@@ -3798,24 +3837,23 @@ lemma hex_det {n : ℕ} (hn : 14 ≤ n) {K : SimpleGraph (Fin n)} [DecidableRel 
   have hedge : ∀ i ∈ Q, ∀ j ∈ R, ¬ K.Adj i j := by
     intro i hi j hj hadj
     rw [mQ] at hi; rw [mR] at hj; rw [hK] at hadj
-    omega
+    obtain ⟨_, (h | h | h | h | h) | (h | h | h | h | h)⟩ := hadj <;> omega
   have hun : (Finset.univ : Finset (Fin n)) = insert u (Q ∪ R) := by
     ext w
     simp only [Finset.mem_univ, true_iff, Finset.mem_insert, Finset.mem_union, mQ, mR, Fin.ext_iff, huv]
     omega
-  have T2 : Tail K (Iv 6 12) (⟨6, by omega⟩ : Fin n) (insert u R) u (l + 1) := by
+  have T2 : Tail K (Iv 6 12) v (insert u R) u (l + 1) := by
     refine Tail.cons u T1 huR ?_ ?_
-    · rw [hK, huv]; simp only; omega
+    · rw [hK, huv, hp]
+      exact ⟨by omega, Or.inl (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))⟩
     · intro w hw hadj
       rw [hK, huv] at hadj
       rw [mR] at hw
       rw [Fin.ext_iff]
-      simp only
-      omega
-  have hK2 : (Iv 6 12 : Finset (Fin n)) = insert ⟨6, by omega⟩ (Iv (6 + 1) (6 + 6)) := by
+      obtain ⟨_, (h | h | h | h | h) | (h | h | h | h | h)⟩ := hadj <;> omega
+  have hK2 : (Iv 6 12 : Finset (Fin n)) = insert v (Iv (6 + 1) (6 + 6)) := by
     ext w
     rw [Finset.mem_insert, mem_Iv, mem_Iv, Fin.ext_iff]
-    simp only
     omega
   have e1 := (T1.det hx0).1
   have e2 := (T2.det hx0).1
@@ -3871,7 +3909,7 @@ theorem main_ineq {n : ℕ} (hn : 14 ≤ n) (he : Even n) (G K : SimpleGraph (Fi
   have hpow : ∀ t : ℕ, s ^ t * Y ^ t = 1 := by
     intro t; rw [← mul_pow, mul_comm s Y, hYi, one_pow]
   have h1 : ‖D G x Finset.univ‖ ≤ limF (s ^ 2) / (1 + s ^ 2) ^ 3 * Y ^ (Finset.univ : Finset (Fin n)).card := by
-    refine prune hY1 hxY (div_nonneg hF hq.le) Finset.univ (fun T _ hT => ?_)
+    refine prune G hY1 hxY (div_nonneg hF hq.le) Finset.univ (fun T _ hT => ?_)
     have h2 := good_core hG hx0 hs hs1 hxs hT
     unfold Good at h2
     have h3 : ‖D G x T‖ * s ^ T.card ≤ limF (s ^ 2) / (1 + s ^ 2) ^ 3 := (le_div_iff₀ hq).2 h2
