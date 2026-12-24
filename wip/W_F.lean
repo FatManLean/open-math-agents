@@ -27,7 +27,7 @@ lemma lint_radial (G : ℝ → ENNReal) (hG : Measurable G) :
   have n1 : ‖(EuclideanSpace.single 0 1 : E3)‖ = 1 := by simp
   rw [n1] at h
   simp only [mul_one, ENNReal.ofReal_one, one_mul] at h
-  rw [h, show (4 * π : ℝ) = (2 * π) * 2 by ring, ENNReal.ofReal_mul (by positivity), mul_assoc,
+  rw [h, show (4 * π : ℝ) = (2 * π) * 2 by ring, ENNReal.ofReal_mul (p := 2 * π) (by positivity), mul_assoc,
     ← lintegral_const_mul' (ENNReal.ofReal 2) _ ENNReal.ofReal_ne_top]
   congr 1
   refine setLIntegral_congr_fun measurableSet_Ioi ?_

@@ -5,15 +5,18 @@ open OMA.S_hartree_fock_binds_a_negative_atomic_ion
 namespace HF
 abbrev E3 := EuclideanSpace ℝ (Fin 3)
 
+/-- spin-orbital labels: spatial orbital and spin -/
+def lab : Fin 10 ≃ Fin 5 × Fin 2 := (finProdFinEquiv (m := 5) (n := 2)).symm
+
 /-- doubly occupied spin-orbitals built from five real spatial orbitals -/
 noncomputable def spin {X : Type*} (u : Fin 5 → X → ℝ) (i : Fin 10) (x : X) (σ : Fin 2) : ℂ :=
-  if (finProdFinEquiv.symm i : Fin 5 × Fin 2).2 = σ then
-    ((u (finProdFinEquiv.symm i : Fin 5 × Fin 2).1 x : ℝ) : ℂ) else 0
+  if (lab i).2 = σ then
+    ((u (lab i).1 x : ℝ) : ℂ) else 0
 
 lemma sum10 {M : Type*} [AddCommMonoid M] (F : Fin 5 × Fin 2 → M) :
-    ∑ i : Fin 10, F (finProdFinEquiv.symm i) = ∑ k : Fin 5, ∑ s : Fin 2, F (k, s) := by
+    ∑ i : Fin 10, F (lab i) = ∑ k : Fin 5, ∑ s : Fin 2, F (k, s) := by
   rw [← Fintype.sum_prod_type']
-  exact Equiv.sum_comp (finProdFinEquiv.symm : Fin 10 ≃ Fin 5 × Fin 2) F
+  exact Equiv.sum_comp lab F
 
 lemma isH1_zero : IsH1 (fun _ => (0 : ℂ)) (fun _ _ => (0 : ℂ)) := by
   refine ⟨MemLp.zero', fun _ => MemLp.zero', ?_⟩
@@ -29,16 +32,16 @@ theorem closed_shell (u : Fin 5 → E3 → ℝ) (G : Fin 5 → Fin 3 → E3 → 
         ∫ x, ∫ y, (2 * ((∑ k, u k x ^ 2) * ∑ k, u k y ^ 2) - (∑ k, u k x * u k y) ^ 2) / dist x y := by
   refine ⟨spin u, fun i σ α x => spin (fun k (p : Fin 3 × E3) => G k p.1 p.2) i (α, x) σ, ⟨?_, ?_⟩, ?_⟩
   · intro i σ
-    by_cases h : (finProdFinEquiv.symm i : Fin 5 × Fin 2).2 = σ
+    by_cases h : (lab i).2 = σ
     · simp only [spin, if_pos h]
       exact h1 _
     · simp only [spin, if_neg h]
       exact isH1_zero
   · intro i j
-    set p : Fin 5 × Fin 2 := finProdFinEquiv.symm i with hp
-    set q : Fin 5 × Fin 2 := finProdFinEquiv.symm j with hq
+    set p : Fin 5 × Fin 2 := lab i with hp
+    set q : Fin 5 × Fin 2 := lab j with hq
     have hij : i = j ↔ p = q := by
-      rw [hp, hq]; exact (finProdFinEquiv.symm.injective.eq_iff).symm
+      rw [hp, hq]; exact (lab.injective.eq_iff).symm
     have e : ∀ σ, ∫ x, starRingEnd ℂ (spin u i x σ) * spin u j x σ =
         if p.2 = σ ∧ q.2 = σ then (((if p.1 = q.1 then 1 else 0 : ℝ)) : ℂ) else 0 := by
       intro σ
@@ -79,9 +82,9 @@ theorem closed_shell (u : Fin 5 → E3 → ℝ) (G : Fin 5 → Fin 3 → E3 → 
         Z / ‖x‖ * ‖spin u i x σ‖ ^ 2)) = 2 * (∫ x, ∑ k, ((∑ α, G k α x ^ 2) / 2 - Z / ‖x‖ * u k x ^ 2)) := by
       have e : ∀ i : Fin 10, ∑ σ : Fin 2, (∫ x, ((∑ α, ‖spin (fun k (p : Fin 3 × E3) => G k p.1 p.2) i (α, x) σ‖ ^ 2) / 2 -
           Z / ‖x‖ * ‖spin u i x σ‖ ^ 2)) = (fun p : Fin 5 × Fin 2 => ∫ x, ((∑ α, G p.1 α x ^ 2) / 2 - Z / ‖x‖ * u p.1 x ^ 2))
-            (finProdFinEquiv.symm i) := by
+            (lab i) := by
         intro i
-        set p : Fin 5 × Fin 2 := finProdFinEquiv.symm i with hp
+        set p : Fin 5 × Fin 2 := lab i with hp
         rw [Finset.sum_eq_single p.2]
         · refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
           simp only [spin, ← hp, if_true, Complex.norm_real, Real.norm_eq_abs, sq_abs]
@@ -95,9 +98,9 @@ theorem closed_shell (u : Fin 5 → E3 → ℝ) (G : Fin 5 → Fin 3 → E3 → 
     have den : ∀ x, density (spin u) x = 2 * ∑ k, u k x ^ 2 := by
       intro x
       have e : ∀ i : Fin 10, ∑ σ : Fin 2, ‖spin u i x σ‖ ^ 2 =
-          (fun p : Fin 5 × Fin 2 => u p.1 x ^ 2) (finProdFinEquiv.symm i) := by
+          (fun p : Fin 5 × Fin 2 => u p.1 x ^ 2) (lab i) := by
         intro i
-        set p : Fin 5 × Fin 2 := finProdFinEquiv.symm i with hp
+        set p : Fin 5 × Fin 2 := lab i with hp
         rw [Finset.sum_eq_single p.2]
         · simp only [spin, ← hp, if_true, Complex.norm_real, Real.norm_eq_abs, sq_abs]
         · intro b _ hb
@@ -113,15 +116,15 @@ theorem closed_shell (u : Fin 5 → E3 → ℝ) (G : Fin 5 → Fin 3 → E3 → 
       intro x σ y τ
       have e : ∀ i : Fin 10, spin u i x σ * starRingEnd ℂ (spin u i y τ) =
           (fun p : Fin 5 × Fin 2 => if p.2 = σ ∧ p.2 = τ then ((u p.1 x * u p.1 y : ℝ) : ℂ) else 0)
-            (finProdFinEquiv.symm i) := by
+            (lab i) := by
         intro i
-        set p : Fin 5 × Fin 2 := finProdFinEquiv.symm i with hp
+        set p : Fin 5 × Fin 2 := lab i with hp
         simp only [spin, ← hp]
         by_cases h1 : p.2 = σ
         · by_cases h2 : p.2 = τ
           · rw [if_pos h1, if_pos h2, if_pos ⟨h1, h2⟩, Complex.conj_ofReal]; push_cast; rfl
-          · rw [if_neg h2, if_neg (fun h => h2 h.2)]; simp
-        · rw [if_neg h1, if_neg (fun h => h1 h.1)]; simp
+          · rw [if_neg h2, if_neg (show ¬(p.2 = σ ∧ p.2 = τ) from fun h => h2 h.2)]; simp
+        · rw [if_neg h1, if_neg (show ¬(p.2 = σ ∧ p.2 = τ) from fun h => h1 h.1)]; simp
       unfold densityMatrix
       rw [Finset.sum_congr rfl fun i _ => e i, sum10]
       by_cases h : σ = τ
