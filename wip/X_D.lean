@@ -43,6 +43,9 @@ lemma weak1 (u : ℕ → E3 → ℂ) (h : ∀ n, MemLp (u n) 2) (C : ℝ) (hC : 
     have : ‖InnerProductSpace.toDual ℂ (Lp ℂ 2 (volume : Measure E3)) (U n)‖ ≤ √C := by
       rw [LinearIsometryEquiv.norm_map]; exact hU n
     simpa [Φ, mem_closedBall_zero_iff] using this
+  haveI : Fact ((2 : ENNReal) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
+  haveI : SecondCountableTopology (Lp ℂ 2 (volume : Measure E3)) := inferInstance
+  haveI : TopologicalSpace.SeparableSpace (Lp ℂ 2 (volume : Measure E3)) := inferInstance
   obtain ⟨a, _, k, hk, ht⟩ := WeakDual.isSeqCompact_closedBall ℂ (Lp ℂ 2 (volume : Measure E3)) 0 (√C) hΦ
   let v0 : Lp ℂ 2 (volume : Measure E3) := (InnerProductSpace.toDual ℂ _).symm (WeakDual.toStrongDual a)
   refine ⟨k, hk, v0, Lp.memLp v0, fun q hq => ?_⟩
@@ -129,8 +132,11 @@ lemma h1_sub {f f' : E3 → ℂ} {g g' : Fin 3 → E3 → ℂ} (h : IsH1 f g) (h
   have a1 := h.2.2 ψ hψ hc α
   have a2 := h'.2.2 ψ hψ hc α
   simp only [sub_mul]
-  rw [integral_sub (h.1.integrable_mul m1) (h'.1.integrable_mul m1),
-    integral_sub ((h.2.1 α).integrable_mul m2) ((h'.2.1 α).integrable_mul m2), a1, a2]
+  have j1 : Integrable (fun x => f x * fderiv ℝ ψ x (EuclideanSpace.single α 1)) := h.1.integrable_mul m1
+  have j2 : Integrable (fun x => f' x * fderiv ℝ ψ x (EuclideanSpace.single α 1)) := h'.1.integrable_mul m1
+  have j3 : Integrable (fun x => g α x * ψ x) := (h.2.1 α).integrable_mul m2
+  have j4 : Integrable (fun x => g' α x * ψ x) := (h'.2.1 α).integrable_mul m2
+  rw [integral_sub j1 j2, integral_sub j3 j4, a1, a2]
   ring
 
 lemma sq_sub_le (a b : ℂ) : ‖a - b‖ ^ 2 ≤ 2 * ‖a‖ ^ 2 + 2 * ‖b‖ ^ 2 := by
@@ -293,7 +299,7 @@ lemma local_strong {w : ℕ → E3 → ℂ} {g : ℕ → Fin 3 → E3 → ℂ} (
     have := tendsto_integral_of_dominated_convergence (μ := volume.restrict (Metric.closedBall (0 : E3) R))
       (F := fun n x => ‖mo η (w n) x‖ ^ 2) (f := fun _ => (0 : ℝ)) (fun _ => (∫ y, k y ^ 2) * D)
       (fun n => ((cm n).norm.pow 2).aestronglyMeasurable)
-      (integrableOn_const (hs := measure_closedBall_lt_top.ne))
+      (continuous_const.continuousOn.integrableOn_compact (isCompact_closedBall _ _))
       (fun n => Eventually.of_forall fun x => by
         rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]; exact p2 n x)
       (Eventually.of_forall fun x => by simpa using (p1 x).norm.pow 2)
