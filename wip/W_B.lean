@@ -102,7 +102,7 @@ lemma T_spec (A B : ℕ) {α β : ℚ} (hα : 0 < α) (hβ : 0 < β) :
     rw [show -((α : ℝ) + β) * s = -(β : ℝ) * s + -(α : ℝ) * s by ring, exp_add, pow_add]
     ring
   rw [e]
-  refine ⟨integrable_finset_sum _ fun i _ => (integrable_pow_exp (B + i) (by positivity)).const_mul _, ?_⟩
+  refine ⟨integrable_finsetSum _ fun i _ => (integrable_pow_exp (B + i) (by positivity)).const_mul _, ?_⟩
   rw [integral_finsetSum _ fun i _ => (integrable_pow_exp (B + i) (by positivity)).const_mul _]
   have hT : T A α B β = ∑ i ∈ Finset.range (A + 1),
       ((A ! / i ! : ℕ) : ℚ) * ((B + i)! : ℕ) / (α ^ (A - i + 1) * (α + β) ^ (B + i + 1)) := by

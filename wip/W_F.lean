@@ -28,7 +28,7 @@ lemma lint_radial (G : ℝ → ENNReal) (hG : Measurable G) :
   rw [n1] at h
   simp only [mul_one, ENNReal.ofReal_one, one_mul] at h
   rw [h, show (4 * π : ℝ) = (2 * π) * 2 by ring, ENNReal.ofReal_mul (by positivity), mul_assoc,
-    ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    ← lintegral_const_mul' (ENNReal.ofReal 2) _ ENNReal.ofReal_ne_top]
   congr 1
   refine setLIntegral_congr_fun measurableSet_Ioi ?_
   intro s hs
@@ -74,14 +74,15 @@ lemma swap_tri (F : ℝ → ℝ → ENNReal) (hF : Measurable (Function.uncurry 
     · rw [indicator_of_mem (show r ∈ Ioi (0 : ℝ) from hr), ← lintegral_indicator measurableSet_Ioo]
       refine lintegral_congr fun s => ?_
       simp only [I, indicator, mem_Ioo, mem_ofPred_eq, Function.uncurry]
+      split_ifs <;> rfl
     · rw [indicator_of_notMem (show r ∉ Ioi (0 : ℝ) from hr)]
-      symm
-      rw [lintegral_eq_zero_iff (hI.comp measurable_prodMk_left)]
-      refine Filter.Eventually.of_forall fun s => ?_
-      simp only [I, indicator, mem_ofPred_eq, Pi.zero_apply]
-      rw [if_neg]
-      rintro ⟨h1, h2⟩
-      exact hr (h1.trans h2)
+      have : ∀ s, I r s = 0 := by
+        intro s
+        simp only [I, indicator, mem_ofPred_eq]
+        rw [if_neg]
+        rintro ⟨h1, h2⟩
+        exact hr (h1.trans h2)
+      simp only [this, lintegral_zero]
   have e2 : ∫⁻ s in Ioi (0 : ℝ), ∫⁻ r in Ioi s, F r s = ∫⁻ s, ∫⁻ r, I r s := by
     rw [← lintegral_indicator measurableSet_Ioi]
     refine lintegral_congr fun s => ?_
@@ -90,13 +91,13 @@ lemma swap_tri (F : ℝ → ℝ → ENNReal) (hF : Measurable (Function.uncurry 
       refine lintegral_congr fun r => ?_
       simp only [I, indicator, mem_Ioi, mem_ofPred_eq, Function.uncurry, hs, true_and]
     · rw [indicator_of_notMem (show s ∉ Ioi (0 : ℝ) from hs)]
-      symm
-      rw [lintegral_eq_zero_iff (hI.comp measurable_prodMk_right)]
-      refine Filter.Eventually.of_forall fun r => ?_
-      simp only [I, indicator, mem_ofPred_eq, Pi.zero_apply]
-      rw [if_neg]
-      rintro ⟨h1, _⟩
-      exact hs h1
+      have : ∀ r, I r s = 0 := by
+        intro r
+        simp only [I, indicator, mem_ofPred_eq]
+        rw [if_neg]
+        rintro ⟨h1, _⟩
+        exact hs h1
+      simp only [this, lintegral_zero]
   rw [e1, e2, lintegral_lintegral_swap hI.aemeasurable]
 
 /-- one side of the double radial integral -/
@@ -114,7 +115,7 @@ lemma side (i j m : ℕ) {α β : ℚ} (hα : 0 < α) (hβ : 0 < β) :
     intro s hs
     have hs' : (0 : ℝ) < s := hs
     simp only [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    rw [← lintegral_finset_sum _ (fun q _ => by fun_prop)]
+    rw [← lintegral_finsetSum _ (fun q _ => by fun_prop)]
     refine setLIntegral_congr_fun measurableSet_Ioi ?_
     intro r hr
     have hr' : (0 : ℝ) < r := lt_trans hs' hr
@@ -125,7 +126,9 @@ lemma side (i j m : ℕ) {α β : ℚ} (hα : 0 < α) (hβ : 0 < β) :
         ENNReal.ofReal (2 / (2 * m + 1) * ((2 * m + 1).choose (2 * q + 1) : ℝ) *
           ((r ^ (i + 1 + 2 * (m - q)) * exp (-(α : ℝ) * r)) * (s ^ (j + 2 + 2 * q) * exp (-(β : ℝ) * s)))) := by
       intro q _
-      rw [ENNReal.ofReal_mul (c0 q), ENNReal.ofReal_mul (by positivity)]
+      rw [ENNReal.ofReal_mul (c0 q)]
+      congr 1
+      rw [← ENNReal.ofReal_mul (by positivity)]
     rw [Finset.sum_congr rfl e2, ← ENNReal.ofReal_sum_of_nonneg (fun q _ => mul_nonneg (c0 q) (by positivity))]
     congr 1
     unfold P
@@ -133,7 +136,7 @@ lemma side (i j m : ℕ) {α β : ℚ} (hα : 0 < α) (hβ : 0 < β) :
     refine Finset.sum_congr rfl fun q _ => ?_
     rw [pow_add r (i + 1), show j + 2 + 2 * q = (j + 1) + (2 * q + 1) by ring, pow_add s (j + 1)]
     ring
-  rw [setLIntegral_congr_fun measurableSet_Ioi e, lintegral_finset_sum' _ ?_]
+  rw [setLIntegral_congr_fun measurableSet_Ioi e, lintegral_finsetSum' _ ?_]
   · rw [ENNReal.ofReal_sum_of_nonneg (fun q _ => mul_nonneg (c0 q) (by exact_mod_cast T_nonneg _ _ hα hβ))]
     refine Finset.sum_congr rfl fun q _ => ?_
     rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, T_lint _ _ hα hβ, ENNReal.ofReal_mul (c0 q)]
@@ -193,33 +196,35 @@ lemma double (i j m : ℕ) (hm : m ≤ 2) {α β : ℚ} (hα : 0 < α) (hβ : 0 
     rw [← Ioo_union_Ici_eq_Ioi hr', lintegral_union measurableSet_Ici
       (Set.disjoint_left.2 fun s h1 h2 => not_lt.2 h2 h1.2)]
     congr 1
-    exact (setLIntegral_congr Ioi_ae_eq_Ici).symm
-  rw [setLIntegral_congr_fun measurableSet_Ioi split, lintegral_add_left' ?_, swap_tri F mF, d_eq,
-    ENNReal.ofReal_add (nn i j hα hβ) (nn j i hβ hα), ← side i j m hα hβ, ← side j i m hβ hα]
-  · congr 1
-    · refine setLIntegral_congr_fun measurableSet_Ioi ?_
-      intro s hs
-      refine setLIntegral_congr_fun measurableSet_Ioi ?_
-      intro r hr
-      simp only [F]
-      rw [K_eq hm (le_of_lt hr)]
-    · refine setLIntegral_congr_fun measurableSet_Ioi ?_
-      intro r hr
-      refine setLIntegral_congr_fun measurableSet_Ioi ?_
-      intro s hs
-      simp only [F]
-      rw [K_symm, K_eq hm (le_of_lt hs)]
-      congr 1
-      ring
-  · have : (fun r : ℝ => ∫⁻ s in Ioo 0 r, F r s) = fun r => ∫⁻ s, {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1}.indicator (Function.uncurry F) (r, s) := by
+    exact (setLIntegral_congr (Ioi_ae_eq_Ici (μ := volume) (a := r))).symm
+  have hmeas : AEMeasurable (fun r : ℝ => ∫⁻ s in Ioo 0 r, F r s) (volume.restrict (Ioi 0)) := by
+    have : (fun r : ℝ => ∫⁻ s in Ioo 0 r, F r s) = fun r => ∫⁻ s, {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1}.indicator (Function.uncurry F) (r, s) := by
       funext r
       rw [← lintegral_indicator measurableSet_Ioo]
       refine lintegral_congr fun s => ?_
       simp only [indicator, mem_Ioo, mem_ofPred_eq, Function.uncurry]
+      split_ifs <;> rfl
     rw [this]
     have hS : MeasurableSet {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1} :=
       (measurableSet_lt measurable_const measurable_snd).inter (measurableSet_lt measurable_snd measurable_fst)
     exact ((mF.indicator hS).lintegral_prod_right').aemeasurable
+  rw [setLIntegral_congr_fun measurableSet_Ioi split, lintegral_add_left' hmeas, swap_tri F mF, d_eq,
+    ENNReal.ofReal_add (nn i j hα hβ) (nn j i hβ hα), ← side i j m hα hβ, ← side j i m hβ hα]
+  congr 1
+  · refine setLIntegral_congr_fun measurableSet_Ioi ?_
+    intro s hs
+    refine setLIntegral_congr_fun measurableSet_Ioi ?_
+    intro r hr
+    simp only [F]
+    rw [K_eq hm (le_of_lt hr)]
+  · refine setLIntegral_congr_fun measurableSet_Ioi ?_
+    intro r hr
+    refine setLIntegral_congr_fun measurableSet_Ioi ?_
+    intro s hs
+    simp only [F]
+    rw [K_symm, K_eq hm (le_of_lt hs)]
+    congr 1
+    ring
 
 noncomputable def bf (i j m : ℕ) (α β : ℚ) (z : E3 × E3) : ℝ :=
   (‖z.1‖ ^ i * exp (-(α : ℝ) * ‖z.1‖)) * (‖z.2‖ ^ j * exp (-(β : ℝ) * ‖z.2‖)) *
@@ -284,7 +289,7 @@ lemma base_lint (i j m : ℕ) (hm : m ≤ 2) {α β : ℚ} (hα : 0 < α) (hβ :
   have hd : (0 : ℝ) ≤ 4 * π * (2 * π) := by positivity
   rw [e1, lint_radial G mG, show 8 * π ^ 2 * (d i α j β m : ℝ) = 4 * π * (2 * π) * d i α j β m by ring,
     ENNReal.ofReal_mul hd, ENNReal.ofReal_mul (by positivity), mul_assoc, ← double i j m hm hα hβ,
-    ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    ← lintegral_const_mul' (ENNReal.ofReal (2 * π)) _ ENNReal.ofReal_ne_top]
   congr 1
   refine setLIntegral_congr_fun measurableSet_Ioi ?_
   intro r hr
