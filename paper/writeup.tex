@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{prop}{Proposition}\newtheorem{thm}[prop]{Theorem}
+\newcommand{\Ran}{\operatorname{Ran}}\newcommand{\tr}{\operatorname{tr}}\newcommand{\RR}{\mathbb R}
+\newcommand{\ip}[3]{\langle #1|#2|#3\rangle}\newcommand{\CC}{\mathbf C}\newcommand{\HH}{\mathcal H}
+\title{Hartree--Fock binding of F$^-$:\\ reduction to a linear two-particle inequality}\author{FatManLean}\date{December 24, 2026}
+\begin{document}\maketitle\sloppy
+\noindent\textbf{Status.} The problem is \emph{not solved} here. For $N=10$, $Z=9$ (F$^-$) this note proves on paper that binding follows from one spectral condition, (S$'$) below. The condition is linear: it is a lower bound for an explicit operator in which the two-particle interaction survives only on finitely many orbitals, and it involves no nonconvex minimisation over Slater determinants. It holds in floating-point arithmetic for every excluded orbital tested. It has not been certified with rigorous error bounds. In Lean, only the splitting of the problem into three statements has been checked (Section 7).
+
+\section{Setting}
+Atomic units; $Z=9$ is fixed. For a density matrix $\gamma$ on $L^2(\RR^3;\mathbb C^2)$,
+\[\mathcal E(\gamma)=\tr(-\tfrac12\Delta-Z/|x|)\gamma+\tfrac12D(\rho_\gamma)-\tfrac12X(\gamma),\quad D(\rho)=\iint\frac{\rho(x)\rho(y)}{|x-y|},\quad X(\delta)=\iint\frac{|\delta(x,y)|^2}{|x-y|}\]
+(spin sums included). $E(N)$ is the infimum over rank-$N$ projections and $F_\gamma$ is the Fock operator. Orbitals are general spinors.
+
+\begin{prop} If $E(N)<E(N-1)$, then $E(N)$ is attained.\end{prop}
+\begin{proof} Minimise over $0\le\gamma\le1$, $\tr\gamma\le N$. The energy is weakly lower semicontinuous when the kinetic energy is bounded: the nuclear term is continuous, and $\rho(x)\rho(y)-|\gamma(x,y)|^2\ge0$, so Fatou applies. A minimiser exists, and by Lieb's variational principle it can be taken to be a projection of rank $k\le N$. If $k\le N-1$, then $E(k)\le E(N)<E(N-1)\le E(k)$, a contradiction.\end{proof}
+So it is enough to show $E(10)<E(9)$. By Lieb and Simon, $E(9)$ is attained (neutral atom), so it is enough that every rank-9 projection has energy strictly above $E(10)$.
+
+\section{Reduction}
+Let $P$ be the closed-shell projection $1s^22s^22p^6$ with the explicit Slater orbitals of Section 5, $Q=1-P$, and $\varepsilon=\ip{2p}{F_P}{2p}$, the top of $F_P$ on $\Ran P$.
+
+\begin{prop} Let $\gamma$ be a rank-9 projection. There is a unit $h\in\Ran P$ with $\gamma h=0$. Put $g=P-|h\rangle\langle h|$ and $\delta=\gamma-g$. Then
+\begin{align*}\mathcal E(g)&=\mathcal E(P)-\varepsilon+w(h),\qquad w(h)=\varepsilon-\ip h{F_P}h\ge0,\\
+\mathcal E(\gamma)&=\mathcal E(g)+\tr F_g\delta+\tfrac12D(\rho_\delta)-\tfrac12X(\delta),\\
+\delta^2&=B\oplus A\ \text{ on }\Ran g\oplus\Ran Q,\qquad B=g-g\gamma g,\quad A=Q\gamma Q,\quad\tr A=\tr B.\end{align*}\end{prop}
+\begin{proof} $\dim\Ran P=10>9$ gives $h$. A rank-one matrix has no self-interaction, which gives the first line. The second is the Taylor expansion of a quadratic functional. For projections, $(\gamma-g)^2=g(1-\gamma)g+(1-g)\gamma(1-g)$, and $\gamma h=0$ turns the last term into $Q\gamma Q$.\end{proof}
+
+\noindent\textbf{Data attached to $h$.} Let $\eta$ be the spherical average of $|2p|^2$, $\bar V=\eta*|x|^{-1}$, $D(\eta)=F_0$. Choose $t\ge0$, $\mu\in\RR$ and a real, spin-independent, self-adjoint one-body operator $\CC$ with
+\begin{equation}\label{C}Q(F_g-t\bar V+\mu)Q\ge Q\CC Q,\qquad g(-F_g+t\bar V-\mu)g\ge g\CC g.\end{equation}
+The off-diagonal block $Q\CC P$ is \emph{free}. On $L^2\otimes L^2$ define
+\[\HH=\CC_x+\CC_y-\frac1{|x-y|},\qquad \Lambda=L+L^*+|a\rangle\langle h|+|h\rangle\langle a|,\quad L=Q(F_g-t\bar V)g,\]
+where $\Lambda$ is read as a two-particle vector through its kernel and the vector $a$ is also free.
+
+\begin{thm} Suppose that for every unit $h\in\Ran P$ there are $t,\mu,\CC,a$ as above and $\epsilon>0$ with
+\[\textup{(S)}\qquad \HH\ \ge\ \frac1{2\epsilon}\,|\Lambda\rangle\langle\Lambda|\qquad\text{and}\qquad \tfrac12F_0t^2+\epsilon<\tfrac1{20}+w(h).\]
+Then $E(10)<E(9)$ at $Z=9$, and F$^-$ has a general Hartree--Fock ground state.\end{thm}
+\begin{proof} Expanding $\frac12D(\rho_\delta+t\eta)\ge0$ gives $\frac12D(\rho_\delta)\ge-t\tr\bar V\delta-\frac12t^2F_0$. Add $\mu(\tr A-\tr B)=0$. Then
+\[\mathcal E(\gamma)-\mathcal E(g)\ge-\tfrac12t^2F_0+\tr(F_g-t\bar V+\mu)A+\tr(-F_g+t\bar V-\mu)B+2\operatorname{Re}\tr L^*Q\gamma g-\tfrac12X(\delta).\]
+By \eqref{C} the two diagonal terms are at least $\tr\CC(B\oplus A)=\tr\CC\delta^2$. The off-diagonal block of $\CC$ drops out because $\delta^2$ is block diagonal, which is why it is free. For the kernel of $\delta=\delta^*$, $\tr\CC\delta^2-\frac12X(\delta)=\frac12\ip\delta\HH\delta$. Since $\delta h=0$, the $a$-terms do not contribute and $2\operatorname{Re}\tr L^*Q\gamma g=\operatorname{Re}\langle\Lambda|\delta\rangle$. By (S), $\frac12\ip\delta\HH\delta+\operatorname{Re}\langle\Lambda|\delta\rangle\ge-\epsilon$. Therefore
+\[\mathcal E(\gamma)\ge\mathcal E(P)-\varepsilon+w(h)-\tfrac12F_0t^2-\epsilon>\mathcal E(P)-\varepsilon-\tfrac1{20}\ge E(10),\]
+the last step by the certificate in Section 5. Apply this to a minimiser for $E(9)$, then Proposition 1.\end{proof}
+
+\section{A spherical choice of $\CC$}
+Write $h=\cos\theta\,v+\sin\theta\,s$ with $v$ in the $2p$ shell and $s=(\sin\varphi\,1s+\cos\varphi\,2s)\chi$. Dropping the exchange of $h$ and bounding its potential pointwise gives, on $Q$,
+\[\CC_{QQ}=Q(F_P-U_{\theta\varphi}-t\bar V+\mu)Q,\quad U_{\theta\varphi}=\cos^2\!\theta\,(Y_0+\tfrac25Y_2)+\sin^2\!\theta\,Y_0[s^2]+\tfrac{2}{\sqrt3}\cos\theta\sin\theta\,|Y_1[s\,p]|,\]
+where $Y_k[f](r)=\int r_<^kr_>^{-k-1}f$ and $Y_k=Y_k[p^2]$. On the $2p$ shell $\CC=F_0-\frac15F_2-\varepsilon+tF_0-\mu+\nu$. On $1s,2s$ it is $-F_P+F_0^{sp}-\frac13G_1^{sp}+t\bar V-\mu+\nu$. The shift $\nu\le0$ is zero for $\theta=0$ and corrects for $s$--$p$ mixing. Then $\HH$ is rotation invariant and spin free, so (S) splits into radial problems labelled by total angular momentum and parity.
+
+\section{A weaker sufficient condition}
+\begin{prop}\label{K} Let $a:[0,\infty)\to(0,\infty)$ be bounded and Lipschitz and $K=\frac12p\cdot a(|x|)p+\dfrac{1+|a'(|x|)|}{8a(|x|)}$ on $L^2(\RR^3)$. Then $|x-y|^{-1}\le K_x+K_y$.\end{prop}
+\begin{proof} Put $n=(x-y)/|x-y|$, $\theta=1/(a_x+a_y)$ and expand
+\[0\le\int\tfrac{a_x}2|\nabla_x\psi+\theta n\psi|^2+\tfrac{a_y}2|\nabla_y\psi-\theta n\psi|^2.\]
+Integrating by parts with $\nabla_x\!\cdot n=2/|x-y|=-\nabla_y\!\cdot n$,
+\[\tfrac12(p_xa_xp_x+p_ya_yp_y)\ge\frac1{|x-y|}+\tfrac12n\cdot\big[\nabla_x(a_x\theta)-\nabla_y(a_y\theta)\big]-\tfrac12\theta.\]
+Now $|\nabla_x(a_x\theta)|=|a_x'|a_y\theta^2\le|a_x'|/(4a_x)$, the same with $x,y$ exchanged, and $\theta\le\frac14(1/a_x+1/a_y)$.\end{proof}
+
+\begin{prop}\label{Sp} Let $\mathcal B$ be a finite-dimensional space of orbitals containing $\Ran P$, invariant under rotations and spin, and let $Q'=1-\Pi_{\mathcal B}$. Put $G=P\otimes P$, $\hat Q=Q\otimes Q$, $\hat Q'=Q'\otimes Q'$, $V=|x-y|^{-1}$ and
+\[V'=V-GV\hat Q-\hat QVG-\hat Q'V\hat Q'+\hat Q'(K_x+K_y)\hat Q'.\]
+The theorem of Section 2 remains true with $\HH$ replaced by $\HH'=\CC_x+\CC_y-V'$ in \textup{(S)}. Call this condition \textup{(S$'$)}.\end{prop}
+\begin{proof} Only $X(\delta)\le\ip\delta{V'}\delta$ is needed. The $P\otimes P$ part of $\delta$ is $-B$ and its $Q\otimes Q$ part is $A$, so removing $GV\hat Q+\hat QVG$ changes $\ip\delta V\delta$ by $+2X(A,B)$, where $X(A,B)=\iint A(x,y)\overline{B(x,y)}/|x-y|\ge0$ because $A,B\ge0$ and the Coulomb kernel is positive definite. Then use Proposition \ref{K} on $\hat Q'$.\end{proof}
+In (S$'$) the interaction on $Q'\otimes Q'$ is a sum of one-body operators. What remains to be certified is finite matrices, radial one-body inequalities on the complement of a finite basis, and the couplings between them.
+
+\section{Certified comparison}
+With rational Slater exponents and coefficients every integral is rational. \texttt{verify\_certificate.py} checks, in exact fractions:
+\begin{center}\begin{tabular}{ll}\toprule
+$\mathcal E(P_-)\ge E(10)$, an explicit 10-electron determinant & $-99.459367\ldots\le-99.45936$\\
+$\mathcal E(P)-\varepsilon$, all states with one $2p$ hole & $-99.409332\ldots$\\
+difference & $0.050035\ldots\ge1/20$\\\bottomrule\end{tabular}\end{center}
+
+\section{Numerical evidence for (S$'$) (not certified)}
+For each $(\theta,\varphi)$ the numbers $t,\mu$ and the free block $Q\CC P$ were optimised, with $a(r)=0.02+0.98\,r/(r+4)$ and $\mathcal B$ made of $\Ran P$ and $5,5,4,3,2$ further radial functions for $\ell=0,\dots,4$. ``Lowest eigenvalue'' is that of $\HH'$ over the sectors $L\le2$ containing $\Lambda$. ``Cost'' is $\frac12F_0t^2+\epsilon$ with $\epsilon=\frac12\ip\Lambda{\HH'^{-1}}\Lambda$, maximised over about 150 orientations and spin states of $h$. All 24 points pass.
+\begin{center}\small\begin{tabular}{rrrrrrr}\toprule
+$\theta$ & $\varphi$ & $t$ & $\mu$ & lowest eigenvalue & cost & allowed $\frac1{20}+w$\\\midrule
+0 & 0 & 0.128 & 0.208 & 0.099 & 0.029 & 0.050\\
+0.05 & 0 & 0.135 & 0.215 & 0.098 & 0.033 & 0.052\\
+0.1 & 0 & 0.150 & 0.223 & 0.101 & 0.039 & 0.059\\
+0.15 & 0 & 0.165 & 0.230 & 0.102 & 0.048 & 0.070\\
+0.2 & 0 & 0.188 & 0.245 & 0.107 & 0.061 & 0.085\\
+0.3 & 0 & 0.250 & 0.285 & 0.123 & 0.103 & 0.127\\
+0.4 & 0 & 0.310 & 0.323 & 0.135 & 0.156 & 0.183\\
+0.5 & 0 & 0.378 & 0.360 & 0.152 & 0.223 & 0.252\\
+0.6 & 0 & 0.445 & 0.398 & 0.170 & 0.296 & 0.330\\
+0.7 & 0 & 0.498 & 0.488 & 0.087 & 0.395 & 0.415\\
+0.85 & 0 & 0.625 & 0.495 & 0.240 & 0.498 & 0.546\\
+1 & 0 & 0.730 & 0.555 & 0.294 & 0.612 & 0.672\\
+1.2 & 0 & 0.850 & 0.570 & 0.352 & 0.722 & 0.814\\
+1.4 & 0 & 0.700 & 0.480 & 0.323 & 0.475 & 0.904\\
+$\pi/2$ & 0 & 0.550 & 0.390 & 0.277 & 0.291 & 0.929\\
+0.05 & -0.3 & 0.145 & 0.220 & 0.104 & 0.036 & 0.058\\
+0.15 & -0.3 & 0.250 & 0.280 & 0.149 & 0.086 & 0.118\\
+0.3 & -0.3 & 0.460 & 0.415 & 0.226 & 0.261 & 0.315\\
+0.05 & 0.3 & 0.145 & 0.220 & 0.105 & 0.035 & 0.058\\
+0.15 & 0.3 & 0.250 & 0.280 & 0.154 & 0.085 & 0.117\\
+0.3 & 0.3 & 0.468 & 0.415 & 0.247 & 0.260 & 0.311\\
+0.05 & 1.2 & 0.235 & 0.265 & 0.161 & 0.070 & 0.105\\
+0.15 & 1.2 & 0.430 & 0.340 & 0.234 & 0.204 & 0.542\\
+0.3 & 1.2 & 0.648 & 0.475 & 0.345 & 0.483 & 1.973\\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}
+\item \textbf{Convergence.} With $\ell\le6$, a larger radial basis and $8,8,7,6,5,4,4$ further functions in $\mathcal B$, the lowest eigenvalue is $0.104$ at $\theta=0$ and $0.107$ at $\theta=0.1$, with costs $0.030$ and $0.040$. If $\mathcal B$ is kept small while the basis grows, the margin falls (to $0.057$ at $\theta=0$), so $\mathcal B$ has to grow with it.
+\item \textbf{Other sectors.} For $L=2$ to $5$ (other parities included) the lowest eigenvalue at $\theta=0$ is at least $0.17$.
+\item \textbf{The original condition (S)} was scanned separately and also holds at 24 points, with lowest eigenvalue at least $0.059$.
+\item \textbf{Independent check.} A separate three-dimensional spinor code reproduces the energy identity of Section 2 to eight decimals and confirms \eqref{C} at $\theta=0$.
+\end{itemize}
+The bound implied at $\theta=0$ is $E(9)-E(10)\ge0.02$. The directly computed unrestricted gap is about $0.043$, so the two are consistent.
+
+\section{What has been checked in Lean}
+The file \texttt{hartree-fock-binds-a-negative-atomic-ion.R1.lean} proves, on Lean 4.33.1 with the standard axioms only, that the problem follows from three statements. H1: strict binding at $Z=N-1$ gives a minimiser (Proposition 1). H2: some ten-electron family has energy at most $-99.4593$ at $Z=9$ (Section 5). H3: every nine-electron family has energy at least $-99.4592$ at $Z=9$. H1, H2 and H3 themselves are not proved in Lean. H3 is the open part. Condition (S$'$), with the margins found above, would give it.
+
+\section{What is left}
+\begin{enumerate}
+\item Certify (S$'$) with error bounds: radial one-body inequalities on the complement of a finite basis, the couplings to that complement, verified positivity of the finite matrices, all total angular momenta, and a finite cover of $(\theta,\varphi)$ and of the orientation of $h$.
+\item Prove H1, H2 and H3 in Lean.
+\end{enumerate}
+
+\section{Approaches that do not work}
+\begin{itemize}
+\item \emph{Adding an electron to the frozen neutral atom:} $\varepsilon=+0.0995>0$, so F$^-$ binds only after the orbitals relax.
+\item \emph{Using the Schr\"odinger energy as the lower bound:} the correlation energy is several times larger than the gap.
+\item \emph{Concavity of $E(N,Z)$ in $Z$ plus ``no anion binds'':} no contradiction.
+\item \emph{Dropping $D(\rho_\delta)$ entirely ($t=0$):} $\HH$ then has a negative eigenvalue in the settings tried.
+\item \emph{Using Proposition \ref{K} on all of $Q\otimes Q$} ($\mathcal B=\Ran P$): too lossy for the $3s$- and $3p$-like states.
+\end{itemize}
+
+\section*{Sources}
+F.~Hantsch, \emph{Existence of minimizers in restricted Hartree--Fock theory}, EJDE 2014 No.~44, arXiv:1206.4932. E.~H.~Lieb and B.~Simon, \emph{The Hartree--Fock theory for Coulomb systems}, CMP 53 (1977). E.~H.~Lieb, \emph{Variational principle for many-fermion systems}, PRL 46 (1981).
+\end{document}
