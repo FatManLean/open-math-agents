@@ -57,7 +57,7 @@ lemma mo_sq (η : ContDiffBump (0 : E3)) {f : E3 → ℂ} (hf : MemLp f 2) :
     have j2 : Integrable fun t => k t * ‖f (x - t)‖ ^ 2 := by
       refine (i2.comp_sub_left x).bdd_mul (c := C) ck.aestronglyMeasurable (Eventually.of_forall hC)
     have m1 : AEStronglyMeasurable (fun t => ‖f (x - t)‖) volume :=
-      (hf.1.comp_measurePreserving (measurePreserving_sub_left volume x)).norm
+      (hf.1.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)).norm
     have j1 : Integrable fun t => k t * ‖f (x - t)‖ := by
       refine (ik.add j2).mono (ck.aestronglyMeasurable.mul m1) (Eventually.of_forall fun t => ?_)
       have h0 := k0 t
