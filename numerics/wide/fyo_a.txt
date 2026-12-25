@@ -1,0 +1,14 @@
+shift -0.010 infeasible at 27 of 27
+shift -0.020 infeasible at 27 of 27
+shift -0.030 infeasible at 27 of 27
+shift -0.040 infeasible at 27 of 27
+shift -0.050 infeasible at 27 of 27
+shift -0.060 infeasible at 27 of 27
+shift -0.070 infeasible at 27 of 27
+shift -0.080 infeasible at 27 of 27
+shift -0.090 infeasible at 27 of 27
+shift -0.100 infeasible at 27 of 27
+shift -0.110 infeasible at 26 of 27
+shift -0.160 infeasible at 26 of 27
+shift -0.210 infeasible at 18 of 27
+shift -0.260 infeasible at 7 of 27
