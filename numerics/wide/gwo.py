@@ -1,0 +1,53 @@
+from gw import *
+def absorb(xi,tot):
+    W=WW
+    if np.abs(xi).max()==0: return
+    for i,s in enumerate(jf.PS):
+        Y=W.ys[i];v=sum(xi[g]*Y.dT[g][2] for g in range(W.nx+1));s.UR=s.UR+v
+        for l in range(len(s.b.Cl)):
+            if l==0: s.b.Cl[0]=s.b.Cl[0]+sum(xi[g]*Y.dT[g][0] for g in range(W.ng))
+            elif l==1: s.b.Cl[1]=s.b.Cl[1]+sum(xi[g]*Y.dT[g][1] for g in range(W.nx+1))
+            else: s.b.Cl[l]=s.b.Cl[l]+(s.U*(v*s.w))@s.U.T
+        new=[]
+        for key,M,wt,c,J in jg.SRC[i]:
+            dc=sum(xi[g]*Y.dS[g][key,M][0] for g in range(W.nx) if (key,M) in Y.dS[g]);dJ=sum(xi[g]*Y.dS[g][key,M][1] for g in range(W.nx) if (key,M) in Y.dS[g]);new.append((key,M,wt,c+dc,J+dJ))
+        jg.SRC[i]=new
+    W.et0=W.et0+W.E@xi[:W.nx];tot+=xi
+def totg(P,xg,Z,om,lamb,mu,der): return P.map(evy,[(i,xg,Z[i],om,lamb,mu,der) for i in range(len(YS))],chunksize=1)
+def newtonG(P,xg,Z,om,lamb,mu,its,lam,fast=False):
+    dec=9
+    for it in range(its):
+        res=totg(P,xg,Z,om,lamb,mu,True);D,gD=glob(xg);val=sum(r[0] for r in res)-D-1e-7*(xg[:NT]**2).sum();g=sum(r[2] for r in res)+gD;H=sum(r[3] for r in res);g[:NT]-=2e-7*xg[:NT];ii=np.arange(NT);H[ii,ii]-=2e-7;ii=np.arange(NT,NT+WW.nx);H[ii,ii]-=1.;ii=np.arange(NT,NT+WW.ng);H[ii,ii]-=1e-9;rs=[(r[0],r[1],0,0,r[4],r[5],r[6]) for r in res]
+        while True:
+            d,dz,dec=step(rs,g,H,lam);h=1.
+            while h>2e-3:
+                xn,Zn=xg+h*d,[z+h*q for z,q in zip(Z,dz)];rn=totg(P,xn,Zn,om,lamb,mu,False)
+                if all(q is not None for q in rn) and sum(q[0] for q in rn)-glob(xn)[0]-1e-7*(xn[:NT]**2).sum()>=val+.05*h*dec: break
+                h*=.35
+            else:
+                if lam>1e4: return xg,Z,lam,dec/mu
+                lam=max(lam*15,1e-7);continue
+            break
+        lam=min(lam*3,1e4) if h<.13 else max(lam/6,1e-10) if h>.9 else lam;xg,Z=xn,Zn
+        if dec<2*mu and lam<.05: break
+    return xg,Z,lam,dec/mu
+def save(out,v,x,Z,om,lamb,tot,val): pickle.dump(dict(v=v,x=x,Z=Z,om=om,lamb=lamb,xi=tot,et=WW.et0,ys=YS,kn=kn,t=T0,value=val),open(out,'wb'))
+def run(q,out,maxt,mus=((3e-6,3),(1e-6,4),(3e-7,60)),show=True,its=3):
+    setup(q['v']);x,Z,om=q['x'].copy(),q['Z'],q['om'];tot=np.zeros(WW.ng);t0=time.time()
+    if 'xi' in q and len(q['xi'])==WW.ng: absorb(q['xi'],tot)
+    lam=1e-3;last=None
+    with Pool(NP) as P: q0=restore(P,x,Z,om,1e-6)
+    if q0 is None: return None
+    x,Z=q0
+    for mu,rounds in mus:
+        for rd in range(rounds):
+            with Pool(NP) as P:
+                b=jg.solveOm(P,x,Z,om);om,lamb=b[1],b[2];D=.5*WW.et0@WW.DD@WW.et0;val=WW.gap0-D-b[0];dm=0
+                if show: print('mu %.0e rd %d cost %.5f D %.4f value %+.5f'%(mu,rd,b[0],D,val),'lam %.0e %.0fs'%(lam,time.time()-t0),flush=True)
+                if out: save(out,q['v'],x,Z,om,lamb,tot,val)
+                if time.time()-t0>maxt or (last is not None and mu==mus[-1][0] and abs(val-last)<1.5e-5): return val,x,Z,om,lamb,tot
+                last=val;xg,Z,lam,dm=newtonG(P,np.r_[x,np.zeros(WW.ng)],Z,om,lamb,mu,its,lam);lam=min(lam,1e-2);x=xg[:NT].copy()
+            absorb(xg[NT:],tot)
+    return val,x,Z,om,lamb,tot
+if __name__=='__main__':
+    run(pickle.load(open(sys.argv[1],'rb')),sys.argv[2],float(sys.argv[3]))
