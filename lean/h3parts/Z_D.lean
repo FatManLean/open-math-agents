@@ -145,7 +145,9 @@ lemma sI_eq (a b c : ℕ) : sI a b c * rm (a + b + c) = gm a * gm b * gm c := by
     have e2 : ∫ ω : sphere (0 : E3) 1, ((r ^ (a + b + c) * Real.exp (-r ^ 2) * rmon a b c ω.1 : ℝ) : ℂ) ∂sg =
         ((r ^ (a + b + c) * Real.exp (-r ^ 2) * sI a b c : ℝ) : ℂ) := by
       refine (integral_ofReal (𝕜 := ℂ) (μ := sg)).trans ?_
-      rw [integral_const_mul]; rfl
+      have e3 : ∫ ω : sphere (0 : E3) 1, r ^ (a + b + c) * Real.exp (-r ^ 2) * rmon a b c ω.1 ∂sg =
+          r ^ (a + b + c) * Real.exp (-r ^ 2) * sI a b c := integral_const_mul _ _
+      exact congrArg _ e3
     rw [e2]
     push_cast
     ring
