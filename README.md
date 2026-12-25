@@ -293,3 +293,5 @@ EARLIER n3 numbers without that correction are INVALID.
 - *** (Dec 25, ~4:50 PM ET) jf.py (joint Newton, converged): FULL FIBRE with channels l<=4 exact + local tail bound, finite elements at 27 distances, exact K_P: t = +.0078 at ALL y (set c, slack gap0-D-src=.0061).  Output jf_c.pkl (x=tau, Z=(a,al,a2) knots per y).
 - (Dec 25, ~5:35 PM ET) jf_c2.pkl (n=6 elements, l<=5): t=+.0088 at all 27 y; CHECKED with other elements (n=7,8: min .007) and with the exact coupled operator (l<=6, elements (5,2)): >= .0126.  Positivity part confirmed by a 2nd calculation.
   Linear term (src1.py): cost in fibre form .034 with "x in Q, y in P" weights, budget gap0-D=.0174 (two-body optimum .0118) => next: jg.py = joint optimisation of tau, fields, source weights w(x,y) and C.
+- *** (Dec 25, ~6:00 PM ET) jg.py / wd.py: COMPLETE new scheme (positivity T_y>=.002 at all 27 y  AND linear term): value = gap0 - D - cost.  jg_c.pkl: ~0; after optimising the C-parameters inside the full scheme (wd.py): wd_c.pkl +.0020 and rising
+  (wd_d.pkl continues, log wd_d.txt).  Needs second check when done (other elements n=8, more y-nodes for the y-integral, m=1,2 sectors with tail).
