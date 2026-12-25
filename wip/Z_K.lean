@@ -61,8 +61,9 @@ lemma ray_deriv (cu : ContDiff ℝ 1 u) (x : E3) (r : ℝ) : HasDerivAt (fun r =
     unfold dR pd
     have hx : x = ∑ α, x α • e α := by
       ext i; simp [e, Finset.sum_apply, Pi.single_apply]
-    conv_lhs => rw [hx, map_sum]
-    exact Finset.sum_congr rfl fun α _ => by rw [map_smul]; simp
+    have h4 : fderiv ℝ u (r • x) x = fderiv ℝ u (r • x) (∑ α, x α • e α) := congrArg _ hx
+    rw [h4, map_sum]
+    exact Finset.sum_congr rfl fun α _ => by rw [map_smul, Complex.real_smul]
   rw [h3] at h2
   exact h2
 
@@ -103,7 +104,8 @@ lemma polarR {F : E3 → ℝ} (hF : Integrable F) :
   have e1 : ∀ r : ℝ, (r : ℂ) ^ 2 * ∫ ω, (F (r • ω.1) : ℂ) ∂sg = ((r ^ 2 * ∫ ω, F (r • ω.1) ∂sg : ℝ) : ℂ) := fun r => by
     rw [integral_complex_ofReal]; push_cast; ring
   simp only [e1] at h1 h2
-  refine ⟨by simpa using h1.re, ?_⟩
+  have h3 : IntegrableOn (fun r : ℝ => (((r ^ 2 * ∫ ω, F (r • ω.1) ∂sg : ℝ) : ℂ)).re) (Ioi 0) := h1.re
+  refine ⟨h3, ?_⟩
   rw [integral_complex_ofReal, integral_complex_ofReal] at h2
   exact_mod_cast h2
 
@@ -123,8 +125,10 @@ lemma kin_polar (cu : ContDiff ℝ 1 u) {a : ℝ → ℝ} (ia : Integrable fun x
       rw [← integral_const_mul]
       simp only [grad_polar cu]
       unfold nq ad
-      rw [integral_add ((sg_int' (c2.norm.pow 2)).const_mul _)
-        (integrable_finsetSum _ fun p _ => sg_int' ((La_cont p (uR_c1 cu r)).norm.pow 2)), integral_const_mul]
+      have i1 : Integrable (fun ω : sphere (0 : E3) 1 => r ^ 2 * ‖dR u r ω.1‖ ^ 2) sg := (sg_int' (c2.norm.pow 2)).const_mul _
+      have i2 : Integrable (fun ω : sphere (0 : E3) 1 => ∑ p, ‖La p (uR u r) ω.1‖ ^ 2) sg :=
+        integrable_finsetSum _ fun p _ => sg_int' ((La_cont p (uR_c1 cu r)).norm.pow 2)
+      rw [integral_add i1 i2, integral_const_mul]
     linear_combination a r * this
   exact ⟨h1.congr_fun e1 measurableSet_Ioi, by rw [h2]; exact setIntegral_congr_fun measurableSet_Ioi e1⟩
 
