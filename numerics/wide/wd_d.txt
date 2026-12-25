@@ -1,2 +1,8 @@
-budget 0.0216 setup 1.8s
-start value +0.00228 obj 0.07402 34s
+budget 0.0240 setup 1.8s
+start value +0.00367 obj 0.03937 30s
+  not restored h 1.00
+  not restored h 0.35
+it 1 value +0.00389 obj 0.03958 budget 0.0247 cost 0.0208 D 0.0488 pred 0.00034 got 0.00021 h 0.10 step 0.010 115s
+it 2 value +0.00398 obj 0.03964 budget 0.0255 cost 0.0215 D 0.0478 pred 0.00006 got 0.00006 h 1.00 step 0.014 195s
+it 3 value +0.00401 obj 0.03967 budget 0.0256 cost 0.0216 D 0.0477 pred 0.00016 got 0.00003 h 0.10 step 0.002 340s
+it 4 value +0.00403 obj 0.03968 budget 0.0257 cost 0.0217 D 0.0476 pred 0.00002 got 0.00001 h 0.35 step 0.001 434s

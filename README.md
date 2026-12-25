@@ -295,3 +295,8 @@ EARLIER n3 numbers without that correction are INVALID.
   Linear term (src1.py): cost in fibre form .034 with "x in Q, y in P" weights, budget gap0-D=.0174 (two-body optimum .0118) => next: jg.py = joint optimisation of tau, fields, source weights w(x,y) and C.
 - *** (Dec 25, ~6:00 PM ET) jg.py / wd.py: COMPLETE new scheme (positivity T_y>=.002 at all 27 y  AND linear term): value = gap0 - D - cost.  jg_c.pkl: ~0; after optimising the C-parameters inside the full scheme (wd.py): wd_c.pkl +.0020 and rising
   (wd_d.pkl continues, log wd_d.txt).  Needs second check when done (other elements n=8, more y-nodes for the y-integral, m=1,2 sectors with tail).
+- *** (Dec 25, 6:50 PM ET) LEAN: Z_H (HR.fibreS: fibre lemma with linear term), Z_I (HR.single2: certificate WITHOUT xpq / K_v), Z_J (HR.lower2, HR.h3_of_points) PROVED and pushed.
+  => H3 follows from: Cert2 data (hO,hOh,hVe,hC,hκ,hD,h1,h2) + pointwise inequality `pt` for every y, tau, u + reference energy.
+- wd_d.pkl: value +.0040 (T0=.002, exact K_P, l<=5) -- one program only.
+- IDEAS to widen: for fixed P everything is a CONCAVE maximisation in (tau, fields, mu, eta, C_1sQ, C_2sQ, source weights) => put mu, eta, C_iQ as extra global variables into the joint Newton; only P outer.
+  Exchange in Lean: C contains exact K_P; per y use a convex combination of a few verified local bounds W^(j) >= K_P.

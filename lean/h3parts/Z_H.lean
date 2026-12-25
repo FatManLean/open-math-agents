@@ -110,12 +110,15 @@ theorem fibreS {J I : Type} [Fintype J] [Fintype I] (c : ℝ) (w : J → E3 → 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Sf_apply, Finset.mul_sum]
+    rw [Sf_apply (a k) (g i), Finset.mul_sum]
   have iA : Integrable fun y => ∑ τ, ∑ j, w j y * (F j (slice z b a y τ) (slice z b a y τ)).re :=
     integrable_finsetSum _ fun τ _ => integrable_finsetSum _ fun j _ => iF j τ
   have iB : Integrable fun y => ∑ τ, 2 * (∑ i, vl (g i) y τ * Sf (o i) (slice z b a y τ)).re := integrable_finsetSum _ fun τ _ => iTr τ
-  rw [← eL, Complex.ofReal_re, ← eR, ← eTT, ← integral_const_mul, ← integral_const_mul, ← integral_add iA iB, ← integral_add (iA.add iB) (ie.const_mul 2)]
-  refine integral_mono (iL.const_mul c) ((iA.add iB).add (ie.const_mul 2)) fun y => ?_
+  have iAB : Integrable fun y => ∑ τ, ∑ j, w j y * (F j (slice z b a y τ) (slice z b a y τ)).re + ∑ τ, 2 * (∑ i, vl (g i) y τ * Sf (o i) (slice z b a y τ)).re :=
+    iA.add iB
+  have ie2 : Integrable fun y => 2 * e y := ie.const_mul 2
+  rw [← eL, Complex.ofReal_re, ← eR, ← eTT, ← integral_const_mul, ← integral_const_mul, ← integral_add iA iB, ← integral_add iAB ie2]
+  refine integral_mono (iL.const_mul c) (iAB.add ie2) fun y => ?_
   show c * ∑ τ, near (slice z b a y τ) y ≤ (∑ τ, ∑ j, w j y * (F j (slice z b a y τ) (slice z b a y τ)).re + ∑ τ, 2 * (∑ i, vl (g i) y τ * Sf (o i) (slice z b a y τ)).re) + 2 * e y
   rw [Finset.mul_sum, ← Finset.sum_add_distrib]
   have h2 : (2 : ℝ) * e y = ∑ _τ : Fin 2, e y := by rw [Fin.sum_univ_two]; ring
