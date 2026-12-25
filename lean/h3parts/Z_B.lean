@@ -12,7 +12,7 @@ noncomputable def Sw (w : E3 → ℝ) (a b : Hs) : ℂ := ∑ σ, ∫ x, (w x : 
 lemma sw_int {w : E3 → ℝ} (mw : Measurable w) {M : ℝ} (bw : ∀ x, |w x| ≤ M) (a b : Hs) (σ : Fin 2) :
     Integrable fun x => (w x : ℂ) * (conj (vl a x σ) * vl b x σ) :=
   (mul_int (mem a σ).1 (mem b σ).1).bdd_mul (c := M) (Complex.measurable_ofReal.comp mw).aestronglyMeasurable
-    (Eventually.of_forall fun x => by rw [Function.comp_apply, Complex.norm_real]; exact bw x)
+    (Eventually.of_forall fun x => by rw [Complex.norm_real]; exact bw x)
 
 /-- attraction of `u` to a unit point charge at `y` -/
 noncomputable def near (u : Hs) (y : E3) : ℝ := ∫ x, (∑ σ, ‖vl u x σ‖ ^ 2) / dist x y
@@ -57,8 +57,10 @@ lemma slice_form (F : SF Hs) (z : K → ℂ) (b a : K → Hs) (y : E3) (τ : Fin
       ∑ k, ∑ l, conj (z k) * z l * F (b k) (b l) * (conj (vl (a l) y τ) * vl (a k) y τ) := by
   unfold slice
   simp only [map_sum, LinearMap.sum_apply, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul, RingHom.id_apply, map_mul, Complex.conj_conj]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
+  rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ) (f := fun k l => conj (z k) * z l * F (b k) (b l) * (conj (vl (a l) y τ) * vl (a k) y τ))]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun l _ => by ring
 
 /-- the kernel of the attraction, as a sum of squares -/
 lemma slice_win (z : K → ℂ) (b a : K → Hs) (x y : E3) :
