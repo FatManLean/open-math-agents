@@ -9,11 +9,10 @@ class TB:
         B=np.array(B);D=np.array(D);G=D-B/r;S=(B*wr)@B.T;e,u=np.linalg.eigh(S);X=(u/np.sqrt(e)).T;s.U=X@B;s.G=X@G;s.r=r;s.w=wr;s.n=len(s.U);s.lm=lmax;n=s.n
         s.I,s.J=np.triu_indices(n);m=len(s.I);s.m=m;s.H=np.array([np.interp(r,kn,np.eye(len(kn))[i]) for i in range(len(kn))]);nr=len(r);lo=np.minimum(r[:,None],r[None]);hi=np.maximum(r[:,None],r[None])
         # V_k radial two-body matrices in symmetric product basis
-        nm=np.where(s.I==s.J,1/np.sqrt(2),1.);UU=(s.U[:,None,:]*s.U[None,:,:]*s.w).reshape(n*n,nr);P=[]
-        s.V=[]
+        nm=np.where(s.I==s.J,1/np.sqrt(2),1.);UU=(s.U[:,None,:]*s.U[None,:,:]*s.w).reshape(n*n,nr);UU0=(s.U[:,None,:]*s.U[None,:,:]).reshape(n*n,nr);s.V=[]
         # <ij|k|i'j'> sym: (R_{ii',jj'}+R_{ij',ji'})*nm*nm'
         for k in range(2*lmax+1):
-            R=(UU@(lo**k/hi**(k+1)))@UU.T  # [ii' , jj'] ; quadrature across the kink is approximate
+            KK=lo**k/hi**(k+1)*(wr[None]*wr[:,None]);KK=KK+(s.corr(ed,x,k,r,wr)*wr[:,None]-0);KK=.5*(KK+KK.T);R=(UU0@KK)@UU0.T
             R=R.reshape(n,n,n,n);A=R[s.I[:,None],s.I[None],s.J[:,None],s.J[None]]+R[s.I[:,None],s.J[None],s.J[:,None],s.I[None]];s.V.append((A*np.outer(nm,nm)).astype(np.float64))
         s.nm=nm
         # angular: L=0 states |ll;0>, <l|P_k|l'> = (-1)^.. sqrt((2l+1)(2l'+1)) (l k l';000)^2 ; sign absorbed
@@ -24,6 +23,17 @@ class TB:
                 for k in range(abs(l-l2),l+l2+1,2):
                     s.VV[l*m:(l+1)*m,l2*m:(l2+1)*m]+=float(w3(l,k,l2,0,0,0)**2)*np.sqrt((2*l+1)*(2*l2+1))*s.V[k]
         del s.V
+    def corr(s,ed,x,k,r,wr):
+        """correction inside each element: exact split integration minus naive"""
+        q=len(x);C=np.zeros((len(r),)*2);xg,wg=np.polynomial.legendre.leggauss(12);Vx=np.polynomial.legendre.legvander(x,q-1);iV=np.linalg.inv(Vx)
+        for e in range(len(ed)-1):
+            a,b=ed[e],ed[e+1];j=np.arange(q)+e*q
+            for i in j:
+                ri=r[i];row=np.zeros(q)
+                for p,o in ((a,ri),(ri,b)):
+                    t=(p+o)/2+(o-p)/2*xg;wt=(o-p)/2*wg;g=np.minimum(t,ri)**k/np.maximum(t,ri)**(k+1);row+=(wt*g)@(np.polynomial.legendre.legvander((2*t-a-b)/(b-a),q-1)@iV)
+                C[i,j]=row-wr[j]*np.minimum(r[j],ri)**k/np.maximum(r[j],ri)**(k+1)
+        return C
     def one(s,l,A,B,W):
         ar,as_,w=A@s.H,B@s.H,W@s.H;return .5*(s.G*(ar*s.w))@s.G.T+(s.U*((w+as_*l*(l+1)/(2*s.r**2))*s.w))@s.U.T
     def sym(s,K):
