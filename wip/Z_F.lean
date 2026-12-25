@@ -104,8 +104,8 @@ lemma proj (n : ℕ) {f : E3 → ℂ} (cf : Continuous f) : ∃ g ∈ Vn n, ∀ 
   rw [Submodule.mem_orthogonal] at o
   have o1 := o (T ⟨h, hh⟩) ⟨⟨h, hh⟩, rfl⟩
   rw [← hg, inner_sub_right] at o1
-  have e1 : ⟪T ⟨h, hh⟩, tl f cf⟫_ℂ = ip h f := tl_inner _ _
-  have e2 : ⟪T ⟨h, hh⟩, T g⟫_ℂ = ip h g.1 := tl_inner _ _
+  have e1 : ⟪T ⟨h, hh⟩, tl f cf⟫_ℂ = ip h f := tl_inner (vn_cont hh).continuous cf
+  have e2 : ⟪T ⟨h, hh⟩, T g⟫_ℂ = ip h g.1 := tl_inner (vn_cont hh).continuous (vn_cont g.2).continuous
   rw [e1, e2] at o1
   rw [ip_sub_r (vn_cont hh).continuous cf (vn_cont g.2).continuous, o1]
 
@@ -207,12 +207,13 @@ theorem gap_low {L : ℕ} {J : Type} [Fintype J] [DecidableEq J] {Y : J → E3 �
     ∑ j, la j * ‖ip (Y j) f‖ ^ 2 + ((L : ℝ) + 1) * (L + 2) * (nq f - ∑ j, ‖ip (Y j) f‖ ^ 2) ≤ ad f := by
   have cY := fun j => (vn_cont (H.mem j)).continuous
   have cf := (vn_cont hf).continuous
+  have csm : ∀ (r : J → ℂ) (j : J), Continuous (r j • Y j) := fun r j => continuous_const.smul (cY j)
   set c := fun j => ip (Y j) f with hc
   set g : E3 → ℂ := ∑ j, c j • Y j with hg
   have mg : g ∈ Vn L := Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (H.mem j)
   have cg := (vn_cont mg).continuous
   have ig : ∀ i, ip (Y i) g = c i := fun i => by
-    rw [hg, ip_sum_r _ (cY i) fun j => continuous_const.smul (cY j)]
+    rw [hg, ip_sum_r _ (cY i) (csm c)]
     simp only [ip_smul_r, H.on, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, if_true]
   set h := f - g with hh
   have mm1 : L ≤ max L N := le_max_left _ _
@@ -227,7 +228,7 @@ theorem gap_low {L : ℕ} {J : Type} [Fintype J] [DecidableEq J] {Y : J → E3 �
     obtain ⟨d, hd⟩ := H.sp k hk
     have : ip h k = ip h (∑ j, d j • Y j) := ip_congr_r fun x hx => by
       rw [hd x hx, Finset.sum_apply]; rfl
-    rw [this, ip_sum_r _ ch fun j => continuous_const.smul (cY j)]
+    rw [this, ip_sum_r _ ch (csm d)]
     simp only [ip_smul_r, oh, mul_zero, Finset.sum_const_zero]
   have s1 : ad f = ad g + ad h := by rw [fe]; exact ad_split mg' mh (oV _ (Lam_mem mg))
   have s2 : nq f = nq g + nq h := by rw [fe]; exact nq_split cg ch (oV g mg)
@@ -238,7 +239,7 @@ theorem gap_low {L : ℕ} {J : Type} [Fintype J] [DecidableEq J] {Y : J → E3 �
     have : ((nq g : ℝ) : ℂ) = ((∑ j, ‖c j‖ ^ 2 : ℝ) : ℂ) := by
       rw [← ip_self]
       nth_rewrite 2 [hg]
-      rw [ip_sum_r _ cg fun j => continuous_const.smul (cY j)]
+      rw [ip_sum_r _ cg (csm c)]
       simp only [ip_smul_r, gc]
       push_cast
       refine Finset.sum_congr rfl fun j _ => ?_
@@ -259,7 +260,7 @@ theorem gap_low {L : ℕ} {J : Type} [Fintype J] [DecidableEq J] {Y : J → E3 �
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [H.ev j x hx]; simp only [Pi.smul_apply, smul_eq_mul]; ring
     have : ((ad g : ℝ) : ℂ) = ((∑ j, la j * ‖c j‖ ^ 2 : ℝ) : ℂ) := by
-      rw [← ad_eq mg, e1, ip_sum_r _ cg fun j => continuous_const.smul (cY j)]
+      rw [← ad_eq mg, e1, ip_sum_r _ cg (csm fun j => c j * la j)]
       simp only [ip_smul_r, gc]
       push_cast
       refine Finset.sum_congr rfl fun j _ => ?_
