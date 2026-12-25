@@ -190,10 +190,9 @@ theorem field {f : E3 → ℂ} {g : Fin 3 → E3 → ℂ} (hf : IsH1 f g)
       refine div_le_div_of_nonneg_right ((Finset.abs_sum_le_sum_abs _ _).trans ?_) (by norm_num)
       refine (Finset.sum_le_sum fun α _ => (bD α x).trans (le_abs_self B)).trans ?_
       simp
-    · have h3 : ∑ α, A α x ^ 2 ≤ 3 * B ^ 2 := by
-        refine (Finset.sum_le_sum fun α _ => ?_).trans (le_of_eq (b := ∑ _α : Fin 3, B ^ 2) ?_)
-        · rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (bA α x) 2
-        · simp
+    · have h2 : ∀ α, A α x ^ 2 ≤ B ^ 2 := fun α => by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (bA α x) 2
+      have h3 : ∑ α, A α x ^ 2 ≤ 3 * B ^ 2 := by
+        rw [Fin.sum_univ_three]; linarith [h2 0, h2 1, h2 2]
       rw [abs_of_nonneg (div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (by linarith [ap x]))]
       exact div_le_div₀ (by positivity) h3 (by positivity) (by linarith [(ha x).1])
   have t0 := lim_mul (fun n => sq_int (m0 n)) (sq_int hf.1)
