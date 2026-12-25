@@ -54,7 +54,7 @@ def run(q,out,maxt,mus=((3e-6,3),(1e-6,4),(3e-7,60)),show=True,its=3):
         d=np.zeros(WW.ng);d[WW.nx+1]=-.004;absorb(d,np.zeros(WW.ng));sh-=.004
         if sh<-.3: print('no start');return None
     if show and sh<0: print('phase 1 from shift',sh,flush=True)
-    WT[0]=1. if sh<0 else 0.;mu1=float(os.environ.get('MU1','8e-6'));k1=0
+    WT[0]=30. if sh<0 else 0.;mu1=float(os.environ.get('MU1','8e-6'));k1=0
     while sh<0:
         lamb=np.ones(len(jg.WS))/len(jg.WS)
         with Pool(NP) as P:
