@@ -117,3 +117,15 @@ One-body space Q = B (finite, STO, ~5 radial per l, l<=4) + w (complement).
   2p channel: write M=(m_1s, m_2s, vector field v); direct potential of 2p is diagonal in radial/tangential parts of v, kinetic coupling
   int|grad v|^2 = int b'^2+c'^2+((L(L+1)+2) b^2 + L(L+1) c^2 - 4 sqrt(L(L+1)) b c)/r^2 for v = b Y rhat + c grad Y/sqrt(L(L+1)).
 - Needed in every design: angular decomposition on the sphere (polynomials dense + Casimir L p = n(n+1)p - r^2 Lap p, Bessel for (L_1 p, L_2 p, L_3 p)).
+
+## State at 02:15 ET, Dec 25: what the rigorous version of the E-scheme still lacks
+- Virtual pairs are NOT needed: E-scheme with virt=0 and weights Lam=f*C+const passes (e0_Cl_v0.pkl 0.054, e0_F_v0.pkl 0.024, l<=4, 9 radial functions per l).
+- Ways to bound the elimination of Y (QQ block) that would make the infinite part explicit, all tested in floating point:
+  constant weight on QQ: fails badly (cw.py).  Weight = local function of r: Cl -0.036, F -0.025 (lw.py).
+  One-sided weight, hermiticity of Y dropped: Cl 0.022 (av.py px=1); also dropping the projection of x: -0.077 (av.py px=0, avv.py).
+  Exact on B x B, one-sided operator weight on the rest (bv.py): needs >= 6 radial functions per l; 0.032 in the 9-function basis,
+  but only 0.017-0.020 after re-tuning in larger bases (12 per l, or l<=5).  Constant weight outside B (cv.py): fails badly (core region).
+  => NO version with explicit error bounds has a demonstrated margin yet.  The tail needs weights that grow with the kinetic energy.
+- Alkali anions (uhf_alkali.py): Li-, Na-, K- do not bind in spherical UHF, the opposite-spin electron has no bound state in the static field.
+- Useful idea for one-particle parts: dynamic programming in r (Riccati matrices on a grid), orthogonality constraints as running integrals,
+  exchange attraction as an auxiliary potential channel: -D(f,f) = min over phi of (1/4pi) int |grad phi|^2 - 2 int f phi.  No finite basis needed there.
