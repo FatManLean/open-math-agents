@@ -1,0 +1,8 @@
+F e0_F_v0.pkl s 0.05 eps 0.02 dmu 0.02 tau 0.05 t* -0.0449 upper -0.0449 it 72 8s
+Traceback (most recent call last):
+  File "/home/claude/hfion/wide/step1.py", line 39, in <module>
+    print(name,src,'s',s_,'eps',eps,'dmu',dm,'tau',tau,'t* %.4f upper %.4f it %d %ds'%(best[0],up,it,time.time()-t0));print(' nu',dict(zip(kn.tolist(),best[1][:n].round(3).tolist())));print(' m0',best[2][0::2].round(3).tolist());print(' m1',best[2][1::2].round(3).tolist(),flush=True)
+                                                                                                                      ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+F e0_F_v0.pkl s 0.05 eps 0.02 dmu 0.02 tau 0.1 t* -0.1459 upper -0.1459 it 59 5s
+F e0_F_v0.pkl s 0.05 eps 0.02 dmu 0.02 tau 0.2 t* -1.0821 upper -1.0821 it 39 2s

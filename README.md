@@ -159,3 +159,6 @@ the A-M coupling functions and the linear terms: about 2-6 per sector.  So the s
 kernels 1/s, 1, s.  Crude part: (i) H_eps + omega P x P >= 0:
    for every y:  C - (1+s) Q nu Q - (1+eps)/2 V_y + nu(y) P >= 0 on P+Q   (one particle, x),   and  Q nu Q(1+s) + omega P >= nu(r).
 F: with K depending on |y| (local SOS) t*(y) >= 0.010 for all y on Q (locLPy.py).  Cl fails there at y=0.9 => use F.
+- (08:50 ET) step1.py: condition (i) holds for F: t* = 0.0079 (s=.1, eps=.01), 0.0224 with mu shifted by +0.02.  Cl: -0.085, fails.  DECISION: F.
+- Remaining numerics before Lean: N1 joint choice of C (E1 margin >= .015, final slack >= .02); N2 E1 via spherical K^y (field A = (1+eps)/2 n + beta(r) xhat)
+  and a radial matrix-Riccati certificate; N3 size of trial functions g for the few sources, cost  <g,H_eps g> + int int r^2/(eps/s+2t).
