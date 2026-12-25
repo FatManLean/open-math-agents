@@ -95,3 +95,13 @@ Cl: v111 l<=3: eigenvalue 0.060, cost 0.043 of 0.103; v221 l<=4: 0.050, 0.054 of
 - F passes too (eschF.py, eschF_v332.pkl): eigenvalue 0.025, cost 0.027 of 0.050, theta=0.  DECISION: use F (H1,H2,R1 unchanged). Cl is the backup.
 - Plan for rigor: Y eliminated with 1/(Lam_a+Lam_b) <= 1/(lam_min+Lam_b) => local potential N_ij(x)=2 sum_b (phi_ib-b_ib)(phi_jb-b_jb)/(lam0+Lam_b) on M.
   M-operator calM >= nu crude; costs via trial functions W: sup <= 2<L,W>-calM(W)+|L-calM W|^2/nu.
+
+## Formal plan for the E-scheme (Dec 25, 00:55 ET)
+The crude reduced version (rsch.py: weight only on the partner of p, no virt) FAILS (F -0.039, Cl -0.03).  Keep: PP, PQ, virt^2 exact, weights Lam_a+Lam_b.
+Slack: F 0.023 (theta=0), Cl 0.060 (theta .24).
+One-body space Q = B (finite, STO, ~5 radial per l, l<=4) + w (complement).
+ (Z1) SOS bound:  1/|x-y| <= t/2 p_x^2 + t/2 p_y^2 + Vhat,  Vhat = (1-f)/s - f'/2 + f^2/(4t), f=exp(-beta s): positive definite kernel, bounded.
+ (Z2) C_Q-Lam-t/2 p^2 >= Ct_B + c_w(r) on w : one-body, per l; needs partial waves or an equivalent.
+ (Z3) HR.pf on E = finite space containing B, G = G_fin + eps (1_E - B): works exactly because 1_E-B commutes; needs c_w >= Vhat(r,r)/2 + ...
+ (Z4) finite matrices on P x B, PP, virt^2 (parity sectors, ~60 dims) and the weights sum over B x B.
+ (Z5) w-couplings, linear terms, energy of the reference, final assembly with HR.lower.
