@@ -189,3 +189,6 @@ EARLIER n3 numbers without that correction are INVALID.
 - Spherical K^y (one local potential for all l) loses ~.028 in E1: joint optimum about .008 (tau 0).  With coefficients depending on the class of l (0,1,2+): ~.01 at fixed nu,rho.
 - NEW: E1gen: replace P by Pi = P + B (few low functions b):  C - (1+s)Q_B nu Q_B - rho(x) + rho(y) + nu(y) Pi - (1+eps)/2 V_y >= reserve.
   Then the block Pi x Pi is an exact finite block and only Psi' = delta - Pi delta Pi needs the crude bound.  Test: e1gen.py.
+- (7:55 AM ET) E1gen with SPHERICAL K^y and exact block Pi = P + (3,3,2,1): t* = +0.0058 at theta .15 on 9 values of y (e1g_b.pkl).  Non-spherical optimum 0.045.
+  => the crude half reduces to radial inequalities per l (for finitely many cells of |y|) + one pointwise inequality.
+- Lean started: Z_B.lean = fibre lemma (one-particle inequality for every y  =>  two-particle inequality).
