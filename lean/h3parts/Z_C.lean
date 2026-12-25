@@ -116,6 +116,7 @@ lemma sep_pk (R : ℝ) : Sep fun x y => (pk R (x - y) : ℂ) := by
       simp only [Real.norm_eq_abs, sq_abs, PiLp.sub_apply]
       push_cast
       ring
+    show ((pk R (x - y) : ℝ) : ℂ) = _
     rw [e]
     simp only [Fin.sum_univ_five, Matrix.cons_val, Pi.add_apply, mon]
     ring

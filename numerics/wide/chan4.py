@@ -1,6 +1,6 @@
 """tests at the optimised parameters: (i) local K for all l at given y ; (ii) exact block l<=L with coupling matrix T (tail l>L paid by kappa/r^2)"""
 import sys
-sys.argv=['x','optnf_b1.pkl']
+sys.argv=['x','snap_b1.pkl']
 src=open('chan3.py').read();a,b_=src.split("s_=.05\n",1);b1,b2=b_.split("\n",2)[0],b_.split("\n",2)[2]
 exec(compile(a+"s_=.05\n",'a','exec'),globals())
 d=pickle.load(open('chan3.pkl','rb'));b=[0,d['z']];n=len(ys);nu=np.interp(Q.r,ys,b[1][:n]);rh=np.interp(Q.r,ys,b[1][n:])

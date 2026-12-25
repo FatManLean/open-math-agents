@@ -142,12 +142,20 @@ lemma sI_eq (a b c : ℕ) : sI a b c * rm (a + b + c) = gm a * gm b * gm c := by
       have : ‖ω.1‖ = 1 := by simpa using ω.2
       rw [rmon_smul, norm_smul, this, mul_one, Real.norm_eq_abs, sq_abs]; ring
     simp only [e1]
-    rw [integral_ofReal, integral_const_mul]
-    unfold sI
+    have e2 : ∫ ω : sphere (0 : E3) 1, ((r ^ (a + b + c) * Real.exp (-r ^ 2) * rmon a b c ω.1 : ℝ) : ℂ) ∂sg =
+        ((r ^ (a + b + c) * Real.exp (-r ^ 2) * sI a b c : ℝ) : ℂ) := by
+      refine (integral_ofReal (𝕜 := ℂ) (μ := sg)).trans ?_
+      rw [integral_const_mul]; rfl
+    rw [e2]
     push_cast
     ring
-  rw [setIntegral_congr_fun measurableSet_Ioi e, integral_ofReal, integral_ofReal, integral_mul_const, h2] at h
-  have h' := Complex.ofReal_injective h
+  have h3 : ((∫ x : E3, rmon a b c x * Real.exp (-‖x‖ ^ 2) : ℝ) : ℂ) =
+      ((∫ r in Ioi (0 : ℝ), r ^ (a + b + c + 2) * Real.exp (-r ^ 2) * sI a b c : ℝ) : ℂ) := by
+    refine (integral_ofReal (𝕜 := ℂ) (μ := (volume : Measure E3))).symm.trans (h.trans ?_)
+    rw [setIntegral_congr_fun measurableSet_Ioi e]
+    exact integral_ofReal (𝕜 := ℂ)
+  rw [integral_mul_const, h2] at h3
+  have h' := Complex.ofReal_injective h3
   rw [h', rm, mul_comm]
 
 /-- rotation invariance -/
@@ -204,9 +212,13 @@ lemma sI_up (a b c : ℕ) : sI (a + 2) b c = (a + 1) / (a + b + c + 3) * sI a b 
   rw [show a + (b + 2) + c = a + b + c + 2 by omega, show b + 2 = (b + 1) + 1 by omega, gm_rec, Nat.add_sub_cancel] at h1
   rw [show a + b + (c + 2) = a + b + c + 2 by omega, show c + 2 = (c + 1) + 1 by omega, gm_rec, Nat.add_sub_cancel] at h2
   have hs : sI a b c = sI (a + 2) b c + sI a (b + 2) c + sI a b (c + 2) := by
-    unfold sI
-    rw [← integral_add (sg_int' (rmon_cont _ _ _)) (sg_int' (rmon_cont _ _ _)),
-      ← integral_add ((sg_int' (rmon_cont _ _ _)).add (sg_int' (rmon_cont _ _ _))) (sg_int' (rmon_cont _ _ _))]
+    have i0 := sg_int' (rmon_cont (a + 2) b c)
+    have i1 := sg_int' (rmon_cont a (b + 2) c)
+    have i2 := sg_int' (rmon_cont a b (c + 2))
+    have j1 : sI (a + 2) b c + sI a (b + 2) c = ∫ ω, (rmon (a + 2) b c ω.1 + rmon a (b + 2) c ω.1) ∂sg := (integral_add i0 i1).symm
+    have j2 : (∫ ω, (rmon (a + 2) b c ω.1 + rmon a (b + 2) c ω.1) ∂sg) + sI a b (c + 2) =
+        ∫ ω, (rmon (a + 2) b c ω.1 + rmon a (b + 2) c ω.1 + rmon a b (c + 2) ω.1) ∂sg := (integral_add (i0.add i1) i2).symm
+    rw [j1, j2]
     refine integral_congr_ae (Eventually.of_forall fun ω => ?_)
     have n1 : ‖ω.1‖ ^ 2 = 1 := by
       have : ‖ω.1‖ = 1 := by simpa using ω.2
