@@ -182,3 +182,10 @@ EARLIER n3 numbers without that correction are INVALID.
  B3 exchange: D_k(g,g) = 2 int int_{s<r} s^(k+2) g(s) r^(1-k) g(r): a running integral t' = s^(k+2) g and a first-order coupling, NO auxiliary potential needed.
  B4 one-dimensional LMI lemma: state X = (u, running integrals), piecewise polynomial S(r), d/dr (X^T S X).
  B6 pointwise SOS for K^y.   B7 integrate E1 over y.   B8 dual bound for the sources.
+
+## Dec 25, 7:35 AM ET
+- FREE KINETIC RESERVE: W = theta*(K_a+K_a-(1+eps)V) + eps V + 2t.  theta=.15..2, a=.8(1-exp(-.5r)), eps=.02, t=.01, products (8,8,7,6,5):
+  final score .020-.024 (exact .0295, allowed .05), H0 >= .011-.020 (thw.py).  High-l tail is negligible (cusp.py).
+- Spherical K^y (one local potential for all l) loses ~.028 in E1: joint optimum about .008 (tau 0).  With coefficients depending on the class of l (0,1,2+): ~.01 at fixed nu,rho.
+- NEW: E1gen: replace P by Pi = P + B (few low functions b):  C - (1+s)Q_B nu Q_B - rho(x) + rho(y) + nu(y) Pi - (1+eps)/2 V_y >= reserve.
+  Then the block Pi x Pi is an exact finite block and only Psi' = delta - Pi delta Pi needs the crude bound.  Test: e1gen.py.

@@ -5,8 +5,8 @@ class FIN:
     def __init__(s,lm,nbB,rg,ext=(.12,60,8),v0=None):
         v0=pickle.load(open('e0_F_v0.pkl','rb'))['bv'][:14] if v0 is None else v0
         s.F=FRB('F',lm,8,cfg('F',lm,nbB,rg,ext),v0);s.S=s.F.S;s.A=s.F.A;s.lm=lm;s.no=[s.A.no[l] for l in range(lm+1)];s.T=[k*np.outer(np.arange(len(k))>=s.no[l],np.arange(len(k))>=s.no[l]) for l,k in enumerate(s.F.Q.K(np.ones(len(s.F.Q.r)),-1/8))]
-    def ev(s,v,eps,t,tau,dual=True,full=False):
-        S=s.S;A=s.A;no=s.no;b=A.bas;S.prep(getx('F',v));C=S.Cm;th=0.;out={};costs={};Ct=S.Ct;iv=S.jp;Fb=S.Fb;Vb=S.Vb;m0=S.m0;h0=[]
+    def ev(s,v,eps,t,tau,dual=True,full=False,th=0.,akap=(.8,.6)):
+        S=s.S;A=s.A;no=s.no;b=A.bas;S.prep(getx('F',v));C=S.Cm;rq=s.F.Q.r;aa_=akap[0]*(1-np.exp(-akap[1]*rq/akap[0]));KA=s.F.Q.K(aa_,((1+eps)**2-1)/(8*aa_));out={};costs={};Ct=S.Ct;iv=S.jp;Fb=S.Fb;Vb=S.Vb;m0=S.m0;h0=[]
         for k,P in Ct.P.items():
             W=S.W0[k];bb=s.F.sec[k];pp=P.pp;qq=P.qq;Hx=P.one(C)-W;R=np.where(~pp)[0];G_=bb[R];ys=[];L=P.L
             if k!='1n':
@@ -21,7 +21,7 @@ class FIN:
                 ys.append(((L,1),'w',x1+aa))
             LA=(W-P.one(C))[:,pp].copy();LA[qq]=0;src=np.c_[LA,np.array([y[2] for y in ys]).T] if ys else LA;LR=src[R];HR_=Hx[np.ix_(R,R)]
             if dual:
-                WW=(eps*W+2*t*np.eye(len(W))+tau*P.one(s.T))[np.ix_(R,R)];H0=HR_-WW
+                WW=(eps*W+2*t*np.eye(len(W))+tau*P.one(s.T)+(th*(P.one(KA)-(1+eps)*W) if th else 0))[np.ix_(R,R)];H0=HR_-WW
                 if full: h0.append(round(float(sl.eigh(H0,eigvals_only=True,subset_by_index=[0,0])[0]),4))
                 HG=H0[:,G_];X=sl.solve(WW,np.c_[HG,LR],assume_a='pos');ng=HG.shape[1];M=H0[np.ix_(G_,G_)]+HG.T@X[:,:ng];rh=HG.T@X[:,ng:];G=LR.T@X[:,ng:]-rh.T@sl.solve(M,rh,assume_a='pos')
             else: G=LR.T@sl.solve(HR_,LR,assume_a='pos')
