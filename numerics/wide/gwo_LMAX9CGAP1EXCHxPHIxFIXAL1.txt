@@ -1,1 +1,8 @@
 phase 1 from shift -0.19600000000000015
+  phase1 shift -0.19267 dm 0.1 lam 1e-03 320s
+  phase1 shift -0.19267 dm 2.5 lam 1e-03 378s
+  phase1 shift -0.19267 dm 22.5 lam 1e-03 433s
+  phase1 shift -0.19267 dm 22.5 lam 1e-03 488s
+  phase1 shift -0.19267 dm 22.5 lam 1e-03 543s
+  phase1 shift -0.19267 dm 22.5 lam 1e-03 597s
+  phase1 shift -0.19267 dm 22.5 lam 1e-03 650s

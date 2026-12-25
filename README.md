@@ -313,3 +313,10 @@ EARLIER n3 numbers without that correction are INVALID.
   per y: states X=(w_l=r u_l, s_k=int r q_k w, 1); cost on [r,inf) >= X^T Sigma(r) X; Sigma' = -[M + (Sigma A + A^T Sigma) - (2/kappa) Sigma_{.w} Sigma_{w.}] + delta I backward from R; exact finite-rank terms and exact
   exchange (extra states s_k^-=int_0^r r'^k p u) come for free; LMI is linear in Sigma so linear interpolation in y is allowed; Sigma piecewise quadratic in r (trapezoid) => second order errors only.
   Tail h>L: gap_h; remainder of the multipole sum is harmless if al(y)=1 (bounded residual) -> testing FIXAL=1 CGAP=1.
+- *** (Dec 25, 6:20 PM ET) ric.py: Riccati prototype WORKS: at y=.9 and 3.7 Sigma stays finite down to r=.002 (T_y>=0 : third independent method), N=30..35 states, 1500 RK4 steps < 1 s, cost of the linear term <= FE cost.
+  For the kernel version use t=r/y (kink of V at t=1 for all y), parameter eta=1/y, Hermite cubic Sigma, defect bounded cell by cell.
+- (Dec 25, 6:20 PM ET) Z_L.lean PROVED: HR.dens (C1 compactly supported functions dense in H1).  FIXAL=1 variant: optimiser stuck, dropped.
+- NEW TAIL IDEA: since the Riccati certificate is cheap in the number of channels take L=8 exact and bound the rest crudely: P_{>L}(V Y_l) only sees multipoles k>L-l:
+  ||P_{>L}(V/2 Y_l)|| <= e_l = 1/2 sqrt(2l+1) sqrt(sum_{k>L-l} w_k^2/(2k+1)), E_l = e_l^2/(theta_l gap), gap = (1-a2)(L+1)(L+2)/2r^2 + U + tau - 1/(8 a2).  Log singularity at r=y handled by its antiderivative in Sigma.  Test: ric2.py
+- *** (Dec 25, 6:20 PM ET) ric3.py/t13.py: NO FIELD AT ALL is needed for y<=6.4 if L=13..16 channels are exact and the tail is the crude bound with r-dependent weights theta_l ~ e_l/sqrt(b_l), b_l=.01+.1 l(l+1)/2r^2:
+  t_max = .010(y=2.6) .0009(3.1) .0064 .0048 .0059 .0037(6.4) with the old tau.  y>6.4: field al=1 outside a core radius (testing).
