@@ -284,3 +284,10 @@ EARLIER n3 numbers without that correction are INVALID.
   Phi = int dy <delta_y,(C - V_y/2 + tau(|x|,|y|)) delta_y> + linear.  With multiplicative antisymmetric tau the loss against the exact two-body minimum is only ~.007.
   After re-optimising C (ofb_a.pkl, ofb_b.pkl): T_y >= t on ALL of L2 for every y with t=+.0092 (slack .0106) resp. +.0163 (slack .0016) in a small basis (lm=3).  => NO M-problem, no angular sectors, only ONE family of
   one-body inequalities + a linear source.  TO DO: convergence (lm up to 8, finite elements), source cost in fibre form, scalar K_y version, then Lean.
+- (Dec 25, ~4:15 PM ET) FULL FIBRE status: ofb_c.pkl (exact exchange K_P in C_Q instead of local W): two-body min .0313, t=+.024 (lm=3 basis), slack .0061 (gap0-D-src, D=.052).  ff2.py (FE, channels to l=8) confirms t>0 for set b (W local).
+  FE class CF in ff2.py: C = QFQ + PCP + cross on every y-basis.  Purely radial K_y FAILS for the full fibre (first-order s-p coupling), so: LOW CHANNELS l<=L EXACT + local Schur bound for l>L:
+    -V/2: low-low exact multipoles; cross terms v_h exactly, gap_h=(1-a-a2)h(h+1)/2r^2+U+tau-al^2/(8a)-(1-al)^2/(8a2); optional whole-u field al(r) n/4 with weight a(r); tail-tail by field a2 (rl2.py, rl3.py).
+    y<=2: L=4 loses only .002-.005 (al=0,a=0).  y=4..8: needs joint re-optimisation of tau (tail gap >0) -> jf.py.
+- LEAN PLAN (new): per y an LQR/Riccati certificate: state x=(u_0..u_L, s_i=int p_i u, 1), Sigma(r) symmetric, linear matrix inequality in Sigma on (r,y) cells, linear interpolation in y; angular part by HR.gap with general L;
+  multipoles of 1/|x-y| by the substitution t=|x-y| (polynomial integrals).
+- *** (Dec 25, ~4:50 PM ET) jf.py (joint Newton, converged): FULL FIBRE with channels l<=4 exact + local tail bound, finite elements at 27 distances, exact K_P: t = +.0078 at ALL y (set c, slack gap0-D-src=.0061).  Output jf_c.pkl (x=tau, Z=(a,al,a2) knots per y).

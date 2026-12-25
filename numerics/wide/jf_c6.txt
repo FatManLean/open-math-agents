@@ -1,0 +1,5 @@
+global-basis t 0.0161
+  mu 3e-06 it 0 t -0.00284 dec/mu 84073.7 h 0.01 lam 1e+01 3s
+  mu 3e-06 it 5 t -0.00083 dec/mu 137.0 h 1.00 lam 4e+00 11s
+  mu 3e-06 it 10 t -0.00055 dec/mu 453.7 h 0.35 lam 7e-01 18s
+  mu 3e-06 it 15 t 0.00095 dec/mu 286.1 h 1.00 lam 3e-02 26s
