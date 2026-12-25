@@ -1,3 +1,4 @@
-phase 1 from shift -0.008
-  phase1 shift -0.00792 dm 398.2 lam 1e-03 271s
-  phase1 shift 0.00000 dm 1311.0 lam 1e-03 537s
+mu 3e-06 rd 0 cost 0.01872 D 0.0530 value +0.00158 lam 1e-03 5s
+mu 3e-06 rd 1 cost 0.01916 D 0.0522 value +0.00201 lam 5e-06 107s
+mu 3e-06 rd 2 cost 0.01926 D 0.0516 value +0.00245 lam 2e-06 211s
+mu 1e-06 rd 0 cost 0.01931 D 0.0514 value +0.00264 lam 6e-08 316s

@@ -305,3 +305,7 @@ EARLIER n3 numbers without that correction are INVALID.
   gwo_a.pkl.  Next: P orbitals (gwp.py), second check with other elements/y-nodes, then use the room to simplify (small L, constant tail gap, local exchange).
 - (Dec 25, 5:00 PM ET measured) SECOND CHECK of gwo_a.pkl (chk2.py): other elements (n=8): value +.0122, min T_y >= .0014 (t=0), y-integral by three rules agrees (.0178). P-orbital optimisation gives little (gradient ~.01 per unit) -> skipped.
   Now simplifying the scheme with this room: smaller L, constant tail gap (L+1)(L+2), local exchange.
+- (Dec 25, 5:55 PM ET) Z_K.lean: uR,dR, HR.ip_deriv, HR.kin_polar, HR.pot_polar, HR.polarR PROVED; bessel_sph being fixed.
+- Simplification tests: PHI=loc (C_iQ := local operator) is NOT possible (value -.18).  EXCH=loc (one local W_x) works: value +.0025 and rising.  Next: LMAX=4, CGAP=1, FIXAL=1.
+  In phase 1 the weight of t must be large (WT=30), otherwise it stops where d value/dt=-1.
+- ANGULAR TAIL in Lean: l=0: |r-y| log singularity of sum_h v_h^2/const gap => need either al(y)=1 (bounded residual) or gaps h(h+1) for h<=H plus small remainder.
