@@ -22,24 +22,24 @@ structure IsO (h : SF V) (W : QF V) (p : ι → V) (Ve : SF V) (v : V) (O : SF V
   eq : ∀ a b, O a b = h a b + ∑ c, (W a b (p c) (p c) - W a (p c) (p c) b) - (W a b v v - W a v v b) - Ve a b
 
 /-- the certificate -/
-structure Cert (S h : SF V) (W : QF V) (p : ι → V) (core : ι → Prop) [DecidablePred core] (Ve C : SF V) (O : V → SF V)
+structure Cert (S h : SF V) (W : QF V) (p : ι → V) (core : ι → Prop) [DecidablePred core] (Ve : SF V) (C O : V → SF V)
     (D μ κ e0 : ℝ) : Prop where
   hO : ∀ v, IsO h W p Ve v (O v)
   hOh : ∀ v, Herm (O v)
   hVe : Herm Ve
-  hC : Herm C
+  hC : ∀ v, Herm (C v)
   hκ : 0 ≤ κ
   /-- positivity of the direct energy of `ρ_δ + η` -/
   hD : ∀ (k : ℕ) (ε : Fin k → ℝ) (f : Fin k → V), 0 ≤ dir W ε f + 2 * tro Ve ε f + D
   /-- one-body inequality on the complement of `g` -/
   h1 : ∀ v, Val p core v → ∀ r, Gm S p v r = 0 →
-    (C r r).re + (W v (r - Pm S p r) (r - Pm S p r) v).re ≤ (O v r r).re + μ * (S r r).re + κ * ‖S v r‖ ^ 2
+    (C v r r).re + (W v (r - Pm S p r) (r - Pm S p r) v).re ≤ (O v r r).re + μ * (S r r).re + κ * ‖S v r‖ ^ 2
   /-- one-body inequality on `g` -/
   h2 : ∀ v, Val p core v → ∀ u, Gm S p v u = u →
-    (C u u).re ≤ -(O v u u).re - μ * (S u u).re - κ * ∑ a ∈ Finset.univ.filter core, ‖S (p a) u‖ ^ 2
+    (C v u u).re ≤ -(O v u u).re - μ * (S u u).re - κ * ∑ a ∈ Finset.univ.filter core, ‖S (p a) u‖ ^ 2
   /-- the two-particle inequality, linear in the interaction -/
   h3 : ∀ v, Val p core v → ∀ (k : ℕ) (ε : Fin k → ℝ) (f : Fin k → V),
-    -e0 ≤ csq S C ε f + off (O v) (Gm S p v) ε f - exc W ε f / 2 + xpq W (Pm S p) ε f
+    -e0 ≤ csq S (C v) ε f + off (O v) (Gm S p v) ε f - exc W ε f / 2 + xpq W (Pm S p) ε f
 
 /-! Signed families can be reindexed. -/
 section reindex
@@ -70,7 +70,7 @@ end reindex
 /-- **The single-certificate reduction.**  If a certificate exists, every orthonormal family with one member fewer than the reference
 has energy at least that of some reference family with one valence hole, minus `D/2 + e0`. -/
 theorem single {S h : SF V} {W : QF V} {p : ι → V} {core : ι → Prop} [DecidablePred core] (T : Setup S h W p core)
-    {Ve C : SF V} {O : V → SF V} {D μ κ e0 : ℝ} (K : Cert S h W p core Ve C O D μ κ e0)
+    {Ve : SF V} {C O : V → SF V} {D μ κ e0 : ℝ} (K : Cert S h W p core Ve C O D μ κ e0)
     (hval : ∃ a, ¬ core a) {φ : m → V} (hφ : ∀ i j, S (φ i) (φ j) = if i = j then 1 else 0)
     (hc : Fintype.card ι = Fintype.card m + 1) :
     ∃ v, Val p core v ∧
@@ -116,11 +116,11 @@ theorem single {S h : SF V} {W : QF V} {p : ι → V} {core : ι → Prop} [Deci
   -- one-body part
   have tO := tro_δ T hv (φ := φ) (O v) (K.hOh v)
   have oO := off_δ T hv (φ := φ) (O v)
-  have cC := csq_δ T hv hφ C K.hC
+  have cC := csq_δ T hv hφ (C v) (K.hC v)
   set G := Gm S p v with hG
-  let X : SF V := ((-1 : ℝ) : ℂ) • O v + (((-1 : ℝ) : ℂ) • C + (((-μ : ℝ) : ℂ) • S + ((-κ : ℝ) : ℂ) • coreF S p core))
-  have hX : Herm X := ((K.hOh v).smulr _).add ((K.hC.smulr _).add ((T.hS.smulr _).add ((coreF_herm p core).smulr _)))
-  have Xre : ∀ u, (X u u).re = -(O v u u).re - (C u u).re - μ * (S u u).re - κ * ∑ a ∈ Finset.univ.filter core, ‖S (p a) u‖ ^ 2 := by
+  let X : SF V := ((-1 : ℝ) : ℂ) • O v + (((-1 : ℝ) : ℂ) • C v + (((-μ : ℝ) : ℂ) • S + ((-κ : ℝ) : ℂ) • coreF S p core))
+  have hX : Herm X := ((K.hOh v).smulr _).add (((K.hC v).smulr _).add ((T.hS.smulr _).add ((coreF_herm p core).smulr _)))
+  have Xre : ∀ u, (X u u).re = -(O v u u).re - (C v u u).re - μ * (S u u).re - κ * ∑ a ∈ Finset.univ.filter core, ‖S (p a) u‖ ^ 2 := by
     intro u
     simp only [X, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, Complex.add_re, Complex.re_ofReal_mul]
     rw [coreF_self]; ring
@@ -158,7 +158,7 @@ theorem single {S h : SF V} {W : QF V} {p : ι → V} {core : ι → Prop} [Deci
     rw [← hG, h2, hφ, if_pos rfl] at h1
     simp only [Complex.one_re, Complex.zero_re, mul_zero, add_zero] at h1
     linarith
-  have b1 : ∀ i, (C (φ i - G (φ i)) (φ i - G (φ i))).re + (W v (q i) (q i) v).re ≤
+  have b1 : ∀ i, (C v (φ i - G (φ i)) (φ i - G (φ i))).re + (W v (q i) (q i) v).re ≤
       (O v (φ i - G (φ i)) (φ i - G (φ i))).re + μ * (1 - (S (G (φ i)) (G (φ i))).re) + κ * ‖S v (φ i)‖ ^ 2 := by
     intro i
     have h0 : G (φ i - G (φ i)) = 0 := by rw [map_sub, hG, G_G T hv, sub_self]
