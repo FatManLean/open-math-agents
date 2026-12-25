@@ -142,3 +142,11 @@ kernels 1/s, 1, s only.  a = A(1-exp(-k r)), b = (1+eps)^2/(8A) (1+1/(k r)) >= (
 ## CAREFUL (Dec 25, 07:05 ET): missing condition in frb.py
 On B x w the one-body term Chat_B x 1 must also be >= 0, i.e. Chat_B >= 0 (frb.py only tested D_ww >= 0).  Local K_a gives min(C-K_a) on Q = -0.11 (F), -0.39 (Cl).
 Being tested: K = K_a - kappa_B (finite rank lowering), then K+K-V must stay positive on the complement of B x B.  frmin results (0.034 with B=(4,4,3,2)) are NOT yet valid.
+
+## Corrected design (Dec 25, 07:40 ET)
+- With the condition Chat_B>=0 included (frk.py): B=(8,8,7,6,5) still gives F 0.029, Cl 0.061 (valid).  Small B results (frmin) are INVALID.
+- Key facts: V = (K_x - L_x*L_x) + (K_y - L_y*L_y), with K_x - V/2 >= 0 for every FIXED y.  For hermitian Psi the two halves are equal.
+- Sharp finite-rank bound S follows from CRUDE positivity (modulo finite rank on (P+B)^2) + explicit dual functions g (residual paid by eps V, kernels 1/s,1,s).
+- Numerics (unif.py): C_Q - (1/2)/|x-y| >= 0.02..0.06 on Q for EVERY point y (F and Cl).  P part: negative (-0.2) only for y inside the atom,
+  to be paid by a reserved local function nu(r) on Q (Step 2: C2_Q + omega P >= nu(r)).
+- Being tested: is there a purely local K = 1/2 p a p + b(r) with K - V_y/2 >= 0 for all y and K <= C_Q?  (convex problem in (a,b))
