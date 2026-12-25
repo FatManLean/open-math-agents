@@ -192,3 +192,5 @@ EARLIER n3 numbers without that correction are INVALID.
 - (7:55 AM ET) E1gen with SPHERICAL K^y and exact block Pi = P + (3,3,2,1): t* = +0.0058 at theta .15 on 9 values of y (e1g_b.pkl).  Non-spherical optimum 0.045.
   => the crude half reduces to radial inequalities per l (for finitely many cells of |y|) + one pointwise inequality.
 - Lean started: Z_B.lean = fibre lemma (one-particle inequality for every y  =>  two-particle inequality).
+- (8:10 AM ET) `Z_B.lean` PROVED: HR.fibre (run 51783689822).  Weighted one-particle inequality for every point y => two-particle inequality for every kernel sum z_k b_k(x) conj a_k(y).
+- Preference: block Pi with s and p functions only (pp block = 3x3 matrices: trace, antisymmetric, symmetric traceless).  Testing e1gen --nB (3,3,0,0,0), (4,4,0,0,0).
