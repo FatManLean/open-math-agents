@@ -280,3 +280,7 @@ EARLIER n3 numbers without that correction are INVALID.
   (Loss of the scalar scheme: K>=V/2 must hold on all L2, not only on Q (qq1.py): about .015-.03 for y in 2.5..6.)  Separable bound V<=K_x+K_y (kk1/kk2.py): NOT feasible (T<0).
   Files: sc.py/sc2.py (FE scalar scheme), sj.py/sj2.py (joint Newton), rich2.py (angular order J), pery.py (per-y Levenberg-Newton with cost), ex1.py (exact M-state -> per-y scalar fields).
 - (Dec 25, ~2:20 PM ET) scalar scheme with mu+.022 (base.pkl), J=2 fields: per-y costs only +25% over exact; joint Newton sj2.py (env JJ=2) runs: sj2_d.pkl -> sj2_e.pkl (elastic shift s -> 0).  Once s=0: value printed is the final slack of the scalar scheme (needs second check).
+- *** (Dec 25, ~3:00 PM ET) NEW SHORT ROUTE "FULL FIBRE" (ff1.py, tb1.py, tb2.py, ofb.py): apply the fixed-y inequality to the WHOLE kernel delta(x,y), P included:
+  Phi = int dy <delta_y,(C - V_y/2 + tau(|x|,|y|)) delta_y> + linear.  With multiplicative antisymmetric tau the loss against the exact two-body minimum is only ~.007.
+  After re-optimising C (ofb_a.pkl, ofb_b.pkl): T_y >= t on ALL of L2 for every y with t=+.0092 (slack .0106) resp. +.0163 (slack .0016) in a small basis (lm=3).  => NO M-problem, no angular sectors, only ONE family of
+  one-body inequalities + a linear source.  TO DO: convergence (lm up to 8, finite elements), source cost in fibre form, scalar K_y version, then Lean.
