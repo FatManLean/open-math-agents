@@ -271,3 +271,8 @@ EARLIER n3 numbers without that correction are INVALID.
 - *** (Dec 25, 11:50 AM ET) feloc.py: for |y| >= 4 the PURELY RADIAL bound (field al(r) n/2, kinetic weight a(r)) with tau = 0 gives T_y >= .013..035 on Q for all l (finite elements, converged).
   Idea: complete the square so that the source is absorbed: -V|u|^2/2 - 2 V Re(u wp) = -V|u+2wp|^2/2 + 2V|wp|^2 and bound V|u+2wp|^2/2 by the radial form K: then only l=0,1 carry sources and
   no angular levels up to 6 are needed.  Testing whether the radial bound also works for |y| < 4 with the multiplier tau.
+- (Dec 25, ~12:30 PM ET) feloc2/rs/rnt: purely radial field al(r) n/2 alone has margin ~0 (interior point optimum +.0005): NOT enough.  RICHER CLASS (rich.py, richfe.py) works in finite elements:
+  V_y/2 <= 1/2 p ar(r) p + as(r) l(l+1)/2r^2 + W(r) with field F: F_r = al n_r/4 + de(r) cos + ga(r), F_th = al n_th/4 + be(r) sin,
+  W >= max_theta [(1-al)/(2d) - al' n_r/4 - (de'+2de/r)cos - (ga'+2ga/r) - 2 be cos/r + 2F_r^2/ar + 2F_th^2/as].  Recovers most of the exact margin (.046 of .055 at y=.86).
+- sc.py = independent finite-element code of the whole scheme (exact coupled or scalar): with tau = tl_6 tau damped to 0 between |x|=11 and 22: raw +.0181 (tM .002, t0 0), all sectors > 0, min T_y > 0 at all y.
+  => second calculation agrees with tl.py (.0176..0.0201).  Still open: density of the M-basis.  sc2.py: scalar version for this tau.
