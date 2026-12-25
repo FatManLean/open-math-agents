@@ -101,13 +101,11 @@ theorem single {S h : SF V} {W : QF V} {p : ι → V} {core : ι → Prop} [Deci
   -- the exchange that was dropped
   set q : m → V := fun i => φ i - Pm S p (φ i) with hq
   have KQ : xpq W (Pm S p) (εδ (m := m) (ι := ι)) (fδ φ p v) ≤ ∑ i, (W v (q i) (q i) v).re := by
-    have zp : ∀ a, p a - Pm S p (p a) = 0 := fun a => by rw [P_p T hv, sub_self]
-    have zv : v - Pm S p v = 0 := by rw [P_v T hv, sub_self]
     have e1 : xpq W (Pm S p) (εδ (m := m) (ι := ι)) (fδ φ p v) = ∑ j, (∑ i, (W (Pm S p (φ i)) (q j) (q j) (Pm S p (φ i))).re -
         ∑ a, (W (p a) (q j) (q j) (p a)).re + (W v (q j) (q j) v).re) := by
       unfold xpq εδ fδ
       simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, one_mul, neg_mul, Finset.sum_neg_distrib, Finset.univ_unique,
-        Finset.sum_singleton, zp, zv, map_zero, LinearMap.zero_apply, Complex.zero_re, Finset.sum_const_zero, neg_zero, add_zero, P_p T hv, P_v T hv]
+        Finset.sum_singleton, sub_self, map_zero, LinearMap.zero_apply, Complex.zero_re, Finset.sum_const_zero, neg_zero, add_zero, P_p T hv, P_v T hv]
       exact Finset.sum_congr rfl fun j _ => by ring
     rw [e1]
     refine Finset.sum_le_sum fun j _ => ?_
@@ -128,7 +126,8 @@ theorem single {S h : SF V} {W : QF V} {p : ι → V} {core : ι → Prop} [Deci
     rw [coreF_self]; ring
   have Xpos : ∀ u, G u = u → 0 ≤ (X u u).re := fun u hu => by rw [Xre]; have := K.h2 v hv u hu; linarith
   have tc := trace_compress T.hS T.pS T.op hφ (hX.pull G) (fun c => by rw [pull_apply]; exact Xpos _ (G_G T hv _))
-  simp only [pull_apply, ← Pm_apply, G_P T hv] at tc
+  have GP : ∀ x, G (Pm S p x) = G x := G_P T hv
+  simp only [pull_apply, ← Pm_apply, GP] at tc
   simp only [Xre] at tc
   -- traces of the identity and of the core projection
   have core_G : ∀ a ∈ Finset.univ.filter core, ∀ x, S (p a) (G x) = S (p a) x := by

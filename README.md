@@ -37,3 +37,8 @@ Hypotheses: D(rho+eta) >= 0; X(A,B) >= 0 for A,B >= 0; one-body inequalities (h1
 two-body inequality (S) for every signed family. Conclusion: E(phi) >= E(g_v) - D(eta)/2 - eps for every orthonormal family with |P|-1 members.
 Key steps: unit h in span P orthogonal to all phi_i; v = normalised valence part; lambda <= core holes by Bessel; P delta P <= |v><v|, so the dropped
 exchange coupling is at most tr K_v A_QQ.
+
+**Done (Dec 24, 19:50 ET): the abstract reduction is proved in Lean** (`Y_A`-`Y_D`, theorem `HR.single`, standard axioms only).
+Next: `Y_E` concrete version: V = H1 spinors (submodule of pairs function/weak gradient), forms S, h, W as integrals, Coulomb positivity
+(D(rho+eta) >= 0 and X(A,B) >= 0), and the identity between `en` and `hfEnergy`. After that H3 needs only one thing: a certificate (`HR.Cert`).
+Chlorine with exact sets of 15 shells (4,4,4,2,1): eigenvalue 0.042, cost 0.074 of 0.0948. With 11 shells (3,3,3,2,0) it fails so far (-0.008).
