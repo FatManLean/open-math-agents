@@ -1,0 +1,2 @@
+y 3.66 penalty only l=0 / only l=1 [0.0192, 0.0075]
+y 4.82 penalty only l=0 / only l=1 [0.0109, 0.0033]
