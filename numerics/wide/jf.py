@@ -5,7 +5,9 @@ from multiprocessing import Pool
 import os,richfe
 TAG=os.environ.get('TAG','c');NP=int(os.environ.get('NP','2'))
 YS=np.array([.012,.025,.045,.08,.13,.2,.3,.42,.56,.72,.9,1.12,1.4,1.75,2.15,2.6,3.1,3.7,4.4,5.3,6.4,7.8,9.5,12.,15.5,20.,28.])
-def LY(y): return 2 if y<.25 else 3 if y<.35 else 4 if y<2.7 else int(os.environ.get('LB','4'))
+LMX_=int(os.environ.get('LMAX','9'))
+def LY(y): return min(LMX_,LY0(y))
+def LY0(y): return 2 if y<.25 else 3 if y<.35 else 4 if y<2.7 else int(os.environ.get('LB','4'))
 v=pickle.load(open('ofb_%s.pkl'%TAG,'rb'))['bv'];kq.LMX[0]=4;T_,X_,low_,K_=run(v,lm=4,EXT=(.08,60,10),nb=(4,)*5,show=False);cf=CF(K_);kn=K_.ys;N=len(kn);I_=np.array([i for i in range(N) for j in range(i)]);J_=np.array([j for i in range(N) for j in range(i)]);NT=len(I_);G_=K_.g
 def kpfe(b,l):
     """exact exchange K_P (same spin, closed shell P) in the FE basis"""

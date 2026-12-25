@@ -18,7 +18,7 @@ def setup(v):
     rg=np.r_[0,r];from scipy.interpolate import CubicSpline
     W.sp=[CubicSpline(rg,np.r_[y[0]+(y[0]-y[1])*r[0]/(r[1]-r[0]),y]) for y in W.VE];W.rm=r[-1]
     W.chi=[(lambda rr,z=z:rr*np.exp(-z*rr)) for z in np.geomspace(.35,14.,NPHI//2)]+[(lambda rr,z=z:rr**2*np.exp(-z*rr)) for z in np.geomspace(.5,9.,NPHI-NPHI//2)]
-    W.ng=W.nx+1+2*NPHI;W.G=NT+W.ng;cf_=jf.cf;b=A.bas;iv=S.jp
+    W.nl=W.nx+2;W.ng=W.nx+2+2*NPHI;W.G=NT+W.ng;cf_=jf.cf;b=A.bas;iv=S.jp
     # matrix elements of the potentials on P
     PS_=A.S;pp=A.p;W.Voo=[(PS_*y[:,None]).T@PS_ for y in W.VE];W.Vpp=[float((pp*pp)@y) for y in W.VE]
     # source derivatives in the global basis
@@ -37,6 +37,7 @@ def prep_y(i,s):
     for jx,vv in enumerate(V):
         X=(U*(vv*w))@U.T;d0=-Q[0]@X@Q[0]+P[0].T@(W.Voo[jx]-2*W.Vpp[jx]*np.eye(2))@P[0];c=Q[1]@X@P[1].T;d1=-Q[1]@X@Q[1]+W.Vpp[jx]*P[1].T@P[1]-c@P[1]-P[1].T@c.T;Y.dT.append((d0,d1,-vv))
     Y.dT.append((Q[0]+P[0].T@P[0],Q[1]-P[1].T@P[1],np.ones_like(r)))
+    Y.dT.append((-np.eye(n),-np.eye(n),-np.ones_like(r)))
     for a in range(2):
         for ch in W.chi: f=Q[0]@(U@(w*ch(r)));f=f/np.linalg.norm(f);o=np.outer(f,P[0][a]);Y.dT.append((o+o.T,None,None))
     W.ys[i]=Y
@@ -56,7 +57,7 @@ def evy(a):
     if min(c1.min(),c2.min(),c3.min())<=0: return None
     p=np.einsum('ajr,j->ar',s.D,z);p[4]=x@s.D4
     # the local potential corrections (eta, mu) enter the tail gap as well
-    vloc=sum(xi[g]*Y.dT[g][2] for g in range(W.nx+1));p4=p.copy();p4[4]=p[4]+vloc;R=s.O(p4,t)
+    vloc=sum(xi[g]*Y.dT[g][2] for g in range(W.nl));p4=p.copy();p4[4]=p[4]+vloc;R=s.O(p4,t)
     if R is None: return None
     val=mu*(np.log(c1).sum()+np.log(c2).sum()+np.log(c3).sum())-1e-8*(z**2).sum()+mu*(np.log(s.g_[0])*s.gw).sum();gw_=s.g_[0].copy()
     act=[g for g in range(ng)]
@@ -65,7 +66,7 @@ def evy(a):
         for q,l in enumerate(ls):
             o=slice(q*n,(q+1)*n);M[o,o]+=(s.b.Cl[l] if l<6 else s.b.Cl[5]+(s.U*((l*(l+1)-30)/(2*s.r**2)*w))@s.U.T)+TT
             if l==0: M[o,o]+=sum(xi[g]*Y.dT[g][0] for g in range(ng))
-            elif l==1: M[o,o]+=sum(xi[g]*Y.dT[g][1] for g in range(W.nx+1))
+            elif l==1: M[o,o]+=sum(xi[g]*Y.dT[g][1] for g in range(W.nl))
             else: M[o,o]+=(s.U*(vloc*w))@s.U.T
         return M
     M=buildM(s.ls,None);K=.5*(s.G*(p[0]*w))@s.G.T
@@ -161,9 +162,10 @@ def evy(a):
     for q,cc in enumerate((c1,c2)): ii=np.arange(nk)+q*2*nk;gz[ii]+=mu/cc;Hz[ii,ii]-=mu/cc**2
     ia=np.arange(nk);ib=ia+2*nk;gz[ia]-=mu/c3;gz[ib]-=mu/c3;Hz[ia,ia]-=mu/c3**2;Hz[ib,ib]-=mu/c3**2;Hz[ia,ib]-=mu/c3**2;Hz[ib,ia]-=mu/c3**2;gz-=2e-8*z;ii=np.arange(s.nz);Hz[ii,ii]-=2e-8
     return val,cost,gG,HG,gz,Hz,HzG
+WT=[0.]
 def glob(xg,der=True):
     """-D(eta) and regularisation"""
-    W=WW;xi=xg[NT:NT+W.nx];c0=W.E.T@W.DD@W.et0;D=.5*W.et0@W.DD@W.et0+c0@xi+.5*xi@xi;g=np.zeros(len(xg));g[NT:NT+W.nx]=-(c0+xi);return D,g
+    W=WW;xi=xg[NT:NT+W.nx];c0=W.E.T@W.DD@W.et0;D=.5*W.et0@W.DD@W.et0+c0@xi+.5*xi@xi;g=np.zeros(len(xg));g[NT:NT+W.nx]=-(c0+xi);tt=xg[NT+W.nx+1];g[NT+W.nx+1]=WT[0];return D-WT[0]*tt,g
 if __name__=='__main__':
     q=pickle.load(open('wd_e.pkl','rb'));t0=time.time();setup(q['v']);print('setup %.1fs'%(time.time()-t0),'nx',WW.nx,'ng',WW.ng);xg=np.r_[q['x'],np.zeros(WW.ng)];lamb=q['lamb'] if 'lamb' in q else np.ones(60)/60;rng=np.random.default_rng(0)
     for i in (9,17):

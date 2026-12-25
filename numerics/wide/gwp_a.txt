@@ -1,2 +1,11 @@
 start 0.011751160032815094
 centred +0.01139 113s
+ok 10 grad [-0.00726 -0.0061  -0.00432  0.       0.      -0.00281] 139s
+  not restored 1.0
+  not restored 0.4
+  not restored 0.15
+centred +0.01139 275s
+ok 10 grad [-0.00726 -0.0061  -0.00432  0.       0.      -0.00281] 302s
+  not restored 1.0
+  not restored 0.4
+  not restored 0.15

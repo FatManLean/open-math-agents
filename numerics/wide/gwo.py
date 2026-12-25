@@ -3,10 +3,10 @@ def absorb(xi,tot):
     W=WW
     if np.abs(xi).max()==0: return
     for i,s in enumerate(jf.PS):
-        Y=W.ys[i];v=sum(xi[g]*Y.dT[g][2] for g in range(W.nx+1));s.UR=s.UR+v
+        Y=W.ys[i];v=sum(xi[g]*Y.dT[g][2] for g in range(W.nl));s.UR=s.UR+v
         for l in range(len(s.b.Cl)):
             if l==0: s.b.Cl[0]=s.b.Cl[0]+sum(xi[g]*Y.dT[g][0] for g in range(W.ng))
-            elif l==1: s.b.Cl[1]=s.b.Cl[1]+sum(xi[g]*Y.dT[g][1] for g in range(W.nx+1))
+            elif l==1: s.b.Cl[1]=s.b.Cl[1]+sum(xi[g]*Y.dT[g][1] for g in range(W.nl))
             else: s.b.Cl[l]=s.b.Cl[l]+(s.U*(v*s.w))@s.U.T
         new=[]
         for key,M,wt,c,J in jg.SRC[i]:
@@ -20,7 +20,7 @@ def totg(P,xg,Z,om,lamb,mu,der): return P.map(evy,[(i,xg,Z[i],om,lamb,mu,der) fo
 def newtonG(P,xg,Z,om,lamb,mu,its,lam,fast=False):
     dec=9
     for it in range(its):
-        res=totg(P,xg,Z,om,lamb,mu,True);D,gD=glob(xg);val=sum(r[0] for r in res)-D-1e-7*(xg[:NT]**2).sum();g=sum(r[2] for r in res)+gD;H=sum(r[3] for r in res);g[:NT]-=2e-7*xg[:NT];ii=np.arange(NT);H[ii,ii]-=2e-7;ii=np.arange(NT,NT+WW.nx);H[ii,ii]-=1.;ii=np.arange(NT,NT+WW.ng);H[ii,ii]-=1e-9;rs=[(r[0],r[1],0,0,r[4],r[5],r[6]) for r in res]
+        res=totg(P,xg,Z,om,lamb,mu,True);D,gD=glob(xg);val=sum(r[0] for r in res)-D-1e-7*(xg[:NT]**2).sum();g=sum(r[2] for r in res)+gD;H=sum(r[3] for r in res);g[:NT]-=2e-7*xg[:NT];ii=np.arange(NT);H[ii,ii]-=2e-7;ii=np.arange(NT,NT+WW.nx);H[ii,ii]-=1.;ii=np.arange(NT,NT+WW.ng);H[ii,ii]-=1e-9;H[NT+WW.nx+1,NT+WW.nx+1]-=0. if WT[0] else 1e9;rs=[(r[0],r[1],0,0,r[4],r[5],r[6]) for r in res]
         while True:
             d,dz,dec=step(rs,g,H,lam);h=1.
             while h>2e-3:
@@ -39,9 +39,23 @@ def run(q,out,maxt,mus=((3e-6,3),(1e-6,4),(3e-7,60)),show=True,its=3):
     setup(q['v']);x,Z,om=q['x'].copy(),q['Z'],q['om'];tot=np.zeros(WW.ng);t0=time.time()
     if 'xi' in q and len(q['xi'])==WW.ng: absorb(q['xi'],tot)
     lam=1e-3;last=None
-    with Pool(NP) as P: q0=restore(P,x,Z,om,1e-6)
-    if q0 is None: return None
-    x,Z=q0
+    # phase 1: if t=T0 is not feasible shift C by -t0 and raise the shift
+    sh=0.
+    while any(evy((i,np.r_[x,np.zeros(WW.ng)],Z[i],om,np.ones(len(jg.WS))/len(jg.WS),1e-6,False)) is None for i in range(len(YS))):
+        d=np.zeros(WW.ng);d[WW.nx+1]=-.004;absorb(d,np.zeros(WW.ng));sh-=.004
+        if sh<-.3: print('no start');return None
+    if show and sh<0: print('phase 1 from shift',sh,flush=True)
+    WT[0]=1. if sh<0 else 0.;mu1=2e-5;k1=0
+    while sh<0:
+        lamb=np.ones(len(jg.WS))/len(jg.WS)
+        with Pool(NP) as P:
+            xg,Z,lam,dm=newtonG(P,np.r_[x,np.zeros(WW.ng)],Z,om,lamb,mu1,8,lam);lam=min(lam,1e-3);x=xg[:NT].copy();xi=xg[NT:].copy();t_=xi[WW.nx+1];k1+=1
+        if sh+t_>=0: xi[WW.nx+1]=-sh;t_=-sh        # stop exactly at t=T0
+        absorb(xi*(np.arange(WW.ng)!=WW.nx+1),tot);d=np.zeros(WW.ng);d[WW.nx+1]=t_;absorb(d,np.zeros(WW.ng));sh+=t_
+        if show: print('  phase1 shift %.5f dm %.1f lam %.0e %.0fs'%(sh,dm,lam,time.time()-t0),flush=True)
+        if dm<3: mu1=max(mu1*.3,5e-7)
+        if time.time()-t0>maxt or k1>40: return None
+    WT[0]=0.
     for mu,rounds in mus:
         for rd in range(rounds):
             with Pool(NP) as P:

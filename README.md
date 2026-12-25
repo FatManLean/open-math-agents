@@ -303,3 +303,5 @@ EARLIER n3 numbers without that correction are INVALID.
 - !!! (Dec 25, 3:52 PM ET measured) clock stamps in the notes above from noon on were guesses and up to 3 hours fast. Always run date.
 - *** (Dec 25, 4:25 PM ET measured) gw.py/gwo.py: joint concave optimisation with ALL linear freedom (tau, fields, mu, eta with 10 combinations, C_1sQ and C_2sQ with 10 functions each, source weights) at fixed P: value +.0118 (was +.0040), T0=.002, L=5.
   gwo_a.pkl.  Next: P orbitals (gwp.py), second check with other elements/y-nodes, then use the room to simplify (small L, constant tail gap, local exchange).
+- (Dec 25, 5:00 PM ET measured) SECOND CHECK of gwo_a.pkl (chk2.py): other elements (n=8): value +.0122, min T_y >= .0014 (t=0), y-integral by three rules agrees (.0178). P-orbital optimisation gives little (gradient ~.01 per unit) -> skipped.
+  Now simplifying the scheme with this room: smaller L, constant tail gap (L+1)(L+2), local exchange.
