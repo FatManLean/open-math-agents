@@ -85,7 +85,7 @@ noncomputable def pk (R : ℝ) (z : E3) : ℝ := 1 - ‖z‖ ^ 2 / (2 * R) ^ 2
 lemma pk_cont (R : ℝ) : Continuous (pk R) := by unfold pk; fun_prop
 
 lemma sep_pk (R : ℝ) : Sep fun x y => (pk R (x - y) : ℂ) := by
-  set D : ℂ := (((2 * R) ^ 2)⁻¹ : ℝ) with hD
+  set D : ℂ := ((((2 * R) ^ 2)⁻¹ : ℝ) : ℂ) with hD
   refine ⟨Fin 5, inferInstance, 2,
     ![mon 0 0 0, mon 1 0 0, mon 0 1 0, mon 0 0 1, mon 2 0 0 + mon 0 2 0 + mon 0 0 2],
     ![fun y => 1 - ((y 0 : ℂ) ^ 2 + (y 1 : ℂ) ^ 2 + (y 2 : ℂ) ^ 2) * D, fun y => 2 * (y 0 : ℂ) * D, fun y => 2 * (y 1 : ℂ) * D,
@@ -136,7 +136,7 @@ lemma sm_poly (R : ℝ) (n : ℕ) {g : E3 → ℂ} (cg : Continuous g) (sg : Has
       rw [← integral_sub_left_eq_self (fun y => pk R (x - y) ^ n • g y) volume x]
       simp only [sub_sub_cancel]
     have e2 : ∀ y, pk R (x - y) ^ n • g y = ∑ j, a j x * (b j y * g y) := fun y => by
-      have := h x y
+      have : ((pk R (x - y) : ℝ) : ℂ) ^ n = ∑ j, a j x * b j y := h x y
       rw [Complex.real_smul, Complex.ofReal_pow, this, Finset.sum_mul]
       exact Finset.sum_congr rfl fun j _ => by ring
     unfold sm
@@ -179,7 +179,8 @@ lemma sm_lim {R : ℝ} (hR : 0 < R) {g : E3 → ℂ} (cg : Continuous g) (z0 : �
   · unfold pk
     have : 0 < ‖y‖ := norm_pos_iff.2 hy
     have : 0 < ‖y‖ ^ 2 / (2 * R) ^ 2 := by positivity
-    simp only [norm_zero]
+    have e0 : ‖(0 : E3)‖ ^ 2 / (2 * R) ^ 2 = 0 := by simp
+    rw [e0]
     linarith
   · exact subset_closure (ball_subset_interior_closedBall (mem_ball_self (by positivity)))
 
@@ -239,7 +240,7 @@ theorem poly_approx {R : ℝ} (hR : 0 < R) {u : E3 → ℂ} (cu : ContDiff ℝ 1
   · rw [sm_deriv R n cu hc]
     refine (sm_bound hR n (z1 α) (h1 α) hx).trans ?_
     fin_cases α <;> simp
-  · simp only [sm_deriv R n cu hc]
+  · simp only [sm_deriv R _ cu hc]
     exact sm_lim hR (c1 α) (z1 α) hx
 
 end HR
