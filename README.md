@@ -220,3 +220,7 @@ EARLIER n3 numbers without that correction are INVALID.
   the lowest eigenvalues of C on Q do not change (exch.py).  So C = 1/2 p^2 + U(r) + finite rank on P.  No exchange anywhere else.
 - (12:40 PM ET) nf.py: new formulation for F.  C_QQ = 1/2p^2+U(r) local (exchange -> W_x), C_{2p,Q} = m0 = Q(F_P - V_eta)2p (then no kx term), C_{1s,Q} = local or 0,
   C_{2s,Q} = Q phi 2s.  Exact final slack .025-.026 before re-optimising (allowed .05).
+- (1:15 PM ET) e1n.py: E1 with the new C (no free cross terms), nu projected: t = .024 (theta 0), .0046 (theta .15) before re-optimising; nu not projected fails.
+  Joint optimisation running: opt_nf.py (optnf_a1.pkl, optnf_a2.pkl), objective = final slack with the dual bound using the E1 margin as reserve.
+- Lean plan for E1, axis e3: class D = chi(|x|) q(x); with zeta = x1+i x2: q = sum_m zeta^m p_m(r^2, z), so for fixed m functions of (r, t=z/r):
+  (1-t^2)^(m/2) * polynomial in t.  S p = -(1-t^2)p'' + 2(m+1) t p' + m(m+1) p,  S t^n = (n+m)(n+m+1) t^n - n(n-1) t^(n-2)  (triangular => tail eigenvalue bound).
