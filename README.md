@@ -17,7 +17,8 @@
 - **Floating point only, not a proof:** the inequalities a certificate must satisfy hold for F⁻ and, with about twice the relative room, for Cl⁻.
 - **Floating point only:** a way to verify the two-electron inequality using `HR.pf` plus small finite matrices passes for F⁻ and Cl⁻.
 - **Tried and failed:** several shorter ways to verify it. One used an inequality that is false in general, the others miss numerically.
-- **Missing:** rigorous error bounds for all of this, above all for the infinite-dimensional part. Resume notes are on the branch
+- **Missing:** rigorous error bounds for all of this, above all for the infinite-dimensional part. No version with explicit bounds has a
+  safe margin yet (`paper/notes.md`, item 14). Resume notes are on the branch
   [`h3-checkpoints`](https://github.com/FatManLean/open-math-agents/tree/h3-checkpoints).
 
 - `paper/`: the write-up, with proofs of the reductions and the numerical tables

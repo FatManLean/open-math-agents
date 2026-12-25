@@ -27,3 +27,7 @@ and delta^2 = B + A is block diagonal, B = g - g gamma g, A = Q gamma Q, tr A = 
 12. Working scheme in floating point (Dec 25): split delta into PP, PQ, QQ. Bound the QQ part below by diagonal weights using HR.pf, keep PP, PQ and a few virtual pairs exact, eliminate the rest with those weights, drop the PP-QQ coupling by sign. Cl-: lowest eigenvalue 0.051, cost 0.053 of 0.104. F-: 0.027, 0.024 of 0.050. No error bounds yet.
 
 13. HR.field (Lean): for f in H1, a bounded C1 field A and a weight a, int (div A/2 - |A|^2/(2a))|f|^2 <= 1/2 int a|grad f|^2.
+
+14. Error bounds (Dec 25, floating point): no version of the scheme in item 12 with explicit bounds for the infinite-dimensional part has a safe margin yet. Constant weights fail, weights depending only on the radius fail (Cl- -0.036, F- -0.025), and exact treatment of 7 to 9 radial functions per angular momentum with a crude bound on the rest leaves 0.03 in the smallest basis but only about 0.02 in larger ones.
+
+15. Li-, Na- and K- do not bind in spherical unrestricted Hartree-Fock, so they are not alternatives.
