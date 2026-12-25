@@ -97,7 +97,8 @@ lemma conj_mem {n : ℕ} {f : E3 → ℂ} (hf : f ∈ Vn n) : (fun x => conj (f 
   · rintro _ ⟨a, b, c, h, rfl⟩
     simp only [mon_conj]
     exact mon_mem h
-  · simpa using Submodule.zero_mem _
+  · have : (fun x : E3 => conj ((0 : E3 → ℂ) x)) = 0 := by funext x; simp
+    rw [this]; exact Submodule.zero_mem _
   · intro f g _ _ h1 h2
     have := Submodule.add_mem _ h1 h2
     refine (congrArg (· ∈ Vn n) (funext fun x => ?_)).mpr this
@@ -231,7 +232,8 @@ lemma Lam_mon (a b c : ℕ) {x : E3} (hx : ‖x‖ = 1) :
     rcases k with _ | _ | k
     · simp
     · simp
-    · simp only [Nat.add_sub_cancel]; ring
+    · have e2 : k + 1 + 1 - 2 = k := by omega
+      rw [e2]; push_cast; ring
   have pa := pw a (x 0)
   have pb := pw b (x 1)
   have pc := pw c (x 2)
@@ -239,7 +241,7 @@ lemma Lam_mon (a b c : ℕ) {x : E3} (hx : ‖x‖ = 1) :
   rw [Fin.sum_univ_three, h0, h1, h2]
   simp only [cs, mon]
   push_cast
-  linear_combination (-(x 1 : ℂ) ^ b * (x 2 : ℂ) ^ c) * pa + (-(x 0 : ℂ) ^ a * (x 2 : ℂ) ^ c) * pb + (-(x 0 : ℂ) ^ a * (x 1 : ℂ) ^ b) * pc +
+  linear_combination ((x 1 : ℂ) ^ b * (x 2 : ℂ) ^ c) * pa + ((x 0 : ℂ) ^ a * (x 2 : ℂ) ^ c) * pb + ((x 0 : ℂ) ^ a * (x 1 : ℂ) ^ b) * pc -
     ((a : ℂ) * (a - 1) * (x 0 : ℂ) ^ (a - 2) * (x 1 : ℂ) ^ b * (x 2 : ℂ) ^ c + (b : ℂ) * (b - 1) * (x 0 : ℂ) ^ a * (x 1 : ℂ) ^ (b - 2) * (x 2 : ℂ) ^ c +
       (c : ℂ) * (c - 1) * (x 0 : ℂ) ^ a * (x 1 : ℂ) ^ b * (x 2 : ℂ) ^ (c - 2)) * n1
 
