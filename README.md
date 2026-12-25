@@ -57,3 +57,12 @@ Proof of PF in finite dimension: the minimiser delta of the quotient can be repl
 - The purely local version "S3" (s3*.py, cma3.py) fails so far on realistic bases; dropped for now.
 - If Cl is used: H1 is generic and is reused, but H2 must be redone for Cl- (N=18, Z=17) and a new reduction R2 is needed. F keeps R1/H2: test running (wide/pf4F.py).
 - Lean next: Y_H = non-commutative Perron-Frobenius lemma (only POSITIVITY of the map is needed for q>=0: replace the minimiser rho by |rho|).
+
+## CORRECTION (Dec 24, 23:30 ET)
+- `Y_H.lean` (theorem HR.pf, Perron-Frobenius/Barta criterion in finite dimension) is PROVED, standard axioms, run 51721063045.
+- The coupling bound "4 tr M Q^-1 M^t (V.G)" used in pf1..pf4 is FALSE in general (needs <Z,TZ> <= tr W1 T W2, wrong; 39/300 random failures).
+  Numbers at those parameters are still fine with the exact elimination: Cl lowest eigenvalue 0.0505, cost 0.051 of 0.101 (wide/check_exact.py).
+- FIX being tested (scaling trick), v=P all occupied, r=Q:  for zeta=[0,M*;M,Y] (zero PP corner) use Kraus operators
+  A_rr=f_rr/eps, A_rv=eps f_rv, A_vv=(2-eps^2) eps f_vv.  Then X(zeta) <= X'(zeta) (YY gets 1/eps^2, MY exactly 1, MM direct 2-eps^2 >= 1+(1-eps^2)*exchange),
+  and the corner N couples only with eps^2, so HR.pf applies to the whole v+r space with C' = C - Lambda.  Result: q(zeta) >= 2 tr Lambda zeta^2.
+  PP corner alpha is then a small finite matrix, coupling alpha-M is finite rank, alpha-QQ is dropped by sign.
