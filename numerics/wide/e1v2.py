@@ -56,7 +56,7 @@ while time.time()-t0<a_.time:
     if val>best[0]+1e-5: best=(val,z.copy(),low);tr=min(tr*1.6,.5)
     else: tr=max(tr*.88,3e-3)
     KEEP=.6 if best[0]<-.2 else .25 if best[0]<-.02 else .12
-    AA=np.r_[AA,a];RR=np.r_[RR,r];zb=best[1];sc=np.ones(NV);sc[n0:]=np.maximum(np.abs(zb[n0:]),.03);lo=zb-tr*sc;hi=zb+tr*sc;lo[:nr]=np.maximum(lo[:nr],0);hi[:nr]=np.minimum(hi[:nr],20.);lo[2*nr-1]=hi[2*nr-1]=0;lo[nr-1]=hi[nr-1]=0;lo[n0:]=np.maximum(lo[n0:],0)
+    AA=np.r_[AA,a];RR=np.r_[RR,r];zb=best[1];sc=np.ones(NV);sc[n0:]=np.maximum(np.abs(zb[n0:]),.03);lo=zb-tr*sc;hi=zb+tr*sc;lo[:nr]=np.maximum(lo[:nr],0);hi[:nr]=np.minimum(hi[:nr],20.);lo[2*nr-1]=hi[2*nr-1]=0;lo[nr-2:nr]=0;hi[nr-2:nr]=0;lo[2*nr-2]=hi[2*nr-2]=0;lo[n0:]=np.maximum(lo[n0:],0)
     if nk:
         for iy in range(nG): o=n0+nk*iy;hi[o:o+2*n]=np.minimum(hi[o:o+2*n],1.)
     sl_=RR+AA@zb;nw=len(a);age=np.arange(len(sl_))>=len(sl_)-4*nw;ok=sl_<best[0]+KEEP;idx=np.where(ok&~age)[0];idx=idx[np.argsort(sl_[idx])[:a_.maxc]];keep=np.sort(np.r_[idx,np.where(ok&age)[0]]);AA=AA[keep];RR=RR[keep];c=np.zeros(NV+1);c[-1]=-1;so_=linprog(c,A_ub=np.c_[-AA,np.ones(len(AA))],b_ub=RR,bounds=[*zip(lo,hi),(None,None)],method='highs')
