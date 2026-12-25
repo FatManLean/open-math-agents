@@ -4,7 +4,7 @@ open scoped ComplexConjugate
 
 namespace HR
 abbrev E3 := EuclideanSpace ℝ (Fin 3)
-abbrev PP : Measure (E3 × E3) := (volume : Measure E3).prod volume
+noncomputable abbrev PP : Measure (E3 × E3) := (volume : Measure E3).prod volume
 
 lemma gauss_id (b : ℝ) (x y u : E3) : Real.exp (-(2 * b) * ‖x - u‖ ^ 2) * Real.exp (-(2 * b) * ‖y - u‖ ^ 2) =
     Real.exp (-b * dist x y ^ 2) * Real.exp (-(4 * b) * ‖u - (2⁻¹ : ℝ) • (x + y)‖ ^ 2) := by
@@ -12,13 +12,12 @@ lemma gauss_id (b : ℝ) (x y u : E3) : Real.exp (-(2 * b) * ‖x - u‖ ^ 2) * 
   congr 1
   have h := parallelogram_law_with_norm ℝ (x - u) (y - u)
   have e1 : x - u - (y - u) = x - y := by abel
-  have e2 : x - u + (y - u) = (-2 : ℝ) • (u - (2⁻¹ : ℝ) • (x + y)) := by
-    rw [smul_sub, smul_smul]; norm_num; rw [show (-2 : ℝ) • u = -(u + u) by rw [neg_smul, two_smul]]; abel
+  have e2 : x - u + (y - u) = (-2 : ℝ) • (u - (2⁻¹ : ℝ) • (x + y)) := by module
   rw [e1, e2, norm_smul] at h
   rw [dist_eq_norm]
   have : ‖(-2 : ℝ)‖ = 2 := by norm_num
   rw [this] at h
-  nlinarith
+  linear_combination b * h
 
 lemma gauss_int {b : ℝ} (hb : 0 < b) (c : E3) : Integrable fun u : E3 => Real.exp (-b * ‖u - c‖ ^ 2) := by
   have h : Integrable fun u : E3 => Real.exp (-b * ‖u‖ ^ 2) := by
@@ -114,13 +113,14 @@ theorem coulomb_pd {F : E3 → ℂ} (hF : AEStronglyMeasurable F volume)
   have mK : AEStronglyMeasurable K (PP.prod ν) := by
     refine m1.comp_fst.mul ?_
     refine Continuous.aestronglyMeasurable ?_
-    exact Complex.continuous_exp.comp (by fun_prop) |>.congr fun w => by push_cast; rfl
+    exact Complex.continuous_ofReal.comp (Real.continuous_exp.comp
+      (f := fun w : (E3 × E3) × ℝ => -(dist w.1.1 w.1.2 ^ 2) * w.2 ^ 2) (by fun_prop))
   have gi : ∀ z : E3 × E3, 0 < dist z.1 z.2 → Integrable (fun t : ℝ => Real.exp (-(dist z.1 z.2 ^ 2) * t ^ 2)) ν := fun z hz =>
     (integrable_exp_neg_mul_sq (by positivity)).integrableOn
   have iK : Integrable K (PP.prod ν) := by
     refine (integrable_prod_iff mK).2 ⟨?_, ?_⟩
     · filter_upwards [ae_dist_pos] with z hz
-      exact ((gi z hz).ofReal (𝕜 := ℂ)).const_mul _
+      exact ((gi z hz).ofReal (𝕜 := ℂ)).const_mul (F z.1 * conj (F z.2))
     · refine ((hi.norm).const_mul (√Real.pi / 2)).congr ?_
       filter_upwards [ae_dist_pos] with z hz
       have : ∫ t, ‖K (z, t)‖ ∂ν = ‖F z.1 * conj (F z.2)‖ * (√Real.pi / 2 * (dist z.1 z.2)⁻¹) := by
