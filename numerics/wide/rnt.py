@@ -41,10 +41,10 @@ class IP:
                 blk.append((gz,Hz,Hc))
         return val,g0,H0,blk
     def step(p,g0,H0,blk,reg=1e-9):
-        S=-H0+reg*np.eye(len(g0));b=g0.copy();fac=[]
+        S=-H0+reg*np.eye(len(g0))+1e-10*np.diag(np.abs(np.diag(H0)));b=g0.copy();fac=[]
         for gz,Hz,Hc in blk:
-            F=sl.cho_factor(-Hz+1e-12*np.eye(len(gz)));K=sl.cho_solve(F,Hc);k=sl.cho_solve(F,gz);S-=Hc.T@K;b+=Hc.T@k;fac.append((K,k))
-        d=sl.cho_solve(sl.cho_factor(S),b);dz=[k+K@d for K,k in fac];dec=g0@d+sum(gz@q for (gz,_,_),q in zip(blk,dz));return d,dz,dec
+            sc=1/np.sqrt(np.abs(np.diag(Hz)));F0=sl.cho_factor(-Hz*np.outer(sc,sc)+1e-11*np.eye(len(gz)));F=(sc,F0);K=sc[:,None]*sl.cho_solve(F0,sc[:,None]*Hc);k=sc*sl.cho_solve(F0,sc*gz);S-=Hc.T@K;b+=Hc.T@k;fac.append((K,k))
+        s2=1/np.sqrt(np.diag(S));d=s2*np.linalg.lstsq(S*np.outer(s2,s2),s2*b,rcond=1e-13)[0];dz=[k+K@d for K,k in fac];dec=g0@d+sum(gz@q for (gz,_,_),q in zip(blk,dz));return d,dz,dec
     def run(p,x,t,Z,mu0=1e-2,mu1=2e-6,fac=.25,maxt=500,show=True):
         T0=time.time();mu=mu0
         while True:
@@ -68,7 +68,12 @@ def start(s,X=None):
     return Z
 def mkrs(v,nb=(4,)*5,EXT=(.08,60,11),lm=3):
     kq.LMX[0]=4;ns2.EXT=EXT;k=build(v[:16],nb=nb);k.g.dl=gain(k.g.A);k.src=k.sources();return RS(k,lm=lm)
+def fromraw(s,A,B,e=.01):
+    Z=[]
+    for iy in range(s.ny):
+        o=slice(s.off[iy],s.off[iy+1]);a=np.clip(A[o],.004,.995);b=np.clip(B[o],.001,.999);d=np.abs(np.diff(b)/np.diff(s.ak[iy]));Z.append(np.r_[a,b,d+e/(s.y[iy]+.3)])
+    return Z
 if __name__=='__main__':
-    st=pickle.load(open('rsl.pkl','rb'));v=st['v'];s=mkrs(v);print('grid',len(s.Q.r),'sizes',s.sz,'ny',s.ny,'nk',s.nk[0]);p=IP(s);x=st['R'][0][p.I,p.J];Z=start(s);t=-3.
-    while p.ev(x,t,Z,1e-3,False)[0]==-np.inf: t*=2
-    x,t,Z=p.run(x,t,Z);print('MARGIN %.5f'%t);pickle.dump(dict(v=v,x=x,t=t,Z=Z),open('rnt.pkl','wb'))
+    st=pickle.load(open('rsub.pkl','rb'));v=st['v'];s=mkrs(v);p=IP(s);X,A,B=st['R'];x=X[p.I,p.J];Z=fromraw(s,A,B);t=-.01
+    while p.ev(x,t,Z,1e-3,False)[0]==-np.inf: t*=1.5
+    print('start t',t);x,t,Z=p.run(x,t,Z,1e-5,1e-7,.3);print('MARGIN %.5f'%t);pickle.dump(dict(v=v,x=x,t=t,Z=Z),open('rnt.pkl','wb'))
