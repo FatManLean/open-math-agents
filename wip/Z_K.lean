@@ -150,14 +150,16 @@ lemma bessel_sph {L : ℕ} {J : Type} [Fintype J] [DecidableEq J] {Y : J → E3 
   have cY := fun j => (vn_cont (H.mem j)).continuous
   set g : E3 → ℂ := ∑ j, ip (Y j) f • Y j with hg
   have csm : ∀ j : J, Continuous (ip (Y j) f • Y j) := fun j => continuous_const.smul (cY j)
-  have cg : Continuous g := by rw [hg]; exact continuous_finsetSum _ fun j _ => csm j
+  have mg : g ∈ Vn L := Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (H.mem j)
+  have cg : Continuous g := (vn_cont mg).continuous
   have ig : ∀ h : E3 → ℂ, Continuous h → ip h g = ∑ j, ip (Y j) f * ip h (Y j) := fun h ch => by
     rw [hg, ip_sum_r _ ch csm]; simp only [ip_smul_r]
   have e1 : ip g f = ((∑ j, ‖ip (Y j) f‖ ^ 2 : ℝ) : ℂ) := by
     rw [← ip_conj f g, ig f cf, map_sum]
     push_cast
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [map_mul, ip_conj, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; ring
+    have h : ip f (Y j) = conj (ip (Y j) f) := (ip_conj _ _).symm
+    rw [h, map_mul, Complex.conj_conj, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; ring
   have e2 : ip g g = ((∑ j, ‖ip (Y j) f‖ ^ 2 : ℝ) : ℂ) := by
     rw [ig g cg]
     push_cast
