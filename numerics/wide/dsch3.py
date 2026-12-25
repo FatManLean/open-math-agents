@@ -29,7 +29,7 @@ class DV(DS):
         rot=lambda X:[U[l].T@X[l]@U[l] for l in range(lm+1)];C=rot(C);AL=rot(AL);kk=17
         for l in (0,1):
             for j in range(s.nv[l]): C[l][no[l]-1,no[l]+j]+=v[kk];C[l][no[l]+j,no[l]-1]+=v[kk];kk+=1
-        ;Fb=rot(s.Fb);Vb=rot(s.Vb);out={};costs={};Ct=s.Ct;iv=s.jp;m0=U[1][no[1]:,no[1]:].T@s.m0;bb=[b[l]@U[l] for l in range(lm+1)];W={}
+        Fb=rot(s.Fb);Vb=rot(s.Vb);out={};costs={};Ct=s.Ct;iv=s.jp;m0=U[1][no[1]:,no[1]:].T@s.m0;bb=[b[l]@U[l] for l in range(lm+1)];W={}
         for k,P in Ct.P.items():
             T=np.zeros_like(s.W0[k])
             for i,(a,c) in enumerate(P.ch): o=slice(P.off[i],P.off[i+1]);T[o,o]=np.kron(U[a],U[c])
