@@ -194,3 +194,6 @@ EARLIER n3 numbers without that correction are INVALID.
 - Lean started: Z_B.lean = fibre lemma (one-particle inequality for every y  =>  two-particle inequality).
 - (8:10 AM ET) `Z_B.lean` PROVED: HR.fibre (run 51783689822).  Weighted one-particle inequality for every point y => two-particle inequality for every kernel sum z_k b_k(x) conj a_k(y).
 - Preference: block Pi with s and p functions only (pp block = 3x3 matrices: trace, antisymmetric, symmetric traceless).  Testing e1gen --nB (3,3,0,0,0), (4,4,0,0,0).
+- (8:20 AM ET) E1gen spherical with Pi = P + 4 s + 4 p functions (no d,f): t* = +0.0206 at theta .15 (e1g_44.pkl);  3 s + 3 p: 0.0074.  USE (4,4,0,0,0).
+- The H2 files (h2parts W_A..W_G) already contain an exact engine for int int ev A(|x|) ev B(|y|) |x-y|^(2m-1), m<=2 (kernels 1/s, s, s^3) on Slater-type lists.
+- Next: replace the family K^y by two operators: near (|y|<=R0): K_a with b = c^2/(2a), c=(1+eps)(1-theta)/2 (exact square), far (|y|>=R0).
