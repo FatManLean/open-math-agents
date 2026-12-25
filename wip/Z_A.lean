@@ -30,7 +30,10 @@ lemma approx2 {f : E3 → ℂ} {g : Fin 3 → E3 → ℂ} (h : IsH1 f g) :
   refine ⟨fun n => mo (η n) f, fun n => mo_c1 _ hloc, fun n => (mo_sq _ h.1).1, fun n α => ?_, conv f hloc, fun α => ?_,
     fun n => (mo_sq _ h.1).2, fun n α => ?_⟩
   · rw [hd]; exact (mo_sq _ (h.2.1 α)).1
-  · simp only [hd]; exact conv _ ((h.2.1 α).locallyIntegrable one_le_two)
+  · have := conv _ ((h.2.1 α).locallyIntegrable one_le_two)
+    filter_upwards [this] with x hx
+    refine hx.congr fun n => ?_
+    exact (mo_deriv (η n) h α x).symm
   · rw [hd]; exact (mo_sq _ (h.2.1 α)).2
 
 /-- Scheffé: a.e. convergence of nonnegative functions with no excess mass is `L¹` convergence -/
@@ -56,7 +59,8 @@ lemma scheffe {φ : ℕ → E3 → ℝ} {ψ : E3 → ℝ} (i : ∀ n, Integrable
     · rw [abs_of_nonneg (by linarith), max_eq_right (by linarith)]; ring
   simp only [e]
   have i3 : Integrable fun x => 2 * max (ψ x - φ n x) 0 := ((j.sub (i n)).pos_part).const_mul 2
-  rw [integral_add ((i n).sub j) i3, integral_sub (i n) j, integral_const_mul]
+  have i4 : Integrable fun x => φ n x - ψ x := (i n).sub j
+  rw [integral_add i4 i3, integral_sub (i n) j, integral_const_mul]
   linarith [le n]
 
 lemma bmul {φ : E3 → ℝ} (hφ : Integrable φ) {b : E3 → ℝ} (mb : AEStronglyMeasurable b volume) {B : ℝ} (hb : ∀ x, |b x| ≤ B) :
@@ -135,9 +139,10 @@ lemma field_c1 {F : E3 → ℂ} (c : ContDiff ℝ 1 F) (h0 : MemLp F 2) (h1 : �
     rw [abs_of_nonneg (by linarith [ap x])]; linarith [(ha x).2]
   have key : ∀ α, ∫ x, (fderiv ℝ (A α) x (e α) * ‖F x‖ ^ 2) / 2 - A α x ^ 2 / (2 * a x) * ‖F x‖ ^ 2 ≤ ∫ x, a x / 2 * ‖HE.pd F α x‖ ^ 2 := by
     intro α
-    rw [integral_sub ((j2 α).div_const 2) (k1 α), integral_div, ibp α, ← integral_neg, ← integral_div, ← integral_sub ((j1 α).neg.div_const 2) (k1 α)]
-    refine integral_mono (((j1 α).neg.div_const 2).sub (k1 α)) (k2 α) fun x => ?_
-    simp only [Pi.neg_apply]
+    have j4 : Integrable fun x => -(A α x * (2 * inner ℝ (F x) (HE.pd F α x))) / 2 := (j1 α).neg.div_const 2
+    rw [integral_sub ((j2 α).div_const 2) (k1 α), integral_div, ibp α, ← integral_neg, ← integral_div, ← integral_sub j4 (k1 α)]
+    refine integral_mono (j4.sub (k1 α)) (k2 α) fun x => ?_
+    simp only
     have hin : |inner ℝ (F x) (HE.pd F α x)| ≤ ‖F x‖ * ‖HE.pd F α x‖ := abs_real_inner_le_norm _ _
     have h4 : -(A α x * (2 * inner ℝ (F x) (HE.pd F α x))) / 2 ≤ |A α x| * (‖F x‖ * ‖HE.pd F α x‖) := by
       have : -(A α x * (2 * inner ℝ (F x) (HE.pd F α x))) / 2 = -(A α x * inner ℝ (F x) (HE.pd F α x)) := by ring
@@ -160,7 +165,9 @@ lemma field_c1 {F : E3 → ℂ} (c : ContDiff ℝ 1 F) (h0 : MemLp F 2) (h1 : �
     rw [Finset.sum_sub_distrib, ← Finset.sum_div, ← Finset.sum_mul, ← Finset.sum_mul, ← Finset.sum_div]; ring
   have s2 : ∀ x, a x / 2 * ∑ α, ‖HE.pd F α x‖ ^ 2 = ∑ α, a x / 2 * ‖HE.pd F α x‖ ^ 2 := fun x => Finset.mul_sum _ _ _
   simp only [s1, s2]
-  rw [integral_finsetSum _ fun α _ => ((j2 α).div_const 2).sub (k1 α), integral_finsetSum _ fun α _ => k2 α]
+  have j5 : ∀ α, Integrable fun x => (fderiv ℝ (A α) x (e α) * ‖F x‖ ^ 2) / 2 - A α x ^ 2 / (2 * a x) * ‖F x‖ ^ 2 := fun α =>
+    ((j2 α).div_const 2).sub (k1 α)
+  rw [integral_finsetSum _ fun α _ => j5 α, integral_finsetSum _ fun α _ => k2 α]
   exact Finset.sum_le_sum fun α _ => key α
 
 /-- **The vector-field inequality** in `H¹`. -/
