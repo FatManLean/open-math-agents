@@ -58,7 +58,7 @@ Proof of PF in finite dimension: the minimiser delta of the quotient can be repl
 - If Cl is used: H1 is generic and is reused, but H2 must be redone for Cl- (N=18, Z=17) and a new reduction R2 is needed. F keeps R1/H2: test running (wide/pf4F.py).
 - Lean next: Y_H = non-commutative Perron-Frobenius lemma (only POSITIVITY of the map is needed for q>=0: replace the minimiser rho by |rho|).
 
-## CORRECTION (Dec 24, 23:30 ET)
+## CORRECTION (Dec 24, 23:10 ET)
 - `Y_H.lean` (theorem HR.pf, Perron-Frobenius/Barta criterion in finite dimension) is PROVED, standard axioms, run 51721063045.
 - The coupling bound "4 tr M Q^-1 M^t (V.G)" used in pf1..pf4 is FALSE in general (needs <Z,TZ> <= tr W1 T W2, wrong; 39/300 random failures).
   Numbers at those parameters are still fine with the exact elimination: Cl lowest eigenvalue 0.0505, cost 0.051 of 0.101 (wide/check_exact.py).
@@ -67,9 +67,17 @@ Proof of PF in finite dimension: the minimiser delta of the quotient can be repl
   and the corner N couples only with eps^2, so HR.pf applies to the whole v+r space with C' = C - Lambda.  Result: q(zeta) >= 2 tr Lambda zeta^2.
   PP corner alpha is then a small finite matrix, coupling alpha-M is finite rank, alpha-QQ is dropped by sign.
 
-## Result (Dec 24, 23:55 ET): the scaling trick FAILS numerically
+## Result (Dec 24, 23:20 ET): the scaling trick FAILS numerically
 - scal2.py, two CMA runs: best lowest eigenvalue -0.133 (needs > 0).  Reason: any argument that only uses "Phi maps positive to positive" sees the
   PP-QQ coupling in the L=0 sector, and full V there gives -0.095.  So HR.pf can only be used for the QQ (RR) block: q_RR >= 2 tr Lam Y^2.
 - Valid ways left for the M-Y coupling: (a) direct quadratic elimination with weights Lam_a+Lam_b (needs two-electron matrices of ~100 x 800 per sector),
   (b) exact finite two-electron matrices with energy cutoff Ec=3..5 (zscheme3.py, zs4.py; 50-110 dims per L sector after exchange symmetry, loss 0.005-0.02),
   both still need the infinite-dimensional complement bound.  (c) local version S3 (fails so far on realistic bases).
+
+## NEW VALID IDEA (Dec 24, 23:50 ET): "D-scheme" (numerics/dsch.py)
+Pick alpha(r) with alpha(|x|)+alpha(|y|) <= 1/(|x|+|y|) <= 1/|x-y| for all x,y.  dV = 1/|x-y| - alpha(x)-alpha(y) >= 0 POINTWISE.
+v=P (all occupied), zeta = M+Y (M: PQ, Y: QQ).  Set C_PQ := alpha_PQ (C_PQ is free).  Then the M-Y coupling is only -dV and
+-dV(M+Y) >= -(1+s) dV(M) - (1+1/s) dV(Y)  (pointwise Cauchy-Schwarz, s>0).  So M and Y decouple:
+  Y:  (C+alpha/s)_L+(C+alpha/s)_R - (1+1/s) V >= 0 on QQ : provable by HR.pf (one-body!)
+  M:  C_P+C_Q - V - s dV  one-particle problem ;  PP finite, coupled to M only (PP-QQ dropped by sign).
+Simple alpha: A=1/(4 rho), alpha=A for r<=rho, 1/(r+rho)-A for r>=rho.
