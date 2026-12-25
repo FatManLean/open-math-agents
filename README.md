@@ -199,3 +199,10 @@ EARLIER n3 numbers without that correction are INVALID.
 - Next: replace the family K^y by two operators: near (|y|<=R0): K_a with b = c^2/(2a), c=(1+eps)(1-theta)/2 (exact square), far (|y|>=R0).
 - !!! (9:20 AM ET) INVALID: e1gen/e1two results with coarse y-grids (0.0058, 0.0074, 0.0206, 0.016): rho,nu oscillate between the sampled y.
   Rule: the knots of rho,nu must be exactly the sampled y values (plus 0 and infinity).  step1r.py (28 values of y, 16 knots, all covered) stays valid: 0.0356.
+- (9:55 AM ET) Valid again (lcls2.py, rho,nu from the valid 'full' solution e1f_44.pkl, Pi = P + 4s + 4p, theta .15): with K^y local but with coefficients depending on the
+  class of l (l=0, l=1, l>=2) the margin is t = 0.024..0.036 at every tested y in .1..9.  One class only: fails for y < 2, passes for y >= 2.2 (.004..0.03).
+- (10:15 AM ET) Explicit candidate for the class-dependent bound (f = f_low (l<=1) + f_2 (l>=2), c=(1+eps)(1-theta)/2):
+  c V|f|^2 <= c V f_low^2 + c eta (V-m) f_low^2 + c V f_2^2 + (c/eta)(V-m) f_2^2,  m = 1/(r+|y|) (allowed: f_low and f_2 are orthogonal on spheres, V-m >= 0).
+  f_low parts: exact angular averages, no kinetic energy needed.  f_2 part: square identity.  Cells of |y| with ratio about 1.2..1.5 (lcls3.py).
+- (11:05 AM ET) One local bound for all l cannot work for |y| < 2 (blocked by the low s,p functions), works for |y| >= 2.2.  Splitting only l<=1 / l>=2 with Cauchy-Schwarz fails (-0.3).
+  Being tested: exact coupled channels l<=L (multipoles of 1/|x-y|) + tail l>L with square identity, for |y| < 2.2 (chan.py).
