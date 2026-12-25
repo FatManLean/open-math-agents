@@ -81,10 +81,15 @@ lemma cross0 (B : SF V) : ∑ a, B (Gm S p v (p a)) (p a - Gm S p v (p a)) = 0 :
   have e1 : ∀ a, B (Gm S p v (p a)) (p a - Gm S p v (p a)) = conj (S (p a) v) * B (Gm S p v (p a)) v := fun a => by
     rw [G_p T hv, sub_sub_cancel, map_smul, smul_eq_mul, T.hS.symm]
   simp only [e1]
+  have e0 : Gm S p v v = ∑ a, S (p a) v • Gm S p v (p a) := by
+    have := congrArg (Gm S p v) (sum_v T hv)
+    rw [map_sum] at this
+    simp only [map_smul] at this
+    exact this.symm
   have e2 : B (Gm S p v v) v = ∑ a, conj (S (p a) v) * B (Gm S p v (p a)) v := by
-    conv_lhs => rw [← sum_v T hv, map_sum, map_sum, LinearMap.sum_apply]
+    rw [e0, map_sum, LinearMap.sum_apply]
     refine Finset.sum_congr rfl fun a _ => ?_
-    rw [map_smul, LinearMap.map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul, sum_v T hv]
+    rw [LinearMap.map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul]
   rw [← e2, G_v T hv, map_zero, LinearMap.zero_apply]
 
 lemma self1 (B : SF V) : ∑ a, B (p a - Gm S p v (p a)) (p a - Gm S p v (p a)) = B v v := by
