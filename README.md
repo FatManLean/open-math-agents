@@ -29,3 +29,11 @@ Automatic saves of work in progress, so nothing depends on one machine. **Work i
    Use Cartesian orbitals and reflection parity instead of spherical harmonics in Lean.
 6. `lean/`: the separate parts of the H1 and H2 proofs before they were merged into single files.
 7. `tools/run.sh` pushes and compiles on GitHub; `tools/checkpoint.sh` makes these saves.
+
+## Formalising the reduction (Lean, files `lean/h3parts/Y_*.lean`)
+Abstract version over a complex vector space V with forms S (inner product), h (one-body), W(a,b,c,d) = double integral of conj a b (x) conj c d (y)/|x-y|.
+All kernels are signed sums of rank-ones: delta = sum |phi_i><phi_i| - sum |p_a><p_a| + |v><v|.
+Hypotheses: D(rho+eta) >= 0; X(A,B) >= 0 for A,B >= 0; one-body inequalities (h1) on the complement of g, including +K_v on Q, and (h2) on g;
+two-body inequality (S) for every signed family. Conclusion: E(phi) >= E(g_v) - D(eta)/2 - eps for every orthonormal family with |P|-1 members.
+Key steps: unit h in span P orthogonal to all phi_i; v = normalised valence part; lambda <= core holes by Bessel; P delta P <= |v><v|, so the dropped
+exchange coupling is at most tr K_v A_QQ.
