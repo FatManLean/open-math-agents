@@ -198,7 +198,8 @@ lemma Wf_sym : Sym Wf where
 lemma Wf_xpos (a b : Hs) : 0 ≤ (Wf a b b a).re := by
   have := coulomb_pd (F := pd2 a b) (pd2_meas a b) ((win_int a b b a).congr (Eventually.of_forall fun z => by
     simp only [win, pd2_conj]))
-  simpa only [pd2_conj] using this
+  simp only [pd2_conj] at this
+  exact this
 
 /-- the direct energy of a real combination of densities is nonnegative -/
 lemma dir_nonneg {κ : Type} [Fintype κ] (ε : κ → ℝ) (f : κ → Hs) : 0 ≤ dir Wf ε f := by
