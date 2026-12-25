@@ -10,7 +10,10 @@ def absorb(xi,tot):
             else: s.b.Cl[l]=s.b.Cl[l]+(s.U*(v*s.w))@s.U.T
         new=[]
         for key,M,wt,c,J in jg.SRC[i]:
-            dc=sum(xi[g]*Y.dS[g][key,M][0] for g in range(W.nx) if (key,M) in Y.dS[g]);dJ=sum(xi[g]*Y.dS[g][key,M][1] for g in range(W.nx) if (key,M) in Y.dS[g]);new.append((key,M,wt,c+dc,J+dJ))
+            dc=sum(xi[g]*Y.dS[g][key,M][0] for g in range(W.nx) if (key,M) in Y.dS[g]);dJ=J
+            for g in range(W.nx):
+                if (key,M) in Y.dS[g] and xi[g]!=0: dJ=dJ+Y.dS[g][key,M][1].scale(xi[g])
+            new.append((key,M,wt,c+dc,dJ))
         jg.SRC[i]=new
     W.et0=W.et0+W.E@xi[:W.nx];tot+=xi
 def totg(P,xg,Z,om,lamb,mu,der): return P.map(evy,[(i,xg,Z[i],om,lamb,mu,der) for i in range(len(YS))],chunksize=1)

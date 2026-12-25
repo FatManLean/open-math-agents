@@ -5,7 +5,7 @@ _a=sys.argv;sys.argv=['x','jf_c2.pkl'];import jf,src1,jg;from jg import *
 sys.argv=_a
 import nf
 def setworld(v,lm=4,EXT=(.08,60,10)):
-    kq.LMX[0]=lm;ns2.EXT=EXT;nf.NF.WZ=None;k=build(np.asarray(v)[:16],nb=(4,)*(lm+1));k.g.S.Cm=__import__('wx').rebuild(k,k.g.KP);cf_=CF.__new__(CF);C0=k.g.S.Cm;
+    kq.LMX[0]=lm;ns2.EXT=EXT;nf.NF.WZ=None;k=build(np.asarray(v)[:20],nb=(4,)*(lm+1));k.g.S.Cm=__import__('wx').rebuild(k,k.g.KP);cf_=CF.__new__(CF);C0=k.g.S.Cm;
     # CF uses S.Cm for the P block and the cross terms only (QQ rebuilt from the local form + withKP)
     CF.__init__(cf_,k);jf.cf=cf_;jf.K_=k;jf.G_=k.g;src1.K_=k;src1.S=k.g.S;src1.G_=k.g;jg.K_=k;jg.S=k.g.S;jg.G_=k.g;k.src=k.sources();jg.TY={k_:t_ for kk in k.src for k_,t_,_ in k.src[kk]};jg.WS=k.g.S.Ct.ws
     PS=[jf.YP(y,int(os.environ.get('NN','6'))) for y in YS]

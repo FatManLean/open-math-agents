@@ -5,6 +5,13 @@ T0=float(os.environ.get('T0','.002'));S.Cm=__import__('wx').rebuild(K_,G_.KP);K_
 TY={k_:t_ for kk in K_.src for k_,t_,_ in K_.src[kk]};WS=S.Ct.ws
 def wfac(ww,key): return 1. if TY[key]=='fix' else ww[key]
 SRC=[]   # per y: list of (key,M,weight,c,J)
+class JF:
+    """compact form of the derivative with respect to Omega"""
+    def __init__(s,Uq,Up,hy): s.Uq,s.Up,s.hy=Uq,Up,hy
+    def __matmul__(s,om): O=om.reshape(N,N);return ((s.Uq@(O@s.hy))-(s.Up@(O.T@s.hy))).reshape(-1)
+    def dense(s): nl,n,_=s.Uq.shape;return (np.einsum('qna,b->qnab',s.Uq,s.hy)-np.einsum('qnb,a->qnab',s.Up,s.hy)).reshape(nl*n,-1)
+    def __add__(s,o): return JF(s.Uq+o.Uq,s.Up+o.Up,s.hy)
+    def scale(s,a): return JF(a*s.Uq,a*s.Up,s.hy)
 def srcy(i):
     s=PS[i];b=s.b;r,w=b.Q.r,b.Q.w;y=YS[i];wy=YL[i];Q=K_.Q;sz=[len(c) for c in S.Cm];no=K_.no;gx=[np.array([np.interp(r,np.r_[0,Q.r],np.r_[0,u]) for u in Q.U[l]]) for l in range(len(sz))];gy=[np.array([np.interp(y,np.r_[0,Q.r],np.r_[0,u]) for u in Q.U[l]]) for l in range(len(sz))];n=s.n;out=[];ht=s.ht;hy=s.hy
     for kk,P in S.Ct.P.items():
@@ -21,11 +28,8 @@ def srcy(i):
                     if na: fp[p_]+=A*(B[:na,nc:]@gy[c][nc:]@gx[a][:na])
                     if nc: fq[p_]+=A*(B[na:,:nc]@gy[c][:nc]@gx[a][na:])
                 pr=lambda f:np.concatenate([b.FU@(q_*w) for q_ in f])
-                c0=pr(f0+fp+fq);J=np.zeros((n*len(ls),NW))
-                for q_ in range(len(ls)):
-                    Uq=b.FU*(fq[q_]*w)@ht.T;Up=b.FU*(fp[q_]*w)@ht.T     # n x N
-                    J[q_*n:(q_+1)*n]+=np.einsum('na,b->nab',Uq,hy).reshape(n,-1)-np.einsum('nb,a->nab',Up,hy).reshape(n,-1)
-                if np.abs(c0).max()+np.abs(J).max()>0: out.append((key,M,.25*wy*(1 if M==0 else 2),c0,J))
+                c0=pr(f0+fp+fq);Uq=np.array([b.FU@((fq[q_]*w)[:,None]*ht.T) for q_ in range(len(ls))]);Up=np.array([b.FU@((fp[q_]*w)[:,None]*ht.T) for q_ in range(len(ls))])
+                if np.abs(c0).max()+np.abs(Uq).max()+np.abs(Up).max()>0: out.append((key,M,.25*wy*(1 if M==0 else 2),c0,JF(Uq,Up,hy)))
     return out
 def facs(a):
     i,x,z=a;s=PS[i];return {0:sl.cho_factor(mat(s,x,z,T0)[0]),1:sl.cho_factor(Tm(i,x,1,4)[0]),2:sl.cho_factor(Tm(i,x,2,4)[0])}
@@ -33,7 +37,7 @@ def quad(a):
     """per key: quadratic form in Omega : (const, lin, Hess)"""
     i,x,z=a;F=facs(a);out={}
     for key,M,wt,c,J in SRC[i]:
-        X=sl.cho_solve(F[M],np.c_[c,J]);q=out.setdefault(key,[0.,np.zeros(NW),np.zeros((NW,NW))]);q[0]+=wt*c@X[:,0];q[1]+=wt*(J.T@X[:,0]);q[2]+=wt*(J.T@X[:,1:])
+        J=J.dense();X=sl.cho_solve(F[M],np.c_[c,J]);q=out.setdefault(key,[0.,np.zeros(NW),np.zeros((NW,NW))]);q[0]+=wt*c@X[:,0];q[1]+=wt*(J.T@X[:,0]);q[2]+=wt*(J.T@X[:,1:])
     return out
 def solveOm(P,x,Z,om,it=6,reg=1e-6):
     Qs=P.map(quad,[(i,x,Z[i]) for i in range(len(YS))],chunksize=1);keys=set(k_ for q in Qs for k_ in q);T={k_:[sum(q[k_][j] for q in Qs if k_ in q) for j in range(3)] for k_ in keys};val=lambda o:{k_:t_[0]+2*t_[1]@o+o@t_[2]@o for k_,t_ in T.items()};lamb=np.ones(len(WS))/len(WS)

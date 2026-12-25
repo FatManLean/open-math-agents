@@ -8,7 +8,7 @@ NPHI=10
 class World: pass
 WW=World()
 def setup(v):
-    v=np.array(v)[:16].copy();v[14]=1.;v[15]=-14.;B0=setworld(v);k=jg.K_;S=jg.S;A=k.g.A;r=A.r;nz=lambda f:f/f.sum();W=WW;W.v=v;W.k=k
+    v=np.array(v)[:20].copy();v[14]=1.;v[15]=-14.;B0=setworld(v);k=jg.K_;S=jg.S;A=k.g.A;r=A.r;nz=lambda f:f/f.sum();W=WW;W.v=v;W.k=k
     # density basis: the 6 old ones + shells
     dens=list(S.Ct.DB)+[nz((r**2*np.exp(-2*z*r)*A.sw)**1*A.sw) for z in (.45,.7,1.1,1.8,3.,5.5,10.)]+[nz(r**4*np.exp(-2*z*r)*A.sw**2) for z in (.7,1.3,2.4)]
     pot=[A.Y(0,f) for f in dens];DD=np.array([[f@y for y in pot] for f in dens]);W.ne=len(dens);W.DD=.5*(DD+DD.T);W.et0=np.r_[v[:6],np.zeros(W.ne-6)];W.gap0=float(S.gap0);W.Vj=pot

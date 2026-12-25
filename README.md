@@ -301,3 +301,5 @@ EARLIER n3 numbers without that correction are INVALID.
 - IDEAS to widen: for fixed P everything is a CONCAVE maximisation in (tau, fields, mu, eta, C_1sQ, C_2sQ, source weights) => put mu, eta, C_iQ as extra global variables into the joint Newton; only P outer.
   Exchange in Lean: C contains exact K_P; per y use a convex combination of a few verified local bounds W^(j) >= K_P.
 - !!! (Dec 25, 3:52 PM ET measured) clock stamps in the notes above from noon on were guesses and up to 3 hours fast. Always run date.
+- *** (Dec 25, 4:25 PM ET measured) gw.py/gwo.py: joint concave optimisation with ALL linear freedom (tau, fields, mu, eta with 10 combinations, C_1sQ and C_2sQ with 10 functions each, source weights) at fixed P: value +.0118 (was +.0040), T0=.002, L=5.
+  gwo_a.pkl.  Next: P orbitals (gwp.py), second check with other elements/y-nodes, then use the room to simplify (small L, constant tail gap, local exchange).
