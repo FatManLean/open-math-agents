@@ -129,3 +129,12 @@ One-body space Q = B (finite, STO, ~5 radial per l, l<=4) + w (complement).
 - Alkali anions (uhf_alkali.py): Li-, Na-, K- do not bind in spherical UHF, the opposite-spin electron has no bound state in the static field.
 - Useful idea for one-particle parts: dynamic programming in r (Riccati matrices on a grid), orthogonality constraints as running integrals,
   exchange attraction as an auxiliary potential channel: -D(f,f) = min over phi of (1/4pi) int |grad phi|^2 - 2 int f phi.  No finite basis needed there.
+
+## BREAKTHROUGH (Dec 25, 06:30 ET): FINITE-RANK BOUND, no tail at all  (numerics wide/frb.py, frt.py)
+Identity: 1/|x-y| = K_x + K_y - L*L,  K = 1/2 p a p + 1/(8a),  L_x f = sqrt(a/2)(grad f + n f/(2a)).
+Hence for any finite space B:  K+K-V >= S on B x B and 0 on the complement, S = (B H'^-1 B)^-1 (Schur complement), i.e.
+   V <= K_x + K_y - sum G^-1_ij |h_i><h_j|,  h_i in B x B, G_ij = Gram matrix of fields chi_i with L* chi_i = h_i (dual / Bazley-Fox).
+Then all infinite-dimensional work is ONE-BODY:  C - K >= Chat_B + 0 on P+Q.  The rest is finite matrices on (P+B)^2.
+Tests: Cl, B=(8,8,7,6,5) functions for l=0..4 inside 14..18 functions per l: score 0.053.  F same: 0.026.  No loss against the exact values.
+Dual with rational integrals: K_eps with (1+eps)V <= K+K, so K+K-V >= L*L + eps V.  h = L*L g + r, cost <g,(K+K-(1+eps)V)g> + (1/eps) int int s r^2,
+kernels 1/s, 1, s only.  a = A(1-exp(-k r)), b = (1+eps)^2/(8A) (1+1/(k r)) >= (1+eps)^2/(8a): everything stays in the STO algebra.
