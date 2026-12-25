@@ -206,3 +206,13 @@ EARLIER n3 numbers without that correction are INVALID.
   f_low parts: exact angular averages, no kinetic energy needed.  f_2 part: square identity.  Cells of |y| with ratio about 1.2..1.5 (lcls3.py).
 - (11:05 AM ET) One local bound for all l cannot work for |y| < 2 (blocked by the low s,p functions), works for |y| >= 2.2.  Splitting only l<=1 / l>=2 with Cauchy-Schwarz fails (-0.3).
   Being tested: exact coupled channels l<=L (multipoles of 1/|x-y|) + tail l>L with square identity, for |y| < 2.2 (chan.py).
+- (11:30 AM ET) NEW SPLIT for E1: f = beta + w (beta in Pi, w orthogonal).  2 c V beta w <= c V (eta(r) beta^2 + w^2/eta(r)), eta(r) small inside, large outside.
+  Then E1 <= (a) finite matrix function of y on Pi (smooth potentials) + (b) spherical local problem on w with c(1+1/eta(r)) V_y (square identity).  Test: split.py
+
+## PLAN for E1 (11:55 AM ET, Dec 25): coupled radial channels
+- Pi = P only (no B).  C^2 := nu(r) (local, no projection), C^1 = C - nu(x);  C := local + finite rank on P (choose C_PQ so that C = h_loc + sum Gamma_ij |p_i><p_j|).
+- For fixed y: channels l=0..4 for every m with the exact multipoles r<^k/r>^(k+1); constraints/finite rank only in m=0 (1s,2s,2p) and m=1 (2p).
+- Tail l>=5: positive block e_t(r) by the square identity; coupling estimated in L2 of the sphere: c^2 N_L(r)^2 / e_t(r), N_L^2 = sum_{k>L-l} q^(2k)/((2k+1) r>^2) (log singularity at r=y,
+  integrable: use Z' u^2 = (Z u^2)' - 2 Z u u').  Size about c^2/L^3 = .003.
+- LMI is linear in (S, V): S linear in y between nodes y_i, node ratio about 1.2 (about 25 nodes); y >= 10 by one local bound.
+- Exchange: one separate step E0: C <= allowed operator (few LMIs with running integrals for the exchange).
