@@ -5,7 +5,7 @@ from lw import vec
 from scipy.optimize import minimize
 class KQ:
     def __init__(s,fn,nb=(4,)*5,rg=(.25,40),ext=(.12,60,8),ys=None,v=None):
-        s.g=g=NF2(4,nb,rg,ext=ext);g.fitW();g.mix={(1,0):'m0',(0,0):'zero'};s.v=vec(fn) if v is None else v;g.S.prep(getx('F',s.v));s.Q=g.F.Q;s.no=list(g.no);s.ys=ys if ys is not None else np.r_[.03,.08,.14,.22,.32,.45,.62,.85,1.15,1.6,2.2,3.,4.2,6.,8.5,12.,18.,28.];s.n=len(s.ys);s.V=[[Vy(g.F,y,m) for m in (0,1)] for y in s.ys];s.H=np.array([np.interp(s.Q.r,s.ys,np.eye(s.n)[i]) for i in range(s.n)]);s.HU=[np.array([(s.Q.U[l][s.no[l]:]*(h*s.Q.w))@s.Q.U[l][s.no[l]:].T for h in s.H]) for l in range(5)]
+        s.g=g=NF2(4,nb,rg,ext=ext);s.v=vec(fn) if v is None else v;g.vfit=None if v is None else np.r_[v[:7],np.log(1e3),v[8:]];g.fitW();g.mix={(1,0):'m0',(0,0):'zero'};g.S.prep(getx('F',s.v));s.Q=g.F.Q;s.no=list(g.no);s.ys=ys if ys is not None else np.r_[.03,.08,.14,.22,.32,.45,.62,.85,1.15,1.6,2.2,3.,4.2,6.,8.5,12.,18.,28.];s.n=len(s.ys);s.V=[[Vy(g.F,y,m) for m in (0,1)] for y in s.ys];s.H=np.array([np.interp(s.Q.r,s.ys,np.eye(s.n)[i]) for i in range(s.n)]);s.HU=[np.array([(s.Q.U[l][s.no[l]:]*(h*s.Q.w))@s.Q.U[l][s.no[l]:].T for h in s.H]) for l in range(5)]
         # angular matrices of C^k between channels for the K operator are built in sector()
     def setC(s,v): s.v=v;s.g.S.prep(getx('F',v))
     def T(s,rho,iy,m,c=1.):

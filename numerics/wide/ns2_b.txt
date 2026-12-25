@@ -1,0 +1,4 @@
+start (-2.0, {'margin': np.float64(0.05456653472170523)}) 1.0
+41 1 sig 0.285 best -1.1056 {'margin': np.float64(0.0736), 'gap0': np.float64(0.0769), 'low': {'0': np.float64(-0.10497347319017471)}}
+119 3 sig 0.317 best -1.0638 {'margin': np.float64(0.0784), 'gap0': np.float64(0.0618), 'low': {'0': np.float64(-0.0637231159039681)}}
+205 5 sig 0.374 best -1.0539 {'margin': np.float64(0.0786), 'gap0': np.float64(0.0589), 'low': {'0': np.float64(-0.053849365049951546)}}

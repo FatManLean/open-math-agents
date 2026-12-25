@@ -242,3 +242,10 @@ EARLIER n3 numbers without that correction are INVALID.
 - *** NEW IDEA (kq.py): NO two-particle trial functions.  Psi = M + Y, M = sum p_i x m_i + h.c. (m_i in Q), Y in QxQ.  For Y use the fixed-y inequality on Q ONLY, WITH SOURCES:
   for every y:  <u,(C_Q - V_y/2 - rho(x) + rho(y))u> - 2 Re sum_i w_i <u, p_i V_y> + w* K(y) w >= 0  (u in Q, w in C^5)
   => H(Psi) >= H(M) - 2 int m(y)* K(y) m(y) dy : only a radial one-particle problem for (m_i) is left (exactly solvable by 1D certificates).
+- *** (Dec 25, 12:20 PM ET) THE NEW SCHEME WORKS NUMERICALLY (kq2.py, kq2o.py): whole final slack +.0200 (exact .0246) with NO two-particle trial functions, C from snap_c1.pkl,
+  antisymmetric multiplier tau(|x|,|y|) optimised by L-BFGS (concave problem).  Even rho = 1.5 exp(-r) gives +.0079.  No nu, no P-block in E1.
+- (12:30 PM ET) With E1-on-Q margin reserved t0: slack .0216 (t0 .01), .0200 (t0 .02), .0164 (t0 .03) for optnf_c1.pkl (kq2t.py).  So both parts have about .02 to spare.
+- !!! (12:50 PM ET) CORRECTION: the +.02 of kq2.py was WRONG (coupling C_PQ between M and Y missing in the source: S_i = V_y p_i - c_i).  With it: sector 0 = -.03 for snap_c1.
+  c_2s, c_1s are free (no constraint in Cert couples core to Q), c_2p = Q(F_P - V_eta)2p must vanish => choose P = eigenfunctions of F_P - V_eta (kq3.py), allowed = EP - eps + 99.4592.
+- RULE (Dec 25, 10:20 AM ET measured; the "12:xx PM" stamps above are guesses, real time was about 10:00-10:20 AM): report a margin to the user ONLY after (1) Lean verified it or (2) an independent second calculation agrees.
+  Required check for the new scheme: K_hat - G_QQ(exact) >= 0 in every sector (kqx.py).  A violation means a missing term.

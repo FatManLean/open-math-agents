@@ -15,7 +15,7 @@ class NF(FIN):
         """smallest local W (in the low states) with W>=K_P on Q for all l"""
         from scipy.optimize import linprog
         A=s.A;Q=s.F.Q;S=s.S;lr=np.log(Q.r);lk=np.log(KW_);n=len(KW_);idx=np.clip(np.searchsorted(lk,lr)-1,0,n-2);t=np.clip((lr-lk[idx])/(lk[idx+1]-lk[idx]),0,1);H=np.zeros((n,len(Q.r)));H[idx,np.arange(len(Q.r))]=1-t;H[idx+1,np.arange(len(Q.r))]=t
-        S._prep(getx('F',pickle.load(open('e0_F_v0.pkl','rb'))['bv']));C=S.Cm;c=0
+        S._prep(getx('F',getattr(s,'vfit',None) if getattr(s,'vfit',None) is not None else pickle.load(open('e0_F_v0.pkl','rb'))['bv']));C=S.Cm;c=0
         for l in range(s.lm+1):
             q=slice(s.no[l],None);e,u=np.linalg.eigh(C[l][q,q]);w=np.exp(-(e-.15)/.2);c=c+(H*Q.w)@(w@(u.T@Q.U[l][q])**2)
         AA=[];bb=[];z=np.full(n,2.)
@@ -34,7 +34,7 @@ class NF(FIN):
         for l in range(s.lm+1):
             c=S.Cm[l];q=slice(no[l],None);o=slice(0,no[l]);L=S.Fb[l]+s.KP[l]-S.Ub[l]-S.Vb[l]-s.Wb[l]+mu*np.eye(len(c));ph=c[o,q].copy();c[q,q]=L[q,q];mx=getattr(s,'mix',{});c[o,q]=ph
             for i in range(no[l]):
-                md=mx.get((l,i),'phi');c[i,q]=dict(phi=ph[i],loc=L[i,q],zero=0*ph[i],m0=S.m0 if l==1 else ph[i],F=(S.Fb[l]-S.Vb[l])[i,q])[md] if isinstance(md,str) else md*ph[i]
+                md=mx.get((l,i),'phi');c[i,q]=dict(phi=ph[i],loc=L[i,q],zero=0*ph[i],m0=S.m0*getattr(s,'fac',1.) if l==1 else ph[i],F=(S.Fb[l]-S.Vb[l])[i,q])[md] if isinstance(md,str) else md*ph[i]
             c[q,o]=c[o,q].T;s.Lpq=getattr(s,'Lpq',{});s.Lpq[l]=(L[o,q].copy(),ph)
             if l==1: m=S.m0-c[iv,no[1]:];c[q,q]-=np.outer(m,m)/kx;s.m=m
 if __name__=='__main__':

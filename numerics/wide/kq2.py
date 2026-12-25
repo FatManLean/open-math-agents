@@ -27,7 +27,7 @@ class KM2:
                 ls=list(range(m,5));V=s.k.V[iy][m];sz=[len(C[l]) for l in ls];off=np.cumsum([0]+sz);q=np.concatenate([np.arange(off[j]+no[l],off[j+1]) for j,l in enumerate(ls)]);p=np.concatenate([np.arange(off[j],off[j]+no[l]) for j,l in enumerate(ls)]).astype(int);T=sl.block_diag(*[C[l][no[l]:,no[l]:]+np.tensordot(tv[:,iy],s.k.HU[l],1) for l in ls])-.5*V[np.ix_(q,q)]
                 try: cf=sl.cho_factor(T-s.t0*np.eye(len(T)))
                 except Exception: return None,None
-                S=V[np.ix_(q,p)];X=sl.cho_solve(cf,S);KK=S.T@X;row.append((X,ls,[len(C[l])-no[l] for l in ls]))
+                S=V[np.ix_(q,p)]-sl.block_diag(*[C[l][no[l]:,:no[l]] for l in ls]);X=sl.cho_solve(cf,S);KK=S.T@X;row.append((X,ls,[len(C[l])-no[l] for l in ls]))
                 if m==0: out[iy,:6]=[KK[0,0],KK[0,1],KK[1,1],KK[0,2],KK[1,2],KK[2,2]]
                 else: out[iy,6]=KK[0,0]
             sol.append(row)
@@ -76,8 +76,10 @@ class KM2:
         F=s.fr(Kc);S=s.g.S;C=S.Cm;src=s.src;q={};Zs={};low={}
         for k,P in S.Ct.P.items():
             pp,qq=P.pp,P.qq;I=np.where(~qq)[0];Hx=P.one(C)-S.W0[k];H=(Hx-s.KM(k,F))[np.ix_(I,I)];iM=~pp[I];H[iM,iM]-=2*tM
-            sc=1/np.sqrt(np.maximum(np.diag(H),.05));e=np.linalg.eigvalsh(H)[0];low[k]=e
-            if e<=1e-4: return -1+min(e,0),dict(low=low),None
+            ee,uu=np.linalg.eigh(H);e=ee[0];low[k]=e
+            if e<=2e-3:
+                worst=min(low.items(),key=lambda q:q[1]) if False else (k,e);Zf=np.zeros(P.off[-1]);Zf[I]=uu[:,0];Zf[pp]=0;D=np.zeros((7,len(s.Q.r)));s.dens(k,Zf,D);bad=getattr(s,'_b',None)
+                return -1+min(e,.002),dict(low=low),-(D*s.Q.w)@s.k.H.T
             for key,ty,y in src[k]: Z=np.linalg.solve(H,y[I]);q[key]=(ty,float(y[I]@Z));Zf=np.zeros(P.off[-1]);Zf[I]=Z;Zf[pp]=0;Zs[key]=(k,Zf)
         cs=[.5*sum(x if t_=='fix' else ww[key]*x for key,(t_,x) in q.items()) for ww in S.Ct.ws];iw=int(np.argmax(cs));ww=S.Ct.ws[iw];val=S.gap0-S.Dc-cs[iw]
         if not want: return val,dict(low=low,q={k:round(x[1],4) for k,x in q.items()}),None
