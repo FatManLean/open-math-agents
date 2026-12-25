@@ -216,3 +216,7 @@ EARLIER n3 numbers without that correction are INVALID.
   integrable: use Z' u^2 = (Z u^2)' - 2 Z u u').  Size about c^2/L^3 = .003.
 - LMI is linear in (S, V): S linear in y between nodes y_i, node ratio about 1.2 (about 25 nodes); y >= 10 by one local bound.
 - Exchange: one separate step E0: C <= allowed operator (few LMIs with running integrals for the exchange).
+- (12:10 PM ET) EXCHANGE IS FREE for F: on Q the exchange operator K_P can be replaced by ONE local function W_x(r) for all l (K_P <= W_x as operators, no finite rank);
+  the lowest eigenvalues of C on Q do not change (exch.py).  So C = 1/2 p^2 + U(r) + finite rank on P.  No exchange anywhere else.
+- (12:40 PM ET) nf.py: new formulation for F.  C_QQ = 1/2p^2+U(r) local (exchange -> W_x), C_{2p,Q} = m0 = Q(F_P - V_eta)2p (then no kx term), C_{1s,Q} = local or 0,
+  C_{2s,Q} = Q phi 2s.  Exact final slack .025-.026 before re-optimising (allowed .05).
