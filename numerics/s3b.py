@@ -119,7 +119,7 @@ class B3:
         return y
     def ev(s,y,secs=((0,0,1),(1,0,1),(1,0,-1),(1,1,1),(1,1,-1),(2,0,1),(2,0,-1)),parts=False):
         ag,om,mn=s.omega(y)
-        if om.min()<=1e-3: return dict(eig=float(om.min())-1,cost=None,viol=[round(v,3) for v in s.viol],Dc=float(s.Dc))
+        if om.min()<=1e-3: return dict(eig=1e4*(float(om.min())-.01)-100,cost=None,viol=[round(v,3) for v in s.viol],Dc=float(s.Dc))
         N,Vd=s.Npot(om);s.N=N;s.om=om;s.ag=ag;out={};q={};cost=None
         for L,par,sg in secs:
             H,Nm,isR,pp,qq,info=s.sector(L,par,sg,N);H2=H-Nm;e=float(np.linalg.eigvalsh(H2)[0]);k=f"{L}{'nu'[par]}{'+' if sg>0 else '-'}";out[k]=round(e,4)
