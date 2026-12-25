@@ -1,0 +1,9 @@
+t -1.6126 up -0.2936 tr 0.210 0s
+t 0.0025 up 0.0032 tr 0.021 61s
+t 0.0043 up 0.0044 tr 0.006 122s
+t 0.0053 up 0.0058 tr 0.023 182s
+lp The HiGHS status code was not recognized. (HiGHS Status 15: model_status is Unknown; primal_status is Feasible)
+t 0.0058 up 0.0058 tr 0.001 244s
+(3,3,2,1,0) theta 0.15 spherical t* 0.0058 up 0.0058 273s
+  nu [3.0, 0.0, 2.64, 0.0, 0.51, 0.68, 0.81, 0.25, 0.0, 0.0, 0.05, 0.0, 0.0]
+  rho [4.209, -0.81, 4.148, -1.675, 0.436, 0.136, -0.141, -0.105, -0.099, -0.147, -0.235, -0.304, 0.0]
