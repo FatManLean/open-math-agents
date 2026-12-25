@@ -7,3 +7,11 @@ t -0.0000 up 0.0166 tr 0.003 rows 2312 180s
 t -0.0000 up 0.0166 tr 0.003 rows 2312 240s
 t -0.0000 up 0.0166 tr 0.003 rows 2312 300s
 lp The HiGHS status code was not recognized. (HiGHS Status 15: model_status is Unknown; primal_status is Infeasible)
+t -0.0000 up 0.0166 tr 0.003 rows 2312 360s
+t -0.0000 up 0.0166 tr 0.003 rows 2312 421s
+lp The HiGHS status code was not recognized. (HiGHS Status 15: model_status is Unknown; primal_status is Feasible)
+t -0.0000 up 0.0166 tr 0.003 rows 2312 481s
+t -0.0000 up 0.0166 tr 0.003 rows 2312 541s
+(4,4,2,1,0) theta 0.15 spherical t* -0.0000 up 0.0166 560s
+  nu [0.02, 0.0, 0.0, 0.0, 0.01, 0.0, 0.01, 0.0, 0.01, 0.01, 0.0, 0.01, 0.0, 0.03, 0.02, 0.04, 0.0, 0.0, 0.0, 0.0]
+  rho [3.719, -3.728, -4.032, -4.039, 0.805, -4.055, 1.353, -4.079, -0.005, -0.011, 0.001, -0.009, 0.0, -0.047, -0.017, -0.078, 0.024, -0.023, 0.0, 0.0]

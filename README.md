@@ -197,3 +197,5 @@ EARLIER n3 numbers without that correction are INVALID.
 - (8:20 AM ET) E1gen spherical with Pi = P + 4 s + 4 p functions (no d,f): t* = +0.0206 at theta .15 (e1g_44.pkl);  3 s + 3 p: 0.0074.  USE (4,4,0,0,0).
 - The H2 files (h2parts W_A..W_G) already contain an exact engine for int int ev A(|x|) ev B(|y|) |x-y|^(2m-1), m<=2 (kernels 1/s, s, s^3) on Slater-type lists.
 - Next: replace the family K^y by two operators: near (|y|<=R0): K_a with b = c^2/(2a), c=(1+eps)(1-theta)/2 (exact square), far (|y|>=R0).
+- !!! (9:20 AM ET) INVALID: e1gen/e1two results with coarse y-grids (0.0058, 0.0074, 0.0206, 0.016): rho,nu oscillate between the sampled y.
+  Rule: the knots of rho,nu must be exactly the sampled y values (plus 0 and infinity).  step1r.py (28 values of y, 16 knots, all covered) stays valid: 0.0356.
