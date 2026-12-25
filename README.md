@@ -224,5 +224,6 @@ EARLIER n3 numbers without that correction are INVALID.
   Joint optimisation running: opt_nf.py (optnf_a1.pkl, optnf_a2.pkl), objective = final slack with the dual bound using the E1 margin as reserve.
 - Lean plan for E1, axis e3: class D = chi(|x|) q(x); with zeta = x1+i x2: q = sum_m zeta^m p_m(r^2, z), so for fixed m functions of (r, t=z/r):
   (1-t^2)^(m/2) * polynomial in t.  S p = -(1-t^2)p'' + 2(m+1) t p' + m(m+1) p,  S t^n = (n+m)(n+m+1) t^n - n(n-1) t^(n-2)  (triangular => tail eigenvalue bound).
-- (1:45 PM ET) The dual loss shrinks with the product basis: with (9,9,8,6,5) it is about .005 even at t = .004 (chk.py).  New joint optimisation: opt_nf2.py -> optnf_b1.pkl, optnf_b3.pkl.
+- (Dec 25, before 9 AM ET) The dual loss shrinks with the product basis: with (9,9,8,6,5) it is about .005 even at t = .004 (chk.py).  New joint optimisation: opt_nf2.py -> optnf_b1.pkl, optnf_b3.pkl.
 - Lean next: Z_C.lean = density of polynomials in H1 of a ball (convolution with the polynomial kernel (1-|x|^2)^n, derivative commutes).
+- (Dec 25, 9:10 AM ET, measured) User sent arXiv 2612.12980 (Lieb-Oxford constant < 1.4508, Lean archive scatterer/lieb-oxford-lean-archive, Lean/Mathlib 4.36, Apache 2). Checked: useless for H3, bound on F indirect energy -18.1 vs true about -10, allowed error .05.
