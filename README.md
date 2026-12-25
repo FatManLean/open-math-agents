@@ -42,3 +42,12 @@ exchange coupling is at most tr K_v A_QQ.
 Next: `Y_E` concrete version: V = H1 spinors (submodule of pairs function/weak gradient), forms S, h, W as integrals, Coulomb positivity
 (D(rho+eta) >= 0 and X(A,B) >= 0), and the identity between `en` and `hfEnergy`. After that H3 needs only one thing: a certificate (`HR.Cert`).
 Chlorine with exact sets of 15 shells (4,4,4,2,1): eigenvalue 0.042, cost 0.074 of 0.0948. With 11 shells (3,3,3,2,0) it fails so far (-0.008).
+
+## NEW ROUTE (Dec 25): non-commutative Perron-Frobenius ("PF scheme"), files numerics pf1..pf4.py
+Fact: V(x-y) positive definite => delta -> V.delta (Schur product) is completely positive.  For C_R G + G C_R - R(V.G)R >= R(V.S)R with G>=0
+(one-body operator inequality on R) the form <Y,(C_L+C_R)Y> - <Y,V.Y> on operators R->R is >=0 and its coupling to M: v->R is bounded by
+4 tr M Q^-1 M^t (V.G) with S=Q on v (Schwarz inequality for CP maps; Q may differ for every multipole k; shift of Kraus operators by constants
+replaces V by V-phi_x-phi_y+d for k=0 and fixes C_{vR}=phi).  So NO two-particle analysis: only one-body operator inequalities + a small finite block on v.
+v = 3s,3p + a few virtual shells.  Result Cl, v=(3s,3p,+1s,1p,1d), small grid (pf4_v111.json): lowest eigenvalue 0.058, cost 0.045 of allowed 0.102 (theta=0.23).
+theta = multiplier for "adding an electron does not lower the energy" (E(gamma)-theta <h|F_gamma|h>), allowed = 0.0948+0.0328 theta.
+Proof of PF in finite dimension: the minimiser delta of the quotient can be replaced by |delta| (CP map), then pair the eigen-equation with G.
