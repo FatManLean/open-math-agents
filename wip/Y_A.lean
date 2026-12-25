@@ -1,6 +1,6 @@
 import Mathlib
 open Finset
-open scoped ComplexConjugate
+open scoped ComplexConjugate ComplexOrder
 
 namespace HR
 variable {V : Type*} [AddCommGroup V] [Module ℂ V]
@@ -16,7 +16,7 @@ lemma Herm.real {B : SF V} (h : Herm B) (a : V) : ((B a a).re : ℂ) = B a a := 
 /-- positive on a set of vectors -/
 def Pos (B : SF V) : Prop := ∀ a, 0 ≤ (B a a).re
 
-variable {m : Type*} [Fintype m] [DecidableEq m]
+variable {m : Type*} [Fintype m]
 
 /-- orthogonal projection of `x` on an orthonormal family -/
 noncomputable def pr (S : SF V) (e : m → V) (x : V) : V := ∑ i, S (e i) x • e i
@@ -24,7 +24,7 @@ noncomputable def pr (S : SF V) (e : m → V) (x : V) : V := ∑ i, S (e i) x �
 lemma S_pr_right {S : SF V} (e : m → V) (x y : V) : S y (pr S e x) = ∑ i, S (e i) x * S y (e i) := by
   unfold pr; rw [map_sum]; exact Finset.sum_congr rfl fun i _ => by rw [map_smul, smul_eq_mul]
 
-lemma S_e_pr {S : SF V} {e : m → V} (he : ∀ i j, S (e i) (e j) = if i = j then 1 else 0) (x : V) (i : m) :
+lemma S_e_pr [DecidableEq m] {S : SF V} {e : m → V} (he : ∀ i j, S (e i) (e j) = if i = j then 1 else 0) (x : V) (i : m) :
     S (e i) (pr S e x) = S (e i) x := by
   rw [S_pr_right]; simp [he]
 
@@ -35,7 +35,7 @@ lemma pr_left {S : SF V} (e : m → V) (x y : V) (B : SF V) : B (pr S e x) y = �
   rw [LinearMap.map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul]
 
 /-- Bessel's inequality -/
-lemma bessel {S : SF V} (hS : Herm S) (pS : Pos S) {e : m → V} (he : ∀ i j, S (e i) (e j) = if i = j then 1 else 0) (x : V) :
+lemma bessel [DecidableEq m] {S : SF V} (hS : Herm S) (pS : Pos S) {e : m → V} (he : ∀ i j, S (e i) (e j) = if i = j then 1 else 0) (x : V) :
     ∑ i, ‖S (e i) x‖ ^ 2 ≤ (S x x).re := by
   have h0 := pS (x - pr S e x)
   have h1 : S (pr S e x) x = ((∑ i, ‖S (e i) x‖ ^ 2 : ℝ) : ℂ) := by
@@ -46,12 +46,14 @@ lemma bessel {S : SF V} (hS : Herm S) (pS : Pos S) {e : m → V} (he : ∀ i j, 
     exact Finset.sum_congr rfl fun i _ => by rw [S_e_pr he, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; rfl
   have h3 : S x (pr S e x) = ((∑ i, ‖S (e i) x‖ ^ 2 : ℝ) : ℂ) := by
     rw [← hS.symm, h1, Complex.conj_ofReal]
-  rw [map_sub, LinearMap.sub_apply, map_sub, map_sub, h1, h2, h3] at h0
+  have h4 : S (x - pr S e x) (x - pr S e x) = S x x - S x (pr S e x) - (S (pr S e x) x - S (pr S e x) (pr S e x)) := by
+    rw [map_sub S, LinearMap.sub_apply, map_sub, map_sub]
+  rw [h4, h1, h2, h3] at h0
   simp only [sub_self, sub_zero, Complex.sub_re, Complex.ofReal_re] at h0
   linarith
 
 /-- for a positive form `X` on the span of an orthonormal family `e`, compressing by an orthonormal family `φ` lowers the trace -/
-lemma trace_compress {S : SF V} (hS : Herm S) (pS : Pos S) {ι : Type*} [Fintype ι] [DecidableEq ι] {e : ι → V}
+lemma trace_compress [DecidableEq m] {S : SF V} (hS : Herm S) (pS : Pos S) {ι : Type*} [Fintype ι] [DecidableEq ι] {e : ι → V}
     (he : ∀ i j, S (e i) (e j) = if i = j then 1 else 0) {φ : m → V} (hφ : ∀ i j, S (φ i) (φ j) = if i = j then 1 else 0)
     {X : SF V} (hX : Herm X) (pX : ∀ c : ι → ℂ, 0 ≤ (X (∑ a, c a • e a) (∑ a, c a • e a)).re) :
     ∑ i, (X (pr S e (φ i)) (pr S e (φ i))).re ≤ ∑ a, (X (e a) (e a)).re := by
@@ -70,14 +72,17 @@ lemma trace_compress {S : SF V} (hS : Herm S) (pS : Pos S) {ι : Type*} [Fintype
     · intro c
       rw [← quad, Complex.le_def]
       exact ⟨pX c, by rw [← hX.real]; simp⟩
-  obtain ⟨B, hB⟩ := Matrix.posSemidef_iff_eq_conjTranspose_mul_self.1 hG
+  obtain ⟨n, w, hw⟩ := Matrix.posSemidef_iff_eq_sum_vecMulVec.1 hG
+  let B : Fin n → ι → ℂ := fun k a => conj (w k a)
   -- `x k` are the vectors with `X = ∑ |x k⟩⟨x k|` on the span
-  let x : ι → V := fun k => ∑ a, conj (B k a) • e a
+  let x : Fin n → V := fun k => ∑ a, conj (B k a) • e a
   have ent : ∀ a b, X (e a) (e b) = ∑ k, conj (B k a) * B k b := by
     intro a b
-    have := congrFun (congrFun hB a) b
-    rw [Matrix.mul_apply] at this
-    simpa [G, Matrix.conjTranspose_apply] using this
+    have := congrFun (congrFun hw a) b
+    simp only [G, Matrix.of_apply] at this
+    rw [this, Matrix.sum_apply]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    simp [B, Matrix.vecMulVec_apply]
   have Sx : ∀ k b, S (x k) (e b) = B k b := by
     intro k b
     simp only [x, map_sum, LinearMap.sum_apply, LinearMap.map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul, he]
