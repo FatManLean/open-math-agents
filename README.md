@@ -130,7 +130,7 @@ One-body space Q = B (finite, STO, ~5 radial per l, l<=4) + w (complement).
 - Useful idea for one-particle parts: dynamic programming in r (Riccati matrices on a grid), orthogonality constraints as running integrals,
   exchange attraction as an auxiliary potential channel: -D(f,f) = min over phi of (1/4pi) int |grad phi|^2 - 2 int f phi.  No finite basis needed there.
 
-## BREAKTHROUGH (Dec 25, 06:30 ET): FINITE-RANK BOUND, no tail at all  (numerics wide/frb.py, frt.py)
+## BREAKTHROUGH (Dec 25, about 6:15 AM ET): FINITE-RANK BOUND, no tail at all  (numerics wide/frb.py, frt.py)
 Identity: 1/|x-y| = K_x + K_y - L*L,  K = 1/2 p a p + 1/(8a),  L_x f = sqrt(a/2)(grad f + n f/(2a)).
 Hence for any finite space B:  K+K-V >= S on B x B and 0 on the complement, S = (B H'^-1 B)^-1 (Schur complement), i.e.
    V <= K_x + K_y - sum G^-1_ij |h_i><h_j|,  h_i in B x B, G_ij = Gram matrix of fields chi_i with L* chi_i = h_i (dual / Bazley-Fox).
@@ -139,39 +139,46 @@ Tests: Cl, B=(8,8,7,6,5) functions for l=0..4 inside 14..18 functions per l: sco
 Dual with rational integrals: K_eps with (1+eps)V <= K+K, so K+K-V >= L*L + eps V.  h = L*L g + r, cost <g,(K+K-(1+eps)V)g> + (1/eps) int int s r^2,
 kernels 1/s, 1, s only.  a = A(1-exp(-k r)), b = (1+eps)^2/(8A) (1+1/(k r)) >= (1+eps)^2/(8a): everything stays in the STO algebra.
 
-## CAREFUL (Dec 25, 07:05 ET): missing condition in frb.py
+## CAREFUL (Dec 25, morning): missing condition in frb.py
 On B x w the one-body term Chat_B x 1 must also be >= 0, i.e. Chat_B >= 0 (frb.py only tested D_ww >= 0).  Local K_a gives min(C-K_a) on Q = -0.11 (F), -0.39 (Cl).
 Being tested: K = K_a - kappa_B (finite rank lowering), then K+K-V must stay positive on the complement of B x B.  frmin results (0.034 with B=(4,4,3,2)) are NOT yet valid.
 
-## Corrected design (Dec 25, 07:40 ET)
+## Corrected design (Dec 25, morning)
 - With the condition Chat_B>=0 included (frk.py): B=(8,8,7,6,5) still gives F 0.029, Cl 0.061 (valid).  Small B results (frmin) are INVALID.
 - Key facts: V = (K_x - L_x*L_x) + (K_y - L_y*L_y), with K_x - V/2 >= 0 for every FIXED y.  For hermitian Psi the two halves are equal.
 - Sharp finite-rank bound S follows from CRUDE positivity (modulo finite rank on (P+B)^2) + explicit dual functions g (residual paid by eps V, kernels 1/s,1,s).
 - Numerics (unif.py): C_Q - (1/2)/|x-y| >= 0.02..0.06 on Q for EVERY point y (F and Cl).  P part: negative (-0.2) only for y inside the atom,
   to be paid by a reserved local function nu(r) on Q (Step 2: C2_Q + omega P >= nu(r)).
 - Being tested: is there a purely local K = 1/2 p a p + b(r) with K - V_y/2 >= 0 for all y and K <= C_Q?  (convex problem in (a,b))
-- (08:15 ET) A single local K for all y does NOT exist for F: best t = -0.031 (locLP.py, cutting planes, converged).  Next: K may depend on |y|
+- A single local K for all y does NOT exist for F: best t = -0.031 (locLP.py, cutting planes, converged).  Next: K may depend on |y|
   (SOS with a(x,|y|) is allowed because each half is a one-particle form for fixed y); test t*(y) for each y separately.
 
-## SIMPLIFICATION (Dec 25, 08:35 ET): no big matrices at all
+## SIMPLIFICATION (Dec 25, morning): no big matrices at all
 Let H = C+C-V on Psi = M+M*+Y (no PP part).  If H_eps >= 0 is known CRUDELY, then min over Psi of H(Psi)+2<l,Psi> >= -(dual bound), and the sources l are only
 the A-M coupling functions and the linear terms: about 2-6 per sector.  So the sharp part needs only trial functions g_j (sums of products) and tiny Gram matrices,
 kernels 1/s, 1, s.  Crude part: (i) H_eps + omega P x P >= 0:
    for every y:  C - (1+s) Q nu Q - (1+eps)/2 V_y + nu(y) P >= 0 on P+Q   (one particle, x),   and  Q nu Q(1+s) + omega P >= nu(r).
 F: with K depending on |y| (local SOS) t*(y) >= 0.010 for all y on Q (locLPy.py).  Cl fails there at y=0.9 => use F.
-- (08:50 ET) step1.py: condition (i) holds for F: t* = 0.0079 (s=.1, eps=.01), 0.0224 with mu shifted by +0.02.  Cl: -0.085, fails.  DECISION: F.
+- step1.py: condition (i) holds for F: t* = 0.0079 (s=.1, eps=.01), 0.0224 with mu shifted by +0.02.  Cl: -0.085, fails.  DECISION: F.
 - Remaining numerics before Lean: N1 joint choice of C (E1 margin >= .015, final slack >= .02); N2 E1 via spherical K^y (field A = (1+eps)/2 n + beta(r) xhat)
   and a radial matrix-Riccati certificate; N3 size of trial functions g for the few sources, cost  <g,H_eps g> + int int r^2/(eps/s+2t).
 
-## CRUDE HALF NEARLY SHARP (Dec 25, 09:30 ET)  numerics wide/step1r.py
+## CRUDE HALF NEARLY SHARP (Dec 25, about 6:40 AM ET)  numerics wide/step1r.py
 For hermitian Psi, <Psi,(rho(y)-rho(x))Psi> = 0 for any function rho.  Adding it to (i):
    for every y:  C - (1+s) Q nu Q - rho(x) + rho(y) + nu(y) P - (1+eps)/2 V_y - tau T_Q >= t     (one particle in x)
 F, mu shift 0: t* = 0.0356 (eps .02, tau 0), 0.0235 (tau .03), 0.0153 (eps .1).  True value (lowest eig of C+C-V on no-PP) / 2 = 0.039.
 SHARP HALF (n3.py, bookkeeping corrected): reserve W = eps V + 2t + tau (T_Q + T_Q); cost(l) = <g,(H-W)g> + <r,W^-1 r>, r = l-(H-W)g.
 With products of (8,8,7,6,5) functions, eps .02, t .005, tau .04: lowest eigenvalue 0.022 against exact 0.032.
 EARLIER n3 numbers without that correction are INVALID.
-- (09:45 ET) COMBINED (final1.py): allowed 0.05, cost 0.030, all other eigenvalues >= 0.02 with eps .02, t .015, tau .03, products of (8,8,7,6,5).  Final slack about 0.02.
+- COMBINED (final1.py): allowed 0.05, cost 0.030, all other eigenvalues >= 0.02 with eps .02, t .015, tau .03, products of (8,8,7,6,5).  Final slack about 0.02.
 - Plan for proving E1: spherical K^y = 1/2 p a p + b with field A = alpha(r)(1+eps)/2 n + beta(r) xhat, i.e.
   b(r) >= sup_angle (1+eps)(1-alpha)/(2s) + [alpha^2(1+eps)^2/4 + alpha(1+eps)beta c + beta^2]/(2a) - (1+eps)alpha' c/4 - (beta'+2beta/r)/2, c = n.xhat = (r^2+s^2-y^2)/(2 r s).
   Then one radial inequality per l (exchange attraction via auxiliary potentials phi, orthogonality via running integrals), certified by a
   piecewise polynomial matrix S(r):  d/dr(X^T S X) completes the square, pointwise LMI checked with Bernstein coefficients.
+
+## Lean plan for E1 (angular reduction), Dec 25, 6:50 AM ET
+ B1 density in H1 of (radial cutoff) x (polynomial): C1-approximation of f in Cc-infinity by polynomials: approximate d1 d2 d3 f uniformly, integrate three times.
+ B2 harmonic decomposition of polynomials by induction on the degree with L^2 p = n(n+1)p - r^2 Lap p;  orthogonality from int w(r) L_i F = 0.
+ B3 exchange: D_k(g,g) = 2 int int_{s<r} s^(k+2) g(s) r^(1-k) g(r): a running integral t' = s^(k+2) g and a first-order coupling, NO auxiliary potential needed.
+ B4 one-dimensional LMI lemma: state X = (u, running integrals), piecewise polynomial S(r), d/dr (X^T S X).
+ B6 pointwise SOS for K^y.   B7 integrate E1 over y.   B8 dual bound for the sources.
