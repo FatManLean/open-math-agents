@@ -1,0 +1,4 @@
+Cl lmax 4 dim 275 QQ lowest 0.1678 with Lam: pf -0.1122 min 2Lam 0.161 lowest C [0.206, 0.23, 0.245, 0.257, 0.265] 0
+Cl lmax 5 dim 330 QQ lowest 0.1630 with Lam: pf -0.1245 min 2Lam 0.161 lowest C [0.206, 0.23, 0.245, 0.257, 0.265, 0.272] 0
+Cl lmax 6 dim 385 QQ lowest 0.1603 with Lam: pf -0.1316 min 2Lam 0.161 lowest C [0.206, 0.23, 0.245, 0.257, 0.265, 0.272, 0.278] 0
+Cl lmax 8 dim 495 QQ lowest 0.1577 with Lam: pf -0.1386 min 2Lam 0.161 lowest C [0.206, 0.23, 0.245, 0.257, 0.265, 0.272, 0.278, 0.285, 0.292] 1

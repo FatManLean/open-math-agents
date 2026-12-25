@@ -105,3 +105,15 @@ One-body space Q = B (finite, STO, ~5 radial per l, l<=4) + w (complement).
  (Z3) HR.pf on E = finite space containing B, G = G_fin + eps (1_E - B): works exactly because 1_E-B commutes; needs c_w >= Vhat(r,r)/2 + ...
  (Z4) finite matrices on P x B, PP, virt^2 (parity sectors, ~60 dims) and the weights sum over B x B.
  (Z5) w-couplings, linear terms, energy of the reference, final assembly with HR.lower.
+- (00:45 ET) `Z_A.lean` PROVED (HR.field): for f in H1, C1 bounded field A, weight a: int (div A/2 - |A|^2/(2a))|f|^2 <= 1/2 int a|grad f|^2.  run 51733815902.
+
+## State at 01:00 ET, Dec 25
+- E-scheme with all l up to 8 (lconv.py): Cl QQ lowest 0.158 (0.168 at l<=4), pf -0.139 (-0.112); F 0.083, -0.534.  Margins survive for Cl; weights shift by about 0.03.
+- Searches running in background: esch.py v221 (Cl, best 0.0508), eschF.py v332 (F, best 0.0266).
+- BIGGEST OPEN DESIGN POINT: the one-body inequality on the infinite complement, accurate to about 0.03 on low states, with integrals that stay rational.
+  Candidate A: inertia lemma  D >= D B (B D B)^-1 B D  when D has at most dim B negative directions (crude count per l) and B D B < 0.
+  Candidate B: radial finite elements: int u'^2 = int (I_h u)'^2 + int ((u - I_h u)')^2 exactly in 1D, bubbles have energy >= pi^2/(2 h^2) everywhere (also far out),
+  so near/far needs no special treatment; P-orbitals as piecewise polynomials; logs of node ratios need rational enclosures.
+  2p channel: write M=(m_1s, m_2s, vector field v); direct potential of 2p is diagonal in radial/tangential parts of v, kinetic coupling
+  int|grad v|^2 = int b'^2+c'^2+((L(L+1)+2) b^2 + L(L+1) c^2 - 4 sqrt(L(L+1)) b c)/r^2 for v = b Y rhat + c grad Y/sqrt(L(L+1)).
+- Needed in every design: angular decomposition on the sphere (polynomials dense + Casimir L p = n(n+1)p - r^2 Lap p, Bessel for (L_1 p, L_2 p, L_3 p)).
