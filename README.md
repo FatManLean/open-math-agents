@@ -12,10 +12,12 @@
 
 ### Where H3 stands
 - **Proved in Lean** (`wip/`, standard axioms only): a certificate implies the lower bound (`HR.single`, `HR.lower`), the site's energy equals the
-  abstract energy form (`HR.energy_form`), and a non-commutative Perron-Frobenius criterion for positive maps (`HR.pf`).
+  abstract energy form (`HR.energy_form`), a non-commutative Perron-Frobenius criterion for positive maps (`HR.pf`), and a
+  vector-field inequality in H¹ (`HR.field`), the tool for the one-electron bounds.
 - **Floating point only, not a proof:** the inequalities a certificate must satisfy hold for F⁻ and, with about twice the relative room, for Cl⁻.
-- **Tried and failed:** two shorter ways to verify the certificate. One used an inequality that is false in general. The other misses numerically.
-- **Missing:** a rigorous proof of the two-electron inequality, including the infinite-dimensional part. Resume notes are on the branch
+- **Floating point only:** a way to verify the two-electron inequality using `HR.pf` plus small finite matrices passes for F⁻ and Cl⁻.
+- **Tried and failed:** several shorter ways to verify it. One used an inequality that is false in general, the others miss numerically.
+- **Missing:** rigorous error bounds for all of this, above all for the infinite-dimensional part. Resume notes are on the branch
   [`h3-checkpoints`](https://github.com/FatManLean/open-math-agents/tree/h3-checkpoints).
 
 - `paper/`: the write-up, with proofs of the reductions and the numerical tables
