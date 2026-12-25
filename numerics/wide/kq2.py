@@ -3,7 +3,7 @@ import sys
 from kq import *
 class KM2:
     def __init__(s,fn=None,v=None,nb=(4,)*5,rg=(.25,40),ext=(.12,60,8),ys=None,lz=1.):
-        s.k=KQ(fn,nb,rg,ext,ys,v);s.ys=s.k.ys;s.n=len(s.ys);s.Q=s.k.Q;s.g=s.k.g;s.no=[s.g.A.no[l] if l<2 else 0 for l in range(5)];s.lz=lz;s.setup()
+        s.k=KQ(fn,nb,rg,ext,ys,v);s.ys=s.k.ys;s.n=len(s.ys);s.Q=s.k.Q;s.g=s.k.g;s.no=[s.g.A.no[l] if l<2 else 0 for l in range(LMX[0]+1)];s.lz=lz;s.setup()
     def setup(s):
         """angular tables: for each sector list of (block i, block j, sw, l1,l3,kk, coef)"""
         s.tab={}
@@ -24,7 +24,7 @@ class KM2:
         for iy in range(s.n):
             row=[]
             for m in (0,1):
-                ls=list(range(m,5));V=s.k.V[iy][m];sz=[len(C[l]) for l in ls];off=np.cumsum([0]+sz);q=np.concatenate([np.arange(off[j]+no[l],off[j+1]) for j,l in enumerate(ls)]);p=np.concatenate([np.arange(off[j],off[j]+no[l]) for j,l in enumerate(ls)]).astype(int);T=sl.block_diag(*[C[l][no[l]:,no[l]:]+np.tensordot(tv[:,iy],s.k.HU[l],1) for l in ls])-.5*V[np.ix_(q,q)]
+                ls=list(range(m,LMX[0]+1));V=s.k.V[iy][m];sz=[len(C[l]) for l in ls];off=np.cumsum([0]+sz);q=np.concatenate([np.arange(off[j]+no[l],off[j+1]) for j,l in enumerate(ls)]);p=np.concatenate([np.arange(off[j],off[j]+no[l]) for j,l in enumerate(ls)]).astype(int);T=sl.block_diag(*[C[l][no[l]:,no[l]:]+np.tensordot(tv[:,iy],s.k.HU[l],1) for l in ls])-.5*V[np.ix_(q,q)]
                 try: cf=sl.cho_factor(T-s.t0*np.eye(len(T)))
                 except Exception: return None,None
                 S=V[np.ix_(q,p)]-sl.block_diag(*[C[l][no[l]:,:no[l]] for l in ls]);X=sl.cho_solve(cf,S);KK=S.T@X;row.append((X,ls,[len(C[l])-no[l] for l in ls]))

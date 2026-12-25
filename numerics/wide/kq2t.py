@@ -5,7 +5,7 @@ def maxmargin(s,tmax=20):
         low=[]
         for i in range(n):
             for m in (0,1):
-                T,_=k.T(z,i,m);e,u=np.linalg.eigh(T);low.append(e[0]);ls=range(m,5);sz=[len(s.g.S.Cm[l])-s.no[l] for l in ls];off=np.cumsum([0]+sz)
+                T,_=k.T(z,i,m);e,u=np.linalg.eigh(T);low.append(e[0]);ls=range(m,LMX[0]+1);sz=[len(s.g.S.Cm[l])-s.no[l] for l in ls];off=np.cumsum([0]+sz)
                 for kk in range(2):
                     g=np.zeros(n);g[i]+=1
                     for j,l in enumerate(ls): uu=u[off[j]:off[j+1],kk];g-=np.einsum('a,iab,b->i',uu,k.HU[l],uu)

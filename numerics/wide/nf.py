@@ -27,6 +27,7 @@ class NF(FIN):
                     if e[k]<-1e-5 or it==0: AA.append((H*Q.w)@(u[:,k]@U)**2);bb.append(u[:,k]@s.KP[l][q,q]@u[:,k]);new+=e[k]<-1e-4
             if it and not new: break
             z=linprog(c,A_ub=-np.array(AA),b_ub=-np.array(bb),bounds=[(0,60)]*n,method='highs').x
+        if getattr(NF,'WZ',None) is not None: z=NF.WZ
         s.wz=z*scale;s.setWq((s.wz@H));return z
     def setWq(s,Wq): Q=s.F.Q;s.Wb=[(Q.U[l]*(Wq*Q.w))@Q.U[l].T for l in range(s.lm+1)];s.Wq=Wq
     def prep2(s,x):

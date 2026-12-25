@@ -95,7 +95,7 @@ theorem energy_form {N : ℕ} {φ : Fin N → E3 → Fin 2 → ℂ} {g : Fin N �
 
 /-- **A certificate gives the lower bound**: `E` is any lower bound for the reference energies with one valence hole. -/
 theorem lower {ι : Type} [Fintype ι] [DecidableEq ι] {M : ℕ} (Z : ℝ) (p : ι → Hs) (core : ι → Prop) [DecidablePred core]
-    (op : ∀ i j, Sf (p i) (p j) = if i = j then 1 else 0) {Ve C : SF Hs} {O : Hs → SF Hs} {D μ κ e0 E : ℝ}
+    (op : ∀ i j, Sf (p i) (p j) = if i = j then 1 else 0) {Ve : SF Hs} {C O : Hs → SF Hs} {D μ κ e0 E : ℝ}
     (K : Cert Sf (hf Z) Wf p core Ve C O D μ κ e0) (hval : ∃ a, ¬ core a) (hc : Fintype.card ι = M + 1)
     (hE : ∀ v, Val p core v → E ≤ en (hf Z) Wf (Sum.elim (fun _ => 1) fun _ => -1 : ι ⊕ Unit → ℝ) (Sum.elim p fun _ => v) - D / 2 - e0)
     (φ : Fin M → E3 → Fin 2 → ℂ) (g : Fin M → Fin 2 → Fin 3 → E3 → ℂ) (hφ : IsAdmissible φ g) : E ≤ hfEnergy Z φ g := by

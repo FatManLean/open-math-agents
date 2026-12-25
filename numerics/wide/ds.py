@@ -7,14 +7,14 @@ class DS:
     def __init__(s,k,ny=36,ylo=.012,yhi=32.,kn=None):
         s.k=k;s.g=k.g;s.Q=k.Q;s.no=k.no;A=s.g.A;ed=np.log(np.array([ylo,.08,.25,.6,1.2,2.5,5.,10.,yhi]));m=max(3,round(ny/(len(ed)-1)));x,w=np.polynomial.legendre.leggauss(m);y=np.exp(np.concatenate([(p+q)/2+(q-p)/2*x for p,q in zip(ed[:-1],ed[1:])]));s.y=y;s.wy=np.concatenate([(q-p)/2*w for p,q in zip(ed[:-1],ed[1:])])*y;s.ny=len(y)
         s.V=[[Vy(s.g.F,yy,m) for m in range(3)] for yy in y]
-        lr=s.Q.r;s.Uy=[np.array([np.interp(y,lr,u) for u in s.Q.U[l]]) for l in range(5)]   # u(y)
-        s.kn=k.ys if kn is None else kn;s.n=len(s.kn);s.H=np.array([np.interp(s.Q.r,s.kn,np.eye(s.n)[i]) for i in range(s.n)]);s.Hy=np.array([np.interp(y,s.kn,np.eye(s.n)[i]) for i in range(s.n)]);s.HU=[np.array([(s.Q.U[l][s.no[l]:]*(h*s.Q.w))@s.Q.U[l][s.no[l]:].T for h in s.H]) for l in range(5)]
+        lr=s.Q.r;s.Uy=[np.array([np.interp(y,lr,u) for u in s.Q.U[l]]) for l in range(LMX[0]+1)]   # u(y)
+        s.kn=k.ys if kn is None else kn;s.n=len(s.kn);s.H=np.array([np.interp(s.Q.r,s.kn,np.eye(s.n)[i]) for i in range(s.n)]);s.Hy=np.array([np.interp(y,s.kn,np.eye(s.n)[i]) for i in range(s.n)]);s.HU=[np.array([(s.Q.U[l][s.no[l]:]*(h*s.Q.w))@s.Q.U[l][s.no[l]:].T for h in s.H]) for l in range(LMX[0]+1)]
         s.setup()
     def setup(s):
-        C=s.g.S.Cm;no=s.no;s.sz=[len(C[l]) for l in range(5)];s.qi=[];s.pi=[]
+        C=s.g.S.Cm;no=s.no;s.sz=[len(C[l]) for l in range(LMX[0]+1)];s.qi=[];s.pi=[]
         for m in range(3):
-            ls=list(range(m,5));off=np.cumsum([0]+[s.sz[l] for l in ls]);s.qi.append(np.concatenate([np.arange(off[j]+no[l],off[j+1]) for j,l in enumerate(ls)]));s.pi.append({(l,i):off[j]+i for j,l in enumerate(ls) for i in range(no[l])})
-        s.qo=[{l:sum(s.sz[a]-no[a] for a in range(m,l)) for l in range(m,5)} for m in range(3)]
+            ls=list(range(m,LMX[0]+1));off=np.cumsum([0]+[s.sz[l] for l in ls]);s.qi.append(np.concatenate([np.arange(off[j]+no[l],off[j+1]) for j,l in enumerate(ls)]));s.pi.append({(l,i):off[j]+i for j,l in enumerate(ls) for i in range(no[l])})
+        s.qo=[{l:sum(s.sz[a]-no[a] for a in range(m,l)) for l in range(m,LMX[0]+1)} for m in range(3)]
         s.sec={}
         for k,P in s.g.S.Ct.P.items():
             L=P.L;ch=[(j,a,c) for j,(a,c) in enumerate(P.ch) if a<2];cols=[(j,a,c,i,q) for j,a,c in ch for i in range(no[a]) for q in range(s.sz[c]-no[c])]
@@ -22,19 +22,20 @@ class DS:
             for t,(j,a,c,i,q) in enumerate(cols):
                 E1[P.off[j]+i*s.sz[c]+no[c]+q,t]=1;j2=inv[(c,a)];E2[P.off[j2]+(no[c]+q)*s.sz[a]+i,t]=(-1)**(a+c-L)
             s.sec[k]=(L,cols,E1,E2)
-    def tail(s,de1=.45,de2=.3,L=4):
+    def tail(s,de1=.45,de2=.3,L=None):
+        L=LMX[0] if L is None else L
         from e1L import Tw
         s.TT=[]
         for y in s.y:
             row=[]
             for m in range(3):
-                t=Tw(s.Q.r,y,m,L,de1 if y<5 else de2);ls=list(range(m,5));off=np.cumsum([0]+[s.sz[l] for l in ls]);M=np.zeros((off[-1],)*2)
+                t=Tw(s.Q.r,y,m,L,de1 if y<5 else de2);ls=list(range(m,LMX[0]+1));off=np.cumsum([0]+[s.sz[l] for l in ls]);M=np.zeros((off[-1],)*2)
                 for i,l in enumerate(ls):
                     for j,l2 in enumerate(ls): M[off[i]:off[i+1],off[j]:off[j+1]]=(s.Q.U[l]*(t[i,j]*s.Q.w))@s.Q.U[l2].T
                 row.append(M)
             s.TT.append(row)
     def T(s,tau,iy,m):
-        C=s.g.S.Cm;no=s.no;tv=tau@s.Hy[:,iy];q=s.qi[m];X=sl.block_diag(*[C[l][no[l]:,no[l]:]+np.tensordot(tv,s.HU[l],1) for l in range(m,5)])-.5*s.V[iy][m][np.ix_(q,q)]
+        C=s.g.S.Cm;no=s.no;tv=tau@s.Hy[:,iy];q=s.qi[m];X=sl.block_diag(*[C[l][no[l]:,no[l]:]+np.tensordot(tv,s.HU[l],1) for l in range(m,LMX[0]+1)])-.5*s.V[iy][m][np.ix_(q,q)]
         return X-.25*s.TT[iy][m][np.ix_(q,q)] if getattr(s,'TT',None) else X
     def modH(s,k,P,Hx):
         gA,k2,dv=getattr(s.g,'dl',(0.,0.,0.))
@@ -53,7 +54,7 @@ class DS:
                 for i in range(s.no[a]):
                     I=P.off[jj]+i*n+np.arange(s.no[c],n);Hx[np.ix_(I,I)]+=y2;I=P.off[jj]+np.arange(s.no[c],n)*n+i;Hx[np.ix_(I,I)]+=y2
         # C on 1s, 2s lowered by dv
-        D=[np.zeros((s.sz[l],)*2) for l in range(5)];D[0][:2,:2]=-dv*np.eye(2);return Hx+P.one(D)
+        D=[np.zeros((s.sz[l],)*2) for l in range(LMX[0]+1)];D[0][:2,:2]=-dv*np.eye(2);return Hx+P.one(D)
     def srcs(s,k,b):
         """for every y node and M: matrices SF, SG (Q basis of channel M) x cols"""
         L,cols,_,_=s.sec[k];C=s.g.S.Cm;no=s.no;out=[]
@@ -109,7 +110,7 @@ class DS:
             H,PPv,B,XX,_,_=res[k,sg];zm=z[PPv.shape[1]:]
             for iy,M,w,X in XX:
                 f=X@zm
-                for l in range(M,5): o=s.qo[M][l];d=(f[o:o+s.sz[l]-s.no[l]]@s.Q.U[l][s.no[l]:])**2*s.Q.w;G+=coef*w*np.outer(s.H@d,s.Hy[:,iy])
+                for l in range(M,LMX[0]+1): o=s.qo[M][l];d=(f[o:o+s.sz[l]-s.no[l]]@s.Q.U[l][s.no[l]:])**2*s.Q.w;G+=coef*w*np.outer(s.H@d,s.Hy[:,iy])
         G=np.zeros((s.n,s.n))
         if bad[1]<=2e-3:
             if want: back(*bad[0],res[bad[0]][5],1.,G)

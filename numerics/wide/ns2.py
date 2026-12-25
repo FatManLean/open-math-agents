@@ -2,8 +2,9 @@
 import gaeta,gen_atom4,sys
 from kq2t import *
 from esch import cma
+EXT=(.12,60,8)
 def build(v,nb=(4,)*5,ys=None):
-    gen_atom4.ETA=np.array([v[12],0,0,v[13],0,0]);w=np.zeros(14);w[:6]=v[:6];w[6]=v[6];w[7]=v[15] if len(v)>15 else np.log(2e-4);w[9:14]=v[7:12];NF2.fac=v[14] if len(v)>14 else 1.;s=KM2(None,v=w,nb=nb,ys=ys);A=s.g.A;s.g.S.gap0=A.EP-A.eps+99.4592;return s
+    gen_atom4.ETA=np.array([v[12],0,0,v[13],0,0]);w=np.zeros(14);w[:6]=v[:6];w[6]=v[6];w[7]=v[15] if len(v)>15 else np.log(2e-4);w[9:14]=v[7:12];NF2.fac=v[14] if len(v)>14 else 1.;s=KM2(None,v=w,nb=nb,ys=ys,ext=EXT);A=s.g.A;s.g.S.gap0=A.EP-A.eps+99.4592;return s
 ST={'T':None}
 def fitness(v,it=25,t0=.01,rounds=2,full=False):
     try: s=build(v)

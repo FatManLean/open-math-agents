@@ -261,3 +261,13 @@ EARLIER n3 numbers without that correction are INVALID.
 - (Dec 25, 11:55 AM ET) INDEPENDENT CHECK DONE (fullcheck.py, small basis (3,3,2,1,1)): brute-force minimum of the true h3 functional for v = p_z up, p_+ up, mixed: -.0041,-.0028,-.0029; bound of ds.py in the same
   basis -.0054 => consistent lower bound.  h1 ok (-9e-5 = LP tolerance of W_x).  h2 violated by .0085: C_{1s,2s} was overwritten by phi (pf3.C) -> must be -O_v(1s,2s).  FIXED in ns4/ds via build().
 - Next: include the angular tail l>4 (matrix TT: T -= TT/4, S += TT_qp/2, K += TT_pp) in ds.py.
+- (Dec 25, 11:17 AM ET measured) FULL SCHEME WITH ANGULAR TAIL: tl.py lm=6, t0=.004, tM=.002: raw +.0176, all sectors positive (tl_6.pkl; C from ns4_a.pkl, k2=.05, x=.2).  L=4 everywhere: not feasible.
+  CHECK running (lmchk.py): same multiplier with lm=8 and NO tail estimate must give a value >= the lm=6 one.
+- (11:27 AM ET) CHECK PASSED (lmchk.py): lm=8 exact channels without tail estimate >= lm=6 + tail estimate at every y (after using the same W_x).  Value .0169 (lm6+tail, t0 .004, tM .002), .0201 (lm8).
+- Y_D/Y_G changed: Cert.C : V -> SF V (operator may depend on the hole v).
+- Still to check numerically: denser radial basis, denser y nodes, positivity of the block l>6, sectors L>=3 of M.
+- (11:40 AM ET) DENSE CHECK FAILED for y >= 5: with a finer radial basis min T_y drops to -.02..-.03 there (cusp at large y was not resolved).  NOT reported as margin to the user.  Core/mid region (y<4) is converged.
+  Asymptotically T_y -> mu - 1/8 = .037.  Now: fe.py = finite elements adapted to y, re-optimise tau at large y.
+- *** (Dec 25, 11:50 AM ET) feloc.py: for |y| >= 4 the PURELY RADIAL bound (field al(r) n/2, kinetic weight a(r)) with tau = 0 gives T_y >= .013..035 on Q for all l (finite elements, converged).
+  Idea: complete the square so that the source is absorbed: -V|u|^2/2 - 2 V Re(u wp) = -V|u+2wp|^2/2 + 2V|wp|^2 and bound V|u+2wp|^2/2 by the radial form K: then only l=0,1 carry sources and
+  no angular levels up to 6 are needed.  Testing whether the radial bound also works for |y| < 4 with the multiplier tau.

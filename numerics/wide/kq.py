@@ -3,13 +3,14 @@ import sys
 from pi5 import *
 from lw import vec
 from scipy.optimize import minimize
+LMX=[4]
 class KQ:
     def __init__(s,fn,nb=(4,)*5,rg=(.25,40),ext=(.12,60,8),ys=None,v=None):
-        s.g=g=NF2(4,nb,rg,ext=ext);s.v=vec(fn) if v is None else v;g.vfit=None if v is None else np.r_[v[:7],np.log(1e3),v[8:]];g.fitW();g.mix={(1,0):'m0',(0,0):'zero'};g.S.prep(getx('F',s.v));s.Q=g.F.Q;s.no=list(g.no);s.ys=ys if ys is not None else np.r_[.03,.08,.14,.22,.32,.45,.62,.85,1.15,1.6,2.2,3.,4.2,6.,8.5,12.,18.,28.];s.n=len(s.ys);s.V=[[Vy(g.F,y,m) for m in (0,1)] for y in s.ys];s.H=np.array([np.interp(s.Q.r,s.ys,np.eye(s.n)[i]) for i in range(s.n)]);s.HU=[np.array([(s.Q.U[l][s.no[l]:]*(h*s.Q.w))@s.Q.U[l][s.no[l]:].T for h in s.H]) for l in range(5)]
+        s.g=g=NF2(LMX[0],nb,rg,ext=ext);s.v=vec(fn) if v is None else v;g.vfit=None if v is None else np.r_[v[:7],np.log(1e3),v[8:]];g.fitW();g.mix={(1,0):'m0',(0,0):'zero'};g.S.prep(getx('F',s.v));s.Q=g.F.Q;s.no=list(g.no);s.ys=ys if ys is not None else np.r_[.03,.08,.14,.22,.32,.45,.62,.85,1.15,1.6,2.2,3.,4.2,6.,8.5,12.,18.,28.];s.n=len(s.ys);s.V=[[Vy(g.F,y,m) for m in (0,1)] for y in s.ys];s.H=np.array([np.interp(s.Q.r,s.ys,np.eye(s.n)[i]) for i in range(s.n)]);s.HU=[np.array([(s.Q.U[l][s.no[l]:]*(h*s.Q.w))@s.Q.U[l][s.no[l]:].T for h in s.H]) for l in range(LMX[0]+1)]
         # angular matrices of C^k between channels for the K operator are built in sector()
     def setC(s,v): s.v=v;s.g.S.prep(getx('F',v))
     def T(s,rho,iy,m,c=1.):
-        no=s.no;C=s.g.S.Cm;ls=range(m,5);D=[C[l][no[l]:,no[l]:]-np.tensordot(rho,s.HU[l],1)+rho[iy]*np.eye(len(C[l])-no[l]) for l in ls];sz=[len(C[l]) for l in ls];off=np.cumsum([0]+sz);q=np.concatenate([np.arange(off[j]+no[l],off[j+1]) for j,l in enumerate(ls)]);p=np.concatenate([np.arange(off[j],off[j]+no[l]) for j,l in enumerate(ls)]).astype(int);V=s.V[iy][m];return sl.block_diag(*D)-.5*c*V[np.ix_(q,q)],V[np.ix_(q,p)]
+        no=s.no;C=s.g.S.Cm;ls=range(m,LMX[0]+1);D=[C[l][no[l]:,no[l]:]-np.tensordot(rho,s.HU[l],1)+rho[iy]*np.eye(len(C[l])-no[l]) for l in ls];sz=[len(C[l]) for l in ls];off=np.cumsum([0]+sz);q=np.concatenate([np.arange(off[j]+no[l],off[j+1]) for j,l in enumerate(ls)]);p=np.concatenate([np.arange(off[j],off[j]+no[l]) for j,l in enumerate(ls)]).astype(int);V=s.V[iy][m];return sl.block_diag(*D)-.5*c*V[np.ix_(q,q)],V[np.ix_(q,p)]
     def margin(s,rho): return np.array([[np.linalg.eigvalsh(s.T(rho,i,m)[0])[0] for m in (0,1)] for i in range(s.n)])
     def K(s,rho,t=0.):
         K0=[];K1=[]
