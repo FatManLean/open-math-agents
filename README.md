@@ -237,3 +237,8 @@ EARLIER n3 numbers without that correction are INVALID.
   Joint choice of C: opt_nf4.py (exact slack, E1 margin >= T0 at theta 0) -> optnf_c1.pkl, optnf_c2.pkl.
 - (Dec 25, 11:10 AM ET) CRUDE HALF WITH ALL ANGULAR LOSSES: e1L.py, theta 0, c=.505, C from snap_c2.pkl: L=4 for y<1.5, L=6 for y>=1.5, tail coupling paid with delta=.45 (.3 for y>5) of the
   angular energy: t = +0.0221.  Tail l>L positive by the radial local bound at every y.  Exact final slack for the same C: .023.
+- (Dec 25, 11:55 AM ET) Z_E.lean, Z_F.lean PROVED (HR.Lam_top, HR.byparts, HR.gap_poly, HR.gap_low): spectral gap of the angular Laplacian on the sphere for polynomials.
+- Hylleraas trial functions (hy*.py) converge too slowly (374 functions: sector-0 slack .0087 against exact .033); products need a kinetic reserve that eats E1.
+- *** NEW IDEA (kq.py): NO two-particle trial functions.  Psi = M + Y, M = sum p_i x m_i + h.c. (m_i in Q), Y in QxQ.  For Y use the fixed-y inequality on Q ONLY, WITH SOURCES:
+  for every y:  <u,(C_Q - V_y/2 - rho(x) + rho(y))u> - 2 Re sum_i w_i <u, p_i V_y> + w* K(y) w >= 0  (u in Q, w in C^5)
+  => H(Psi) >= H(M) - 2 int m(y)* K(y) m(y) dy : only a radial one-particle problem for (m_i) is left (exactly solvable by 1D certificates).
