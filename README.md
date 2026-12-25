@@ -86,3 +86,9 @@ Simple alpha: A=1/(4 rho), alpha=A for r<=rho, 1/(r+rho)-A for r>=rho.
 Y needs (1+1/s)V with s~.3, i.e. coupling 4x: a bound pair costs -(1+1/s)^2/4, not visible with l<=3.  Always check pair inequalities with large l.
 Next: "E-scheme": PF on QQ at strength 1:  (C-Lam)+(C-Lam) >= V on QQ  =>  q_QQ(Y) >= 2 tr Lam Y^2 ; eliminate Y with the diagonal weights Lam_a+Lam_b
 (quadratic in M, valid), F = PP + P x virt + virt x virt exact, M = P x R exact one-body.
+
+## E-SCHEME PASSES (Dec 25, 00:30 ET)  numerics wide/esch.py, esch_v111.pkl
+Cl: v111 l<=3: eigenvalue 0.060, cost 0.043 of 0.103; v221 l<=4: 0.050, 0.054 of 0.104. All steps valid:
+ 1. QQ block: (C-Lam)_L+(C-Lam)_R - V >= pf on QQ from HR.pf (one-body criterion, needs G on Q) => q_QQ(Y) >= sum (Lam_a+Lam_b+pf)|Y_ab|^2
+ 2. exact: PP, PQ, virt x virt.  Y = QQ minus virt^2 eliminated with these diagonal weights (weights as small as 0.04 are enough: the coupling is weak)
+ 3. PP-QQ coupling dropped by sign; linear terms as before.
