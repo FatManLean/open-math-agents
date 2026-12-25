@@ -1,7 +1,9 @@
 """alternating ascent: inner concave optimisation over T, outer finite-difference gradient in the 18 parameters (T fixed)"""
 from ds import *
+def gain(A,k2=.1,x=.3):
+    F2=A.F2;D=np.array([0,0,.12,.12,.36,x])*F2;tr=D.sum();d2=((D-D.mean())**2).sum();return (tr/6/(1+d2/(k2*tr)),k2,x*F2)
 def mk(v,t0,ny=28):
-    s=build(v[:16]);s.src=s.sources();s.t0=t0;return s,DS(s,ny)
+    s=build(v[:16]);s.g.dl=gain(s.g.A);s.src=s.sources();s.t0=t0;return s,DS(s,ny)
 def val(v,T,t0,tM=.002,ny=28):
     try: s,d=mk(v,t0,ny)
     except Exception: return -9.

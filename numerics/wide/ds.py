@@ -24,6 +24,13 @@ class DS:
             s.sec[k]=(L,cols,E1,E2)
     def T(s,tau,iy,m):
         C=s.g.S.Cm;no=s.no;tv=tau@s.Hy[:,iy];q=s.qi[m];return sl.block_diag(*[C[l][no[l]:,no[l]:]+np.tensordot(tv,s.HU[l],1) for l in range(m,5)])-.5*s.V[iy][m][np.ix_(q,q)]
+    def modH(s,k,P,Hx):
+        gA,k2,dv=getattr(s.g,'dl',(0.,0.,0.))
+        if gA==0 and k2==0 and dv==0: return Hx
+        Hx=Hx.copy()
+        if (1,1) in P.ch: j=P.off[P.ch.index((1,1))];Hx[j,j]+=(2*gA if k=='0' else -2*k2)
+        # C on 1s, 2s lowered by dv
+        D=[np.zeros((s.sz[l],)*2) for l in range(5)];D[0][:2,:2]=-dv*np.eye(2);return Hx+P.one(D)
     def srcs(s,k,b):
         """for every y node and M: matrices SF, SG (Q basis of channel M) x cols"""
         L,cols,_,_=s.sec[k];C=s.g.S.Cm;no=s.no;out=[]
@@ -53,7 +60,7 @@ class DS:
             CH.append(row)
         sols={};res={}
         for k in s.sec:
-            L,cols,E1,E2=s.sec[k];P=S.Ct.P[k];Hx=P.one(C)-S.W0[k];SS=s.srcs(k,b);pp=np.where(P.pp)[0]
+            L,cols,E1,E2=s.sec[k];P=S.Ct.P[k];Hx=s.modH(k,P,P.one(C)-S.W0[k]);SS=s.srcs(k,b);pp=np.where(P.pp)[0]
             for sg in (1,-1):
                 Z=np.zeros((len(cols),)*2);XX=[]
                 for iy in range(s.ny):

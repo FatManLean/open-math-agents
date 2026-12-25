@@ -251,3 +251,6 @@ EARLIER n3 numbers without that correction are INVALID.
   Required check for the new scheme: K_hat - G_QQ(exact) >= 0 in every sector (kqx.py).  A violation means a missing term.
 - (Dec 25, ~10:45 AM ET) ds.py: independent direct evaluation agrees with the K-tensor code (b=1: -1.0144 vs -1.0140).  New freedom: the c_i part of the source may be put on the other side
   (weights b_i): G = -(1-b_i) c_i(y) m_i(x).  b=(0,0) better.  Joint optimisation: ns3.py (18 parameters) -> ns3_*.pkl.
+- (Dec 25, ~11:05 AM ET) NEW GAIN: C may depend on v (Cert.C : V -> SF V, trivial change).  On the 2p shell use C_v = const + (J_v - K_v) + s|v><v| instead of the smallest eigenvalue F0-.2F2.
+  J_v-K_v on v^perp: 3P: F0-.2F2, 1D: F0+.04F2, 1S: F0+.4F2; trace excess .6F2.  With Delta_v >= 0: Tr(Delta A^2) >= gain*|A_trace|^2 - kappa2*|A'|^2,
+  gain = TrDelta/6*(2t-t^2) - t^2|Delta'|^2/(6 kappa2) ~ .043 (single count) for kappa2=.1, delta_v=.3F2.  This raises the critical (0,+) direction.  In ds.py: gA, k2, dv.
