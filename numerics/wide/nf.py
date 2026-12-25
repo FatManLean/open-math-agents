@@ -23,7 +23,7 @@ class NF(FIN):
             new=0
             for l in range(s.lm+1):
                 q=slice(s.no[l],None);U=Q.U[l][q];e,u=np.linalg.eigh((U*((z@H)*Q.w))@U.T-s.KP[l][q,q])
-                for k in range(3):
+                for k in range(min(3,len(e))):
                     if e[k]<-1e-5 or it==0: AA.append((H*Q.w)@(u[:,k]@U)**2);bb.append(u[:,k]@s.KP[l][q,q]@u[:,k]);new+=e[k]<-1e-4
             if it and not new: break
             z=linprog(c,A_ub=-np.array(AA),b_ub=-np.array(bb),bounds=[(0,60)]*n,method='highs').x
@@ -36,6 +36,7 @@ class NF(FIN):
             for i in range(no[l]):
                 md=mx.get((l,i),'phi');c[i,q]=dict(phi=ph[i],loc=L[i,q],zero=0*ph[i],m0=S.m0*getattr(s,'fac',1.) if l==1 else ph[i],F=(S.Fb[l]-S.Vb[l])[i,q])[md] if isinstance(md,str) else md*ph[i]
             c[q,o]=c[o,q].T;s.Lpq=getattr(s,'Lpq',{});s.Lpq[l]=(L[o,q].copy(),ph)
+            if l==0: SS=A.S;p_=A.p;kap=S.cp-(A.eps-S.Vb[1][iv,iv]+mu)+kx;F01=(SS*A.Y0[:,None]).T@SS;G01=(SS*p_[:,None]).T@A.G[1]@(SS*p_[:,None])/3;c[0,1]=c[1,0]=(-S.Fb[0][:2,:2]+(F01-G01)+S.Vb[0][:2,:2])[0,1]
             if l==1: m=S.m0-c[iv,no[1]:];c[q,q]-=np.outer(m,m)/kx;s.m=m
 if __name__=='__main__':
     f=NF(4,(8,8,7,6,5),(.25,40));z=f.fitW();print('W at knots',dict(zip(KW_.round(2).tolist(),z.round(3).tolist())))

@@ -254,3 +254,10 @@ EARLIER n3 numbers without that correction are INVALID.
 - (Dec 25, ~11:05 AM ET) NEW GAIN: C may depend on v (Cert.C : V -> SF V, trivial change).  On the 2p shell use C_v = const + (J_v - K_v) + s|v><v| instead of the smallest eigenvalue F0-.2F2.
   J_v-K_v on v^perp: 3P: F0-.2F2, 1D: F0+.04F2, 1S: F0+.4F2; trace excess .6F2.  With Delta_v >= 0: Tr(Delta A^2) >= gain*|A_trace|^2 - kappa2*|A'|^2,
   gain = TrDelta/6*(2t-t^2) - t^2|Delta'|^2/(6 kappa2) ~ .043 (single count) for kappa2=.1, delta_v=.3F2.  This raises the critical (0,+) direction.  In ds.py: gA, k2, dv.
+- (Dec 25, 11:25 AM ET) Z_G.lean PROVED (HR.gap: spectral gap on the sphere for all C1 compactly supported functions; HR.grad_split), run 51810522441.
+- ds.py/ns4.py with b=(0,0), v-dependent C on 2p: value +.0048 with t0=.01 (NOT yet enough: angular tail loss .016 not included).  Adding the same gain for M (index shift) and .38*Y2 potential gain for M in sector 0.
+- (11:40 AM ET) ds.py with gains (k2=.05, x=.2, M gains): t0=.01 -> raw .0217; t0=.025 -> raw .0135 (UNVERIFIED).  Next: fullcheck.py = brute-force minimisation of the real h3 functional
+  in a small basis for explicit v (p_z up, p_+ up, entangled), compared with the bound of ds.py in the same basis; plus direct test of h1, h2 for the v-dependent C.
+- (Dec 25, 11:55 AM ET) INDEPENDENT CHECK DONE (fullcheck.py, small basis (3,3,2,1,1)): brute-force minimum of the true h3 functional for v = p_z up, p_+ up, mixed: -.0041,-.0028,-.0029; bound of ds.py in the same
+  basis -.0054 => consistent lower bound.  h1 ok (-9e-5 = LP tolerance of W_x).  h2 violated by .0085: C_{1s,2s} was overwritten by phi (pf3.C) -> must be -O_v(1s,2s).  FIXED in ns4/ds via build().
+- Next: include the angular tail l>4 (matrix TT: T -= TT/4, S += TT_qp/2, K += TT_pp) in ds.py.

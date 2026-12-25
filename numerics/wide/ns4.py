@@ -1,9 +1,12 @@
 """alternating ascent: inner concave optimisation over T, outer finite-difference gradient in the 18 parameters (T fixed)"""
 from ds import *
-def gain(A,k2=.1,x=.3):
+TAIL=False
+def gain(A,k2=.05,x=.2):
     F2=A.F2;D=np.array([0,0,.12,.12,.36,x])*F2;tr=D.sum();d2=((D-D.mean())**2).sum();return (tr/6/(1+d2/(k2*tr)),k2,x*F2)
 def mk(v,t0,ny=28):
-    s=build(v[:16]);s.g.dl=gain(s.g.A);s.src=s.sources();s.t0=t0;return s,DS(s,ny)
+    s=build(v[:16]);s.g.dl=gain(s.g.A);s.src=s.sources();s.t0=t0;d=DS(s,ny)
+    if TAIL: d.tail()
+    return s,d
 def val(v,T,t0,tM=.002,ny=28):
     try: s,d=mk(v,t0,ny)
     except Exception: return -9.
@@ -19,7 +22,7 @@ def inner(v,T,t0,it,rounds=1,ny=28):
         else: return T,[-9,None,{}],s
     T2,r=opt(d,T,(v[16],v[17]),it,t0,.002,rounds);return T2,r,s
 if __name__=='__main__':
-    tag,src,t0,lim=sys.argv[1],sys.argv[2],float(sys.argv[3]),float(sys.argv[4]);st=pickle.load(open(src,'rb'))
+    tag,src,t0,lim=sys.argv[1],sys.argv[2],float(sys.argv[3]),float(sys.argv[4]);TAIL=len(sys.argv)>5 and sys.argv[5]=='tail';st=pickle.load(open(src,'rb'))
     if 'T' in st: v,T=st['v'],st['T']
     else:
         v0=st['bv'];v=v0 if len(v0)==18 else np.r_[v0[:14],1.,np.log(2e-4),eval(sys.argv[5])];ys=np.r_[.03,.08,.14,.22,.32,.45,.62,.85,1.15,1.6,2.2,3.,4.2,6.,8.5,12.,18.,28.];rh=1.5*np.exp(-ys);T=1.3*(rh[None,:]-rh[:,None])

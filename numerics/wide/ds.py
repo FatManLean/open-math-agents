@@ -22,13 +22,36 @@ class DS:
             for t,(j,a,c,i,q) in enumerate(cols):
                 E1[P.off[j]+i*s.sz[c]+no[c]+q,t]=1;j2=inv[(c,a)];E2[P.off[j2]+(no[c]+q)*s.sz[a]+i,t]=(-1)**(a+c-L)
             s.sec[k]=(L,cols,E1,E2)
+    def tail(s,de1=.45,de2=.3,L=4):
+        from e1L import Tw
+        s.TT=[]
+        for y in s.y:
+            row=[]
+            for m in range(3):
+                t=Tw(s.Q.r,y,m,L,de1 if y<5 else de2);ls=list(range(m,5));off=np.cumsum([0]+[s.sz[l] for l in ls]);M=np.zeros((off[-1],)*2)
+                for i,l in enumerate(ls):
+                    for j,l2 in enumerate(ls): M[off[i]:off[i+1],off[j]:off[j+1]]=(s.Q.U[l]*(t[i,j]*s.Q.w))@s.Q.U[l2].T
+                row.append(M)
+            s.TT.append(row)
     def T(s,tau,iy,m):
-        C=s.g.S.Cm;no=s.no;tv=tau@s.Hy[:,iy];q=s.qi[m];return sl.block_diag(*[C[l][no[l]:,no[l]:]+np.tensordot(tv,s.HU[l],1) for l in range(m,5)])-.5*s.V[iy][m][np.ix_(q,q)]
+        C=s.g.S.Cm;no=s.no;tv=tau@s.Hy[:,iy];q=s.qi[m];X=sl.block_diag(*[C[l][no[l]:,no[l]:]+np.tensordot(tv,s.HU[l],1) for l in range(m,5)])-.5*s.V[iy][m][np.ix_(q,q)]
+        return X-.25*s.TT[iy][m][np.ix_(q,q)] if getattr(s,'TT',None) else X
     def modH(s,k,P,Hx):
         gA,k2,dv=getattr(s.g,'dl',(0.,0.,0.))
         if gA==0 and k2==0 and dv==0: return Hx
         Hx=Hx.copy()
-        if (1,1) in P.ch: j=P.off[P.ch.index((1,1))];Hx[j,j]+=(2*gA if k=='0' else -2*k2)
+        if (1,1) in P.ch:
+            j=P.off[P.ch.index((1,1))];n1=s.sz[1];Hx[j,j]+=(2*gA if k=='0' else -2*k2)
+            if getattr(s.g,'mg',True):
+                x=gA if k=='0' else -k2
+                for q in range(1,n1): Hx[j+q,j+q]+=x;Hx[j+q*n1,j+q*n1]+=x
+        if k=='0' and getattr(s.g,'mg',True):
+            A=s.g.A
+            for jj,(a,c) in enumerate(P.ch):
+                if a>1: continue
+                y2=.36*(A.bas[c][:,s.no[c]:]*A.Y2[:,None]).T@A.bas[c][:,s.no[c]:];n=s.sz[c]
+                for i in range(s.no[a]):
+                    I=P.off[jj]+i*n+np.arange(s.no[c],n);Hx[np.ix_(I,I)]+=y2;I=P.off[jj]+np.arange(s.no[c],n)*n+i;Hx[np.ix_(I,I)]+=y2
         # C on 1s, 2s lowered by dv
         D=[np.zeros((s.sz[l],)*2) for l in range(5)];D[0][:2,:2]=-dv*np.eye(2);return Hx+P.one(D)
     def srcs(s,k,b):
@@ -42,7 +65,7 @@ class DS:
                 for t,(j,a,c,i,q) in enumerate(cols):
                     f=np.sqrt((2*c+1)/(2*L+1))*cg(a,M,c,0,L,M) if M<=a else 0.
                     if f:
-                        if (a,i) not in base: z=V[s.qi[M],s.pi[M][(a,i)]].copy();o=s.qo[M][a];z[o:o+s.sz[a]-no[a]]-=b[a]*C[a][no[a]:,i];base[a,i]=z
+                        if (a,i) not in base: z=V[s.qi[M],s.pi[M][(a,i)]].copy()+(.5*s.TT[iy][M][s.qi[M],s.pi[M][(a,i)]] if getattr(s,'TT',None) else 0);o=s.qo[M][a];z[o:o+s.sz[a]-no[a]]-=b[a]*C[a][no[a]:,i];base[a,i]=z
                         SF[:,t]=f*s.Uy[c][no[c]+q,iy]*base[a,i]
                     g=np.sqrt((2*a+1)/(2*L+1))*cg(c,M,a,0,L,M)*(-1)**(a+c-L) if M<=c else 0.
                     if g and b[a]!=1.: SG[s.qo[M][c]+q,t]=-(1-b[a])*g*cy[a][i,iy]
@@ -66,6 +89,8 @@ class DS:
                 for iy in range(s.ny):
                     for M in range(L+1):
                         SF,SG=SS[iy][M];Y=SF+sg*SG;X=sl.cho_solve(CH[iy][M],Y);w=s.wy[iy]*(1 if M==0 else 2);Z+=w*(Y.T@X);XX.append((iy,M,w,X))
+                        if getattr(s,'TT',None) and M<=1:
+                            fv=np.array([np.sqrt((2*c+1)/(2*L+1))*cg(a,M,c,0,L,M)*s.Uy[c][s.no[c]+q,iy] if M<=a else 0. for (_,a,c,i,q) in cols]);ix=np.array([s.pi[M][(a,i)] if M<=a else 0 for (_,a,c,i,q) in cols]);Z+=w*np.outer(fv,fv)*s.TT[iy][M][np.ix_(ix,ix)]
                 B=(E1+sg*E2)/np.sqrt(2);HM=B.T@Hx@B-Z-tM*np.eye(len(cols))
                 # symmetric part of PP
                 SW=np.zeros((P.off[-1],)*2);inv={(a,c):j for j,(a,c) in enumerate(P.ch)}
