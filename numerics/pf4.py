@@ -89,11 +89,14 @@ class PF4(PF):
         em=min(out[k] for k in Ct.P);o=dict(eig=em,rr=round(float(e),3),sec={k:round(v,3) for k,v in out.items()},cp=round(float(cp),3),Dc=round(float(Dc),4),th=round(float(th),3),allowed=round(float(s.gap0-A.eps*th),4),cost=None)
         if em>.004: o['cost']=round(float(max(.5*sum(q_ if t=='fix' else ww[k]*q_ for k,(t,q_) in costs.items()) for ww in Ct.ws)+Dc),4)
         return o
+def score(o):
+    if o['cost'] is None: return -1+o['eig']-max(0,o.get('Dc',0)-.04)*3
+    return min(o['eig'],o['allowed']-o['cost'])
 if __name__=='__main__':
     nm,seed,lim,lm,nb,nv=sys.argv[1],int(sys.argv[2]),float(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]),eval(sys.argv[6]);S=PF4(lm,nb,nv);fn=f'pf4_{nm}.json';rng=np.random.default_rng(seed);t0=time.time()
     if os.path.exists(fn): best=np.array(json.load(open(fn))['x'])
     else:
-        x0=json.load(open('pf3_b.json'))['x'];lq=np.full((len(S.sh),S.kq),-.4);lq[0]=x0[14];lq[1]=0.;best=np.r_[x0[:14],lq.ravel()]
+        x0=json.load(open('pf3_b.json'))['x'];lq=np.full((len(S.sh),S.kq),-.4);lq[0]=x0[14];lq[1]=0.;x0[:6]=[.024,.165,-.023,-.039,-.032,-.005];x0[6]=.24;x0[8]=.19;best=np.r_[x0[:14],lq.ravel()]
     N=len(best);f=lambda y:S.ev(y[:14],y[14:]);o=f(best);bs=score(o);print('start',round(bs,4),o,round(time.time()-t0,2),flush=True);sig=np.r_[np.full(6,.05),.03,.02,.1,np.full(5,.1),np.full(S.nq,.3)];w=1.;last=t0
     while time.time()-t0<lim:
         y=best+w*sig*rng.normal(size=N)*(rng.random(N)<rng.choice([.1,.3,.6]))
