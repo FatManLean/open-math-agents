@@ -30,9 +30,9 @@ class At:
                 for j in range(npocc):
                     for kk in range(abs(l-1),l+2,2): K+=occp[j]*3*np.outer(Pp[:,j],Pp[:,j])*s.G[kk]*c3(l,kk,1)
                 F.append(s.h[l]+np.diag(V)-K)
-            if avg: # open shell acting on itself: 4/6 instead of 5/6
+            if avg: # open shell acting on itself: 4/5 of a full shell instead of 5/6
                 u=Pp[:,-1];K=sum(3*np.outer(u,u)*s.G[kk]*c3(1,kk,1) for kk in (0,2));d=np.diag(6*s.Y(0,u*u))-K
-                Fo=F[1]-d/6
+                Fo=F[1]-d/30
                 return V,F,Fo
             return V,F
         for it in range(120):
