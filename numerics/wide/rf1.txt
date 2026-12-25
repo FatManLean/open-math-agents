@@ -1,0 +1,3 @@
+y 0.56 simple/+be+de/+ga, +ga finer: [np.float64(0.0082), np.float64(0.0234), np.float64(0.0274), np.float64(0.0254)] exact 0.0364 monopole 0.0461 8s
+y 1.36 simple/+be+de/+ga, +ga finer: [np.float64(-0.0296), np.float64(-0.0074), np.float64(-0.0036), np.float64(0.0368)] exact 0.0448 monopole 0.0457 6s
+y 3.66 simple/+be+de/+ga, +ga finer: [np.float64(-0.0075), np.float64(0.0012), np.float64(0.0073), np.float64(0.0024)] exact 0.0218 monopole 0.0908 9s
