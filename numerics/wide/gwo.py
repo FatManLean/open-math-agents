@@ -53,7 +53,7 @@ def run(q,out,maxt,mus=((3e-6,3),(1e-6,4),(3e-7,60)),show=True,its=3):
         for q_ in range(12):
             r_=evy((i,np.r_[x,np.zeros(WW.ng)],Z[i],om,np.ones(len(jg.WS))/len(jg.WS),1e-6,False)) if False else s.O(np.r_[np.einsum('ajr,j->ar',s.D,Z[i])[:4],[x@s.D4]],T0-.03)
             if r_ is not None and s.g_[0].min()>.025: break
-            Z[i][2*s.nk:]=np.maximum(Z[i][2*s.nk:]*.93,.002)
+            nk=s.nk;hk=(s.L+1)*(s.L+2)/(2*s.k**2);op=np.clip(np.abs(1-Z[i][nk:2*nk])/np.sqrt(8*hk),.02,.97-Z[i][:nk]);Z[i][2*nk:]=.5*Z[i][2*nk:]+.5*op
     # phase 1: if t=T0 is not feasible shift C by -t0 and raise the shift
     sh=0.
     while any(evy((i,np.r_[x,np.zeros(WW.ng)],Z[i],om,np.ones(len(jg.WS))/len(jg.WS),1e-6,False)) is None for i in range(len(YS))):

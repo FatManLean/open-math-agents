@@ -309,3 +309,7 @@ EARLIER n3 numbers without that correction are INVALID.
 - Simplification tests: PHI=loc (C_iQ := local operator) is NOT possible (value -.18).  EXCH=loc (one local W_x) works: value +.0025 and rising.  Next: LMAX=4, CGAP=1, FIXAL=1.
   In phase 1 the weight of t must be large (WT=30), otherwise it stops where d value/dt=-1.
 - ANGULAR TAIL in Lean: l=0: |r-y| log singularity of sum_h v_h^2/const gap => need either al(y)=1 (bounded residual) or gaps h(h+1) for h<=H plus small remainder.
+- (Dec 25, 6:10 PM ET) VERIFICATION DESIGN (Riccati integrator, computed by the Lean kernel, almost no data):
+  per y: states X=(w_l=r u_l, s_k=int r q_k w, 1); cost on [r,inf) >= X^T Sigma(r) X; Sigma' = -[M + (Sigma A + A^T Sigma) - (2/kappa) Sigma_{.w} Sigma_{w.}] + delta I backward from R; exact finite-rank terms and exact
+  exchange (extra states s_k^-=int_0^r r'^k p u) come for free; LMI is linear in Sigma so linear interpolation in y is allowed; Sigma piecewise quadratic in r (trapezoid) => second order errors only.
+  Tail h>L: gap_h; remainder of the multipole sum is harmless if al(y)=1 (bounded residual) -> testing FIXAL=1 CGAP=1.
