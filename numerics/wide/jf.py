@@ -20,7 +20,12 @@ def kpfe(b,l):
                 c=float(w3(l,q,a,0,0,0)**2)*(2*a+1);K=K+c*np.outer(f,f)*lo**q/hi**(q+1)
     return b.FU@(K*Wt)@b.FU.T
 def withKP(b):
-    U=b.FU;r,w=b.Q.r,b.Q.w;WZ=np.interp(np.log(r),np.log(KW_),cf.f.wz)
+    U=b.FU;r,w=b.Q.r,b.Q.w
+    if os.environ.get('PHI','')=='loc':
+        # C_1sQ, C_2sQ := local operator ; W_x included
+        G=b.FG;H=.5*(G*w)@G.T+(U*(b.UR*w))@U.T;P=np.array([U@(w*np.interp(r,cf.rg,p)) for p in cf.pf[0]]);N_=np.linalg.inv(P@P.T);Q_=np.eye(len(H))-P.T@N_@P;old=b.Cl[0];b.Cl[0]=Q_@old@Q_+P.T@N_@P@old@P.T@N_@P+Q_@H@P.T@N_@P+P.T@N_@P@H@Q_
+    if os.environ.get('EXCH','')=='loc': return b
+    WZ=np.interp(np.log(r),np.log(KW_),cf.f.wz)
     for l in range(6):
         D=(U*(WZ*w))@U.T-kpfe(b,l)
         if l<2: P=np.array([U@(w*np.interp(r,cf.rg,p)) for p in cf.pf[l]]);Q_=np.eye(len(D))-P.T@np.linalg.solve(P@P.T,P);D=Q_@D@Q_

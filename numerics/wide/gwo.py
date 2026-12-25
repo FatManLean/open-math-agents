@@ -37,15 +37,24 @@ def newtonG(P,xg,Z,om,lamb,mu,its,lam,fast=False):
 def save(out,v,x,Z,om,lamb,tot,val): pickle.dump(dict(v=v,x=x,Z=Z,om=om,lamb=lamb,xi=tot,et=WW.et0,ys=YS,kn=kn,t=T0,value=val),open(out,'wb'))
 def run(q,out,maxt,mus=((3e-6,3),(1e-6,4),(3e-7,60)),show=True,its=3):
     setup(q['v']);x,Z,om=q['x'].copy(),q['Z'],q['om'];tot=np.zeros(WW.ng);t0=time.time()
-    if 'xi' in q and len(q['xi'])==WW.ng: absorb(q['xi'],tot)
+    if 'xi' in q:
+        xi0=np.zeros(WW.ng);xo=q['xi'];nx=WW.nx;xi0[:nx+1]=xo[:nx+1]
+        if not PHIL: xi0[nx+2:]=xo[-2*NPHI:]
+        absorb(xi0,tot)
     lam=1e-3;last=None
+    if FIXAL:
+        Z=[z.copy() for z in Z]
+        for s,z in zip(jf.PS,Z):
+            nk=s.nk
+            if abs(z[nk+s.i0]-1)>1e-9:
+                k=s.k;y=s.y;bmp=np.maximum(0,1-np.abs(np.log(k/y))/.45);z[nk:2*nk]=np.maximum(z[nk:2*nk],bmp);z[nk+s.i0]=1.;a=np.maximum(z[:nk],.35*bmp*np.minimum(1.,k/1.));z[:nk]=a;z[2*nk:]=np.minimum(z[2*nk:],.97-a);z[2*nk:]=np.maximum(z[2*nk:],.002)
     # phase 1: if t=T0 is not feasible shift C by -t0 and raise the shift
     sh=0.
     while any(evy((i,np.r_[x,np.zeros(WW.ng)],Z[i],om,np.ones(len(jg.WS))/len(jg.WS),1e-6,False)) is None for i in range(len(YS))):
         d=np.zeros(WW.ng);d[WW.nx+1]=-.004;absorb(d,np.zeros(WW.ng));sh-=.004
         if sh<-.3: print('no start');return None
     if show and sh<0: print('phase 1 from shift',sh,flush=True)
-    WT[0]=1. if sh<0 else 0.;mu1=2e-5;k1=0
+    WT[0]=1. if sh<0 else 0.;mu1=float(os.environ.get('MU1','8e-6'));k1=0
     while sh<0:
         lamb=np.ones(len(jg.WS))/len(jg.WS)
         with Pool(NP) as P:

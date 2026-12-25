@@ -4,7 +4,7 @@ import os,sys
 os.environ.setdefault('LB','5')
 _a=sys.argv;sys.argv=['x','jf_c2.pkl'];import wd,jf,src1,jg;from wd import *
 sys.argv=_a
-NPHI=10
+PHIL=os.environ.get('PHI','')=='loc';NPHI=0 if PHIL else 10;FIXAL=int(os.environ.get('FIXAL','0'))
 class World: pass
 WW=World()
 def setup(v):
@@ -31,11 +31,13 @@ def setup(v):
     for i,s in enumerate(jf.PS): prep_y(i,s)
     return W
 def prep_y(i,s):
-    W=WW;k=W.k;cf_=jf.cf;b=s.b;r,w=b.Q.r,b.Q.w;n=s.n;Y=World();U=b.FU;Y.j=np.argmax(np.abs(U),0);Y.q=U[Y.j,np.arange(len(r))];rr=np.minimum(r,W.rm);far=np.where(r>W.rm,W.rm/r,1.)
+    W=WW;k=W.k;cf_=jf.cf;b=s.b;r,w=b.Q.r,b.Q.w;n=s.n;Y=World();s.i0=int(np.argmin(abs(s.k-s.y)));U=b.FU;Y.j=np.argmax(np.abs(U),0);Y.q=U[Y.j,np.arange(len(r))];rr=np.minimum(r,W.rm);far=np.where(r>W.rm,W.rm/r,1.)
     V=[sp(rr)*far for sp in W.sp];P={l:np.array([U@(w*np.interp(r,cf_.rg,p)) for p in cf_.pf[l]]) for l in (0,1)}
     N={l:np.linalg.inv(P[l]@P[l].T) for l in P};Q={l:np.eye(n)-P[l].T@N[l]@P[l] for l in P};Y.dT=[]      # list over g of dict l->matrix (l=0,1) and local potential for l>=2
     for jx,vv in enumerate(V):
-        X=(U*(vv*w))@U.T;d0=-Q[0]@X@Q[0]+P[0].T@(W.Voo[jx]-2*W.Vpp[jx]*np.eye(2))@P[0];c=Q[1]@X@P[1].T;d1=-Q[1]@X@Q[1]+W.Vpp[jx]*P[1].T@P[1]-c@P[1]-P[1].T@c.T;Y.dT.append((d0,d1,-vv))
+        X=(U*(vv*w))@U.T;d0=-Q[0]@X@Q[0]+P[0].T@(W.Voo[jx]-2*W.Vpp[jx]*np.eye(2))@P[0]
+        if PHIL: c0_=Q[0]@X@P[0].T;d0=d0-c0_@P[0]-P[0].T@c0_.T
+        c=Q[1]@X@P[1].T;d1=-Q[1]@X@Q[1]+W.Vpp[jx]*P[1].T@P[1]-c@P[1]-P[1].T@c.T;Y.dT.append((d0,d1,-vv))
     Y.dT.append((Q[0]+P[0].T@P[0],Q[1]-P[1].T@P[1],np.ones_like(r)))
     Y.dT.append((-np.eye(n),-np.eye(n),-np.ones_like(r)))
     for a in range(2):
@@ -161,6 +163,7 @@ def evy(a):
             q_=sl.solve_triangular(Lm[M_],X,lower=True,check_finite=False);QQ=q_.T@q_;Hz-=2*QQ[:s.nz,:s.nz];HzG-=2*QQ[:s.nz,s.nz:];HG-=2*QQ[s.nz:,s.nz:]
     for q,cc in enumerate((c1,c2)): ii=np.arange(nk)+q*2*nk;gz[ii]+=mu/cc;Hz[ii,ii]-=mu/cc**2
     ia=np.arange(nk);ib=ia+2*nk;gz[ia]-=mu/c3;gz[ib]-=mu/c3;Hz[ia,ia]-=mu/c3**2;Hz[ib,ib]-=mu/c3**2;Hz[ia,ib]-=mu/c3**2;Hz[ib,ia]-=mu/c3**2;gz-=2e-8*z;ii=np.arange(s.nz);Hz[ii,ii]-=2e-8
+    if FIXAL: q_=nk+s.i0;gz[q_]=0;Hz[q_,:]=0;Hz[:,q_]=0;Hz[q_,q_]=-1.;HzG[q_,:]=0
     return val,cost,gG,HG,gz,Hz,HzG
 WT=[0.]
 def glob(xg,der=True):
