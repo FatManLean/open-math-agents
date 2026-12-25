@@ -231,3 +231,7 @@ EARLIER n3 numbers without that correction are INVALID.
 - Tail l>L in E1 (chan4/chan5.py): Cauchy-Schwarz with eta fails; coupling with angular energy weight (Tw, delta .4-.7) loses .005-.01 (L=4), .01 (L=3), .02 (L=2); margin of E1 with Pi=P is only .003.
 - FIX: Pi = P + B with FEW compact functions raises the E1 margin at theta .17 from .003 to .025 (1s+1p, exponent 1.0) and .041 (2s+2p, exponents .6 and 4) (e1c.py).
 - Exact elimination of the block Pi x Pi (pi2.py) makes the sharp half worse (sources H beta are singular); testing a FINITE penalty on Pi x Pi instead (pi5.py): G = D_zz + D_zm (Pen^-1 - D_mm)^-1 D_mz.
+- (Dec 25, 10:40 AM ET) DESIGN CHANGE: theta=0.  Product trial functions need the kinetic reserve theta=.17, which eats the E1 margin (.0026).  With theta=0, eps=.01 E1 margin is .0285.
+  So use trial functions with cusp factor: g = sum of products x (1, s) in Hylleraas coordinates (r1,r2,s), cost = <g,H0 g> + int int r^2/(eps/s+2t), H0 = H-eps V-2t, r = l-H0 g (r free in PxP).
+  Penalty/finite-rank enlargement of P (Pi) is worse (pi5.py).  General antisymmetric tau(|x|,|y|) gains only .006 (e1t.py).
+  Joint choice of C: opt_nf4.py (exact slack, E1 margin >= T0 at theta 0) -> optnf_c1.pkl, optnf_c2.pkl.
