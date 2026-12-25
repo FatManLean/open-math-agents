@@ -1,2 +1,7 @@
 X_A Y_A
-Y_B Y_F
+X_B X_C Y_B Y_F
+X_D Y_C
+X_E Y_D
+X_F
+X_G
+Y_E
