@@ -66,3 +66,10 @@ Proof of PF in finite dimension: the minimiser delta of the quotient can be repl
   A_rr=f_rr/eps, A_rv=eps f_rv, A_vv=(2-eps^2) eps f_vv.  Then X(zeta) <= X'(zeta) (YY gets 1/eps^2, MY exactly 1, MM direct 2-eps^2 >= 1+(1-eps^2)*exchange),
   and the corner N couples only with eps^2, so HR.pf applies to the whole v+r space with C' = C - Lambda.  Result: q(zeta) >= 2 tr Lambda zeta^2.
   PP corner alpha is then a small finite matrix, coupling alpha-M is finite rank, alpha-QQ is dropped by sign.
+
+## Result (Dec 24, 23:55 ET): the scaling trick FAILS numerically
+- scal2.py, two CMA runs: best lowest eigenvalue -0.133 (needs > 0).  Reason: any argument that only uses "Phi maps positive to positive" sees the
+  PP-QQ coupling in the L=0 sector, and full V there gives -0.095.  So HR.pf can only be used for the QQ (RR) block: q_RR >= 2 tr Lam Y^2.
+- Valid ways left for the M-Y coupling: (a) direct quadratic elimination with weights Lam_a+Lam_b (needs two-electron matrices of ~100 x 800 per sector),
+  (b) exact finite two-electron matrices with energy cutoff Ec=3..5 (zscheme3.py, zs4.py; 50-110 dims per L sector after exchange symmetry, loss 0.005-0.02),
+  both still need the infinite-dimensional complement bound.  (c) local version S3 (fails so far on realistic bases).
