@@ -22,8 +22,9 @@ class RY:
         # second derivs: 4/ar (dFr - Fr/ar dar)^2 etc
         u=np.zeros_like(g);u[0]=-Fr/ar;u[2]=nr/4;u[5]=c;u[7]=1.;HH+=np.einsum('atr,btr,tr->abr',u,u,w*4/ar)
         u=np.zeros_like(g);u[1]=-Ft/as_;u[2]=nt/4;u[4]=sn;HH+=np.einsum('atr,btr,tr->abr',u,u,w*4/as_);return W,L,G,HH
-def solve_y(s,iy,tv,use=(1,1,1),show=False,z=None,mus=(1e-3,1e-4,1e-5,2e-6),eps=(.02,.005,.001,.0004),lm=None):
-    q=RY(s,iy,use);y=q.y;r=q.r;w=s.Q.w;o=q.o;lm=s.lm if lm is None else lm;C=[s.g.S.Cm[l][s.no[l]:,s.no[l]:] for l in range(lm+1)]
+def solve_y(s,iy,tv,use=(1,1,1),qq=None,show=False,z=None,mus=(1e-3,1e-4,1e-5,2e-6),eps=(.02,.005,.001,.0004),lm=None):
+    q=RY(s,iy,use) if qq is None else qq;y=q.y;r=q.r;w=s.Q.w;o=q.o;lm=s.lm if lm is None else lm;C=[s.g.S.Cm[l][s.no[l]:,s.no[l]:] for l in range(lm+1)]
+    if z is None and qq is not None: z=q.z0()
     if z is None: b=np.exp(-(np.log(q.k/y)/.9)**2);z=np.concatenate([np.clip(np.clip(.4*q.k,.02,.9)*np.clip(b+.05,0,1),.004,.95),np.clip(.4*q.k,.02,.9),b[q.free],0*q.k,0*q.k,0*q.k])
     nact=o[2];t=None
     def ev(z,t,mu,ep,der=True):
