@@ -7,6 +7,19 @@ open OMA.S_hartree_fock_binds_a_negative_atomic_ion
 namespace HR
 open HE (pd e sq_int mul_int)
 
+lemma c1_h1 {F : E3 → ℂ} (c : ContDiff ℝ 1 F) (s : HasCompactSupport F) : IsH1 F (pd F) := by
+  have cd : ∀ {ψ : E3 → ℂ}, ContDiff ℝ 1 ψ → ∀ α : Fin 3, Continuous (pd ψ α) := fun h α =>
+    (h.continuous_fderiv one_ne_zero).clm_apply continuous_const
+  have sd : ∀ {ψ : E3 → ℂ}, HasCompactSupport ψ → ∀ α : Fin 3, HasCompactSupport (pd ψ α) := fun h α =>
+    (h.fderiv (𝕜 := ℝ)).comp_left (g := fun L : E3 →L[ℝ] ℂ => L (e α)) rfl
+  refine ⟨c.continuous.memLp_of_hasCompactSupport s, fun α => (cd c α).memLp_of_hasCompactSupport (sd s α), ?_⟩
+  intro ψ hψ hc α
+  exact integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
+    (((cd c α).mul hψ.continuous).integrable_of_hasCompactSupport hc.mul_left)
+    ((c.continuous.mul (cd hψ α)).integrable_of_hasCompactSupport s.mul_right)
+    ((c.continuous.mul hψ.continuous).integrable_of_hasCompactSupport s.mul_right)
+    (fun x _ => (c.differentiable one_ne_zero) x) fun x _ => (hψ.differentiable one_ne_zero) x
+
 /-- a.e. convergence without excess mass is convergence in `L²` -/
 lemma l2_lim {F : ℕ → E3 → ℂ} {f : E3 → ℂ} (m : ∀ n, MemLp (F n) 2) (h : MemLp f 2)
     (ae : ∀ᵐ x, Tendsto (fun n => F n x) atTop (𝓝 (f x))) (le : ∀ n, ∫ x, ‖F n x‖ ^ 2 ≤ ∫ x, ‖f x‖ ^ 2) :
@@ -68,7 +81,7 @@ lemma chi_grad : ∃ B, 0 ≤ B ∧ ∀ α x, |fderiv ℝ chi x (e α)| ≤ B :=
   rw [this, mul_one]; exact hB x
 
 lemma cu_grad (n : ℕ) (α : Fin 3) (x : E3) : fderiv ℝ (cu n) x (e α) = ((n : ℝ) + 1)⁻¹ * fderiv ℝ chi (((n : ℝ) + 1)⁻¹ • x) (e α) := by
-  have h1 : HasFDerivAt (fun x : E3 => ((n : ℝ) + 1)⁻¹ • x) (((n : ℝ) + 1)⁻¹ • ContinuousLinearMap.id ℝ E3) x := (hasFDerivAt_id x).const_smul _
+  have h1 : HasFDerivAt (fun x : E3 => ((n : ℝ) + 1)⁻¹ • x) (((n : ℝ) + 1)⁻¹ • ContinuousLinearMap.id ℝ E3) x := (hasFDerivAt_id x).const_smul (((n : ℝ) + 1)⁻¹)
   have h2 := (((chi.contDiff (n := 1)).differentiable one_ne_zero) (((n : ℝ) + 1)⁻¹ • x)).hasFDerivAt.comp x h1
   have h3 : fderiv ℝ (cu n) x = _ := h2.fderiv
   rw [h3]; simp
@@ -104,8 +117,9 @@ lemma cut_lim {F : E3 → ℂ} (c : ContDiff ℝ 1 F) (h0 : MemLp F 2) (h1 : ∀
       have h2 : HasFDerivAt (fun x => (cu n x : ℂ)) (Complex.ofRealCLM.comp (fderiv ℝ (cu n) x)) x :=
         Complex.ofRealCLM.hasFDerivAt.comp x ((cu_c1 n).differentiable one_ne_zero x).hasFDerivAt
       have h3 := h2.mul (c.differentiable one_ne_zero x).hasFDerivAt
+      have h4 : fderiv ℝ (fun x => (cu n x : ℂ) * F x) x = _ := h3.fderiv
       unfold pd
-      rw [h3.fderiv]
+      rw [h4]
       simp [mul_comm]
     have i0 := sq_int h0
     have t1 := key (h1 α)
@@ -125,7 +139,7 @@ lemma cut_lim {F : E3 → ℂ} (c : ContDiff ℝ 1 F) (h0 : MemLp F 2) (h1 : ∀
     have j2 : Integrable fun x => (((n : ℝ) + 1)⁻¹) ^ 2 * B ^ 2 * ‖F x‖ ^ 2 := i0.const_mul _
     have j3 : Integrable fun x => 2 * ‖(cu n x : ℂ) * pd F α x - pd F α x‖ ^ 2 + 2 * ((((n : ℝ) + 1)⁻¹) ^ 2 * B ^ 2 * ‖F x‖ ^ 2) :=
       (j1.const_mul 2).add (j2.const_mul 2)
-    have e1 : 2 * ∫ x, ‖(cu n x : ℂ) * pd F α x - pd F α x‖ ^ 2 + 2 * ((((n : ℝ) + 1)⁻¹) ^ 2 * B ^ 2 * ∫ x, ‖F x‖ ^ 2) =
+    have e1 : (2 * ∫ x, ‖(cu n x : ℂ) * pd F α x - pd F α x‖ ^ 2) + 2 * ((((n : ℝ) + 1)⁻¹) ^ 2 * B ^ 2 * ∫ x, ‖F x‖ ^ 2) =
         ∫ x, (2 * ‖(cu n x : ℂ) * pd F α x - pd F α x‖ ^ 2 + 2 * ((((n : ℝ) + 1)⁻¹) ^ 2 * B ^ 2 * ‖F x‖ ^ 2)) := by
       rw [integral_add (j1.const_mul 2) (j2.const_mul 2), integral_const_mul, integral_const_mul, integral_const_mul]
     rw [e1]
@@ -170,12 +184,12 @@ theorem dens {f : E3 → ℂ} {g : Fin 3 → E3 → ℂ} (h : IsH1 f g) {ε : �
       show ‖p x - r x‖ ^ 2 ≤ 2 * ‖p x - q x‖ ^ 2 + 2 * ‖q x - r x‖ ^ 2
       have := norm_sub_le_norm_sub_add_norm_sub (p x) (q x) (r x)
       nlinarith [sq_nonneg (‖p x - q x‖ - ‖q x - r x‖), norm_nonneg (p x - r x), norm_nonneg (p x - q x), norm_nonneg (q x - r x)]
-    have e1 : ∫ x, (2 * ‖p x - q x‖ ^ 2 + 2 * ‖q x - r x‖ ^ 2) = 2 * ∫ x, ‖p x - q x‖ ^ 2 + 2 * ∫ x, ‖q x - r x‖ ^ 2 := by
+    have e1 : ∫ x, (2 * ‖p x - q x‖ ^ 2 + 2 * ‖q x - r x‖ ^ 2) = (2 * ∫ x, ‖p x - q x‖ ^ 2) + 2 * ∫ x, ‖q x - r x‖ ^ 2 := by
       have := integral_add i1 i2
       simp only [Pi.sub_apply, integral_const_mul] at this
       exact this
     linarith
-  have hk := HE.c1_h1 (d1 k) (d2 k)
+  have hk := c1_h1 (d1 k) (d2 k)
   exact ⟨_, d1 k, d2 k, tri hk.1 (m0 n) h.1 b0 a0, fun α => tri (hk.2.1 α) (m1 n α) (h.2.1 α) (b1 α) (a1 α)⟩
 end HR
 #print axioms HR.dens
