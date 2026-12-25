@@ -235,3 +235,5 @@ EARLIER n3 numbers without that correction are INVALID.
   So use trial functions with cusp factor: g = sum of products x (1, s) in Hylleraas coordinates (r1,r2,s), cost = <g,H0 g> + int int r^2/(eps/s+2t), H0 = H-eps V-2t, r = l-H0 g (r free in PxP).
   Penalty/finite-rank enlargement of P (Pi) is worse (pi5.py).  General antisymmetric tau(|x|,|y|) gains only .006 (e1t.py).
   Joint choice of C: opt_nf4.py (exact slack, E1 margin >= T0 at theta 0) -> optnf_c1.pkl, optnf_c2.pkl.
+- (Dec 25, 11:10 AM ET) CRUDE HALF WITH ALL ANGULAR LOSSES: e1L.py, theta 0, c=.505, C from snap_c2.pkl: L=4 for y<1.5, L=6 for y>=1.5, tail coupling paid with delta=.45 (.3 for y>5) of the
+  angular energy: t = +0.0221.  Tail l>L positive by the radial local bound at every y.  Exact final slack for the same C: .023.
