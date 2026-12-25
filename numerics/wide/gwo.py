@@ -48,6 +48,12 @@ def run(q,out,maxt,mus=((3e-6,3),(1e-6,4),(3e-7,60)),show=True,its=3):
             nk=s.nk
             if abs(z[nk+s.i0]-1)>1e-9:
                 k=s.k;y=s.y;bmp=np.maximum(0,1-np.abs(np.log(k/y))/.45);z[nk:2*nk]=np.maximum(z[nk:2*nk],bmp);z[nk+s.i0]=1.;a=np.maximum(z[:nk],.35*bmp*np.minimum(1.,k/1.));z[:nk]=a;z[2*nk:]=np.minimum(z[2*nk:],.97-a);z[2*nk:]=np.maximum(z[2*nk:],.002)
+    Z=[z.copy() for z in Z]
+    for i,s in enumerate(jf.PS):
+        for q_ in range(12):
+            r_=evy((i,np.r_[x,np.zeros(WW.ng)],Z[i],om,np.ones(len(jg.WS))/len(jg.WS),1e-6,False)) if False else s.O(np.r_[np.einsum('ajr,j->ar',s.D,Z[i])[:4],[x@s.D4]],T0-.03)
+            if r_ is not None and s.g_[0].min()>.025: break
+            Z[i][2*s.nk:]=np.maximum(Z[i][2*s.nk:]*.93,.002)
     # phase 1: if t=T0 is not feasible shift C by -t0 and raise the shift
     sh=0.
     while any(evy((i,np.r_[x,np.zeros(WW.ng)],Z[i],om,np.ones(len(jg.WS))/len(jg.WS),1e-6,False)) is None for i in range(len(YS))):
@@ -62,7 +68,7 @@ def run(q,out,maxt,mus=((3e-6,3),(1e-6,4),(3e-7,60)),show=True,its=3):
         if sh+t_>=0: xi[WW.nx+1]=-sh;t_=-sh        # stop exactly at t=T0
         absorb(xi*(np.arange(WW.ng)!=WW.nx+1),tot);d=np.zeros(WW.ng);d[WW.nx+1]=t_;absorb(d,np.zeros(WW.ng));sh+=t_
         if show: print('  phase1 shift %.5f dm %.1f lam %.0e %.0fs'%(sh,dm,lam,time.time()-t0),flush=True)
-        if dm<3: mu1=max(mu1*.3,5e-7)
+        if dm<8: mu1=max(mu1*.3,5e-7)
         if time.time()-t0>maxt or k1>40: return None
     WT[0]=0.
     for mu,rounds in mus:

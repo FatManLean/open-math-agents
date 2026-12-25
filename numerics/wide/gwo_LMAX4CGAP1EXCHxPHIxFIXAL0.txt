@@ -1,2 +1,1 @@
-phase 1 from shift -0.06400000000000003
-  phase1 shift -0.05998 dm 4.7 lam 1e-03 240s
+phase 1 from shift -0.2920000000000002

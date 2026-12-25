@@ -2,3 +2,9 @@ mu 3e-06 rd 0 cost 0.01872 D 0.0530 value +0.00158 lam 1e-03 5s
 mu 3e-06 rd 1 cost 0.01916 D 0.0522 value +0.00201 lam 5e-06 107s
 mu 3e-06 rd 2 cost 0.01926 D 0.0516 value +0.00245 lam 2e-06 211s
 mu 1e-06 rd 0 cost 0.01931 D 0.0514 value +0.00264 lam 6e-08 316s
+mu 1e-06 rd 1 cost 0.01917 D 0.0511 value +0.00310 lam 6e-08 421s
+mu 1e-06 rd 2 cost 0.01932 D 0.0508 value +0.00318 lam 6e-08 526s
+mu 1e-06 rd 3 cost 0.01929 D 0.0508 value +0.00329 lam 6e-08 633s
+mu 3e-07 rd 0 cost 0.01941 D 0.0506 value +0.00332 lam 6e-08 739s
+mu 3e-07 rd 1 cost 0.01926 D 0.0505 value +0.00359 lam 6e-08 845s
+mu 3e-07 rd 2 cost 0.01935 D 0.0504 value +0.00361 lam 6e-08 947s
