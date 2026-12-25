@@ -51,3 +51,9 @@ replaces V by V-phi_x-phi_y+d for k=0 and fixes C_{vR}=phi).  So NO two-particle
 v = 3s,3p + a few virtual shells.  Result Cl, v=(3s,3p,+1s,1p,1d), small grid (pf4_v111.json): lowest eigenvalue 0.058, cost 0.045 of allowed 0.102 (theta=0.23).
 theta = multiplier for "adding an electron does not lower the energy" (E(gamma)-theta <h|F_gamma|h>), allowed = 0.0948+0.0328 theta.
 Proof of PF in finite dimension: the minimiser delta of the quotient can be replaced by |delta| (CP map), then pair the eigen-equation with G.
+
+## Decision (Dec 24, 22:50 ET): go with the PF scheme
+- Realistic basis (lmax 4, 13 radial functions per l, exponents .15-60), Cl, v = 3s,3p + 1s,1p,1d: eigenvalue 0.050, cost 0.051 of 0.101 (numerics/wide/pf4_w.json). Basis-robust.
+- The purely local version "S3" (s3*.py, cma3.py) fails so far on realistic bases; dropped for now.
+- If Cl is used: H1 is generic and is reused, but H2 must be redone for Cl- (N=18, Z=17) and a new reduction R2 is needed. F keeps R1/H2: test running (wide/pf4F.py).
+- Lean next: Y_H = non-commutative Perron-Frobenius lemma (only POSITIVITY of the map is needed for q>=0: replace the minimiser rho by |rho|).
