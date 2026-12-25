@@ -3,7 +3,7 @@ import sys
 _ar3=sys.argv[1:];sys.argv=['x',_ar3[0],'0'];from ric2 import *
 BUD=[.01,.1]
 def ricF(s,L,a_f,al_f,dal_f,nst=1200,r0=2e-3,EXL=1,shift=0.,M_=0,tailK=150,theta=None,want=False):
-    S_=s.S;b=S_.b;U=S_.U;n=S_.n;w=S_.w;y=s.y;Rm=min(S_.r[-1],45.);WZ=np.interp(np.log(S_.r),np.log(KW_),jf.cf.f.wz);tg=np.linspace(np.log(Rm),np.log(r0),nst+1);rf=np.exp(np.r_[tg,(tg[1:]+tg[:-1])/2]);fn=s.fn.setup(np.minimum(rf,S_.r[-1]));val=lambda c:fn((c[s.j]*s.qv)[None])[0];UR=fn((S_.UR*S_.r)[None])[0]/rf;WF=np.interp(np.log(rf),np.log(KW_),jf.cf.f.wz);tau=np.interp(rf,kn,unp(x)@S_.hy)
+    S_=s.S;b=S_.b;U=S_.U;n=S_.n;w=S_.w;y=s.y;Rm=min(S_.r[-1],45.);WZ=np.interp(np.log(S_.r),np.log(KW_),jf.cf.f.wz);h_=(np.log(Rm)-np.log(r0))/nst;of=((np.log(Rm)-np.log(y))/h_)%1.;tg=np.log(Rm)-h_*(np.arange(nst+1)+of-.25);rf=np.exp(np.r_[tg,(tg[1:]+tg[:-1])/2]);fn=s.fn.setup(np.minimum(rf,S_.r[-1]));val=lambda c:fn((c[s.j]*s.qv)[None])[0];UR=fn((S_.UR*S_.r)[None])[0]/rf;WF=np.interp(np.log(rf),np.log(KW_),jf.cf.f.wz);tau=np.interp(rf,kn,unp(x)@S_.hy)
     ls=list(range(M_,L+1));nc=len(ls);fin={};aa,al,dal=a_f(rf),al_f(rf),dal_f(rf)
     for l in (0,1):
         if l not in ls: continue
@@ -32,11 +32,11 @@ def ricF(s,L,a_f,al_f,dal_f,nst=1200,r0=2e-3,EXL=1,shift=0.,M_=0,tailK=150,theta
     res=(1-al)/2*wk[:Kx]-dal/4*nr;sq=res**2/(2*np.arange(Kx)[:,None]+1);cum=np.cumsum(sq,0);tot=cum[-1]
     # analytic rest of the sum for the singular part (1-al)/2 w_k, k>=Kx
     tot=tot+((1-al)/2/hi)**2*qq**(2*Kx)*np.minimum(1/((2*Kx+1)*np.maximum(1-qq**2,1e-12)),.5*np.log(1/np.maximum(Kx*(1-qq),1e-9)+1)+0.)
-    A=(L+1)*(L+2)/(2*rf**2);Wb=al**2/(8*aa);one=np.abs(1-al);a2=np.clip(one/np.sqrt(8*A),1e-4,None);a2=np.minimum(a2,.995-aa);gap=(1-aa-a2)*A+UR+tau-Wb-one**2/(8*a2)-shift;gapm=gap.min()
+    A=(L+1)*(L+2)/(2*rf**2);Wb=al**2/(8*aa);one=np.abs(1-al);a2=np.clip(one/np.sqrt(8*A),1e-4,None);a2=np.minimum(a2,.995-aa);gap=(1-aa-a2)*A+UR+tau+(0 if not SCH else WF-sum((2*a+1)*2/(L+.5)/(2*L+1)*rf*np.interp(rf,jf.cf.rg,c)**2*1.5 for a in (0,1) for c in jf.cf.pf[a]))-Wb-one**2/(8*a2)-shift;gapm=gap.min()
     if gapm<=1e-3: return False,9.,Nn,{},gapm
     th=np.array([1.,1.,.7,.5,.35,.25,.18,.13,.1,.08,.06,.05,.04])[:nc] if theta is None else theta;th=th/th.sum();el=np.array([np.sqrt((2*l+1)*np.maximum(tot-cum[L-l],0)) for l in ls]);bl=np.array([BUD[0]+BUD[1]*l*(l+1)/(2*rf**2) for l in ls]);SSS=(el/np.sqrt(bl)).sum(0);ML=np.zeros((len(rf),nc,nc))
     for q_,l in enumerate(ls):
-        ML[:,q_,q_]=UR+tau+l*(l+1)/(2*rf**2)*(1-aa)+(WF if l<=EXL else 0)-shift-Wb
+        ML[:,q_,q_]=UR+tau+l*(l+1)/(2*rf**2)*(1-aa)+(WF if l<=EXL or SCH else 0)-shift-Wb-(0 if l<=EXL or not SCH else sum((2*a+1)*C3[l,kq,a]*(2/(kq+.5))*rf*np.interp(rf,jf.cf.rg,c)**2 for a in (0,1) for c in jf.cf.pf[a] for kq in range(abs(l-a),l+a+1,2)))
         for q2,l2 in enumerate(ls): ML[:,q_,q2]-=sum(ckc(l,k,l2,M_)*res[k] for k in range(abs(l-l2),l+l2+1,2))
         ML[:,q_,q_]-=el[q_]*np.sqrt(bl[q_])*SSS/gap
     keys=[(key,wt,c+J@om) for key,M,wt,c,J in jg.SRC[s.i] if M==M_] if M_==0 else [];nc0=S_.nc;Sg=np.array([[val(c[l*n:(l+1)*n]) if l<nc0 else 0*rf for l in ls] for _,_,c in keys]) if keys else np.zeros((0,nc,len(rf)));nS=len(keys)
@@ -54,6 +54,7 @@ def ricF(s,L,a_f,al_f,dal_f,nst=1200,r0=2e-3,EXL=1,shift=0.,M_=0,tailK=150,theta
     return ok,rf[t+1],Nn,{k_:wt*(-e_) for (k_,wt,_),e_ in zip(keys,e)},gapm
 from sympy.physics.wigner import wigner_3j as w3
 C3={(l,k,a):float(w3(l,k,a,0,0,0)**2) for l in range(24) for a in (0,1) for k in range(abs(l-a),l+a+1,2)}
+SCH=int(os.environ.get('SCH','0'))
 BUD=[.01,.1]
 def shape(y,p):
     """bump in s=ln(r/y): al = (1-(s/b)^2)_+^2 with b=bl (r<y), br (r>y); a = a0*al*(r/y)^g"""

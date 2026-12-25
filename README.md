@@ -320,3 +320,8 @@ EARLIER n3 numbers without that correction are INVALID.
   ||P_{>L}(V/2 Y_l)|| <= e_l = 1/2 sqrt(2l+1) sqrt(sum_{k>L-l} w_k^2/(2k+1)), E_l = e_l^2/(theta_l gap), gap = (1-a2)(L+1)(L+2)/2r^2 + U + tau - 1/(8 a2).  Log singularity at r=y handled by its antiderivative in Sigma.  Test: ric2.py
 - *** (Dec 25, 6:20 PM ET) ric3.py/t13.py: NO FIELD AT ALL is needed for y<=6.4 if L=13..16 channels are exact and the tail is the crude bound with r-dependent weights theta_l ~ e_l/sqrt(b_l), b_l=.01+.1 l(l+1)/2r^2:
   t_max = .010(y=2.6) .0009(3.1) .0064 .0048 .0059 .0037(6.4) with the old tau.  y>6.4: field al=1 outside a core radius (testing).
+- *** (Dec 25, 6:32 PM ET) SCHEME S* (all tests with ric3.py, SCH=1, EXL=2, nst=1200): no field for y<=5.3, L=13 exact channels, exchange exact for l<=2 (Riccati states), for l>=3 closed form
+  K_l <= sum (2a+1) c_lka 2/(k+1/2) r p_a(r)^2, crude tail.  t_max>0 at all y<=5.3 with the OLD tau (.002-.044).  y>5: field al=S((r-r1)/w), a=a0 S^m, L=12: >0 up to y=20.
+- OPERATOR IN CLOSED FORM: C = h+J_P-K_P-U-V_eta+mu + sum_i(|p_i><g_i|+h.c.) + b_ij|p_i><p_j| ;  2p: g=U p (forced by h1), 1s,2s: g_i free.
+  h1 <=> J_v<=U, K_v>=0, kappa>=b+<p|U|p>.   h2 = finite matrix on P.
+- NEXT: fin.py = clean implementation with explicit functions (Slater-type P with exponents in Z/4, eta density, g_1s, g_2s, smooth tau) -> final certificate data -> Lean.
