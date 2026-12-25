@@ -5,7 +5,7 @@ open OMA.S_hartree_fock_binds_a_negative_atomic_ion
 
 /-! The vector-field inequality: `∫ (div A / 2 - |A|²/(2a)) |f|² ≤ 1/2 ∫ a |∇f|²` for every bounded `C¹` field `A`. -/
 namespace HR
-open HE (E3 e mo mo_c1 mo_sq mo_deriv sq_int)
+open HE (e mo mo_c1 mo_sq mo_deriv sq_int)
 
 lemma approx2 {f : E3 → ℂ} {g : Fin 3 → E3 → ℂ} (h : IsH1 f g) :
     ∃ F : ℕ → E3 → ℂ, (∀ n, ContDiff ℝ 1 (F n)) ∧ (∀ n, MemLp (F n) 2) ∧ (∀ n α, MemLp (HE.pd (F n) α) 2) ∧
