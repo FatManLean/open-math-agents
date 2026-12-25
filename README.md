@@ -227,3 +227,7 @@ EARLIER n3 numbers without that correction are INVALID.
 - (Dec 25, before 9 AM ET) The dual loss shrinks with the product basis: with (9,9,8,6,5) it is about .005 even at t = .004 (chk.py).  New joint optimisation: opt_nf2.py -> optnf_b1.pkl, optnf_b3.pkl.
 - Lean next: Z_C.lean = density of polynomials in H1 of a ball (convolution with the polynomial kernel (1-|x|^2)^n, derivative commutes).
 - (Dec 25, 9:10 AM ET, measured) User sent arXiv 2612.12980 (Lieb-Oxford constant < 1.4508, Lean archive scatterer/lieb-oxford-lean-archive, Lean/Mathlib 4.36, Apache 2). Checked: useless for H3, bound on F indirect energy -18.1 vs true about -10, allowed error .05.
+- (Dec 25, 10:00 AM ET) LEAN: Z_C.lean PROVED (HR.poly_approx: C1 approximation by polynomials on a ball), Z_D.lean PROVED (HR.polar, sphere moments sI, sI_up, sI_rot, sI_zero), run 51799615622.
+- Tail l>L in E1 (chan4/chan5.py): Cauchy-Schwarz with eta fails; coupling with angular energy weight (Tw, delta .4-.7) loses .005-.01 (L=4), .01 (L=3), .02 (L=2); margin of E1 with Pi=P is only .003.
+- FIX: Pi = P + B with FEW compact functions raises the E1 margin at theta .17 from .003 to .025 (1s+1p, exponent 1.0) and .041 (2s+2p, exponents .6 and 4) (e1c.py).
+- Exact elimination of the block Pi x Pi (pi2.py) makes the sharp half worse (sources H beta are singular); testing a FINITE penalty on Pi x Pi instead (pi5.py): G = D_zz + D_zm (Pen^-1 - D_mm)^-1 D_mz.
