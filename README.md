@@ -150,3 +150,12 @@ Being tested: K = K_a - kappa_B (finite rank lowering), then K+K-V must stay pos
 - Numerics (unif.py): C_Q - (1/2)/|x-y| >= 0.02..0.06 on Q for EVERY point y (F and Cl).  P part: negative (-0.2) only for y inside the atom,
   to be paid by a reserved local function nu(r) on Q (Step 2: C2_Q + omega P >= nu(r)).
 - Being tested: is there a purely local K = 1/2 p a p + b(r) with K - V_y/2 >= 0 for all y and K <= C_Q?  (convex problem in (a,b))
+- (08:15 ET) A single local K for all y does NOT exist for F: best t = -0.031 (locLP.py, cutting planes, converged).  Next: K may depend on |y|
+  (SOS with a(x,|y|) is allowed because each half is a one-particle form for fixed y); test t*(y) for each y separately.
+
+## SIMPLIFICATION (Dec 25, 08:35 ET): no big matrices at all
+Let H = C+C-V on Psi = M+M*+Y (no PP part).  If H_eps >= 0 is known CRUDELY, then min over Psi of H(Psi)+2<l,Psi> >= -(dual bound), and the sources l are only
+the A-M coupling functions and the linear terms: about 2-6 per sector.  So the sharp part needs only trial functions g_j (sums of products) and tiny Gram matrices,
+kernels 1/s, 1, s.  Crude part: (i) H_eps + omega P x P >= 0:
+   for every y:  C - (1+s) Q nu Q - (1+eps)/2 V_y + nu(y) P >= 0 on P+Q   (one particle, x),   and  Q nu Q(1+s) + omega P >= nu(r).
+F: with K depending on |y| (local SOS) t*(y) >= 0.010 for all y on Q (locLPy.py).  Cl fails there at y=0.9 => use F.
