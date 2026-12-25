@@ -106,12 +106,12 @@ $\pi/2$ & 0 & 0.550 & 0.390 & 0.277 & 0.291 & 0.929\\
 The bound implied at $\theta=0$ is $E(9)-E(10)\ge0.02$. The directly computed unrestricted gap is about $0.043$, so the two are consistent.
 
 \section{What has been checked in Lean}
-The file \texttt{hartree-fock-binds-a-negative-atomic-ion.R1.lean} proves, on Lean 4.33.1 with the standard axioms only, that the problem follows from three statements. H1: strict binding at $Z=N-1$ gives a minimiser (Proposition 1). H2: some ten-electron family has energy at most $-99.4593$ at $Z=9$ (Section 5). H3: every nine-electron family has energy at least $-99.4592$ at $Z=9$. H1, H2 and H3 themselves are not proved in Lean. H3 is the open part. Condition (S$'$), with the margins found above, would give it.
+The file \texttt{hartree-fock-binds-a-negative-atomic-ion.R1.lean} proves, on Lean 4.33.1 with the standard axioms only, that the problem follows from three statements. H1: strict binding at $Z=N-1$ gives a minimiser (Proposition 1). H2: some ten-electron family has energy at most $-99.4593$ at $Z=9$ (Section 5). H3: every nine-electron family has energy at least $-99.4592$ at $Z=9$. H1 and H2 are also proved in Lean, with the standard axioms only (files \texttt{src/H1.lean} and \texttt{src/H2.lean} of the accompanying repository). H3 is the open part. Condition (S$'$), with the margins found above, would give it. For H3 it is also proved in Lean that a finite certificate for a single closed-shell reference implies the bound; no such certificate has been constructed or verified. A further result in Lean is the following criterion. Let $\Phi$ be a real-linear map on complex matrices that is symmetric for the trace pairing and maps positive matrices to positive matrices, and let $C$ be a matrix. If some positive definite $G$ satisfies $CG+GC-\Phi(G)\ge0$, then $2\operatorname{tr}CA^2\ge\operatorname{tr}A\,\Phi(A)$ for every Hermitian $A$.
 
 \section{What is left}
 \begin{enumerate}
 \item Certify (S$'$) with error bounds: radial one-body inequalities on the complement of a finite basis, the couplings to that complement, verified positivity of the finite matrices, all total angular momenta, and a finite cover of $(\theta,\varphi)$ and of the orientation of $h$.
-\item Prove H1, H2 and H3 in Lean.
+\item Construct and verify a certificate for H3 in Lean. H1 and H2 are done.
 \end{enumerate}
 
 \section{Approaches that do not work}
@@ -121,6 +121,7 @@ The file \texttt{hartree-fock-binds-a-negative-atomic-ion.R1.lean} proves, on Le
 \item \emph{Concavity of $E(N,Z)$ in $Z$ plus ``no anion binds'':} no contradiction.
 \item \emph{Dropping $D(\rho_\delta)$ entirely ($t=0$):} $\HH$ then has a negative eigenvalue in the settings tried.
 \item \emph{Using Proposition \ref{K} on all of $Q\otimes Q$} ($\mathcal B=\Ran P$): too lossy for the $3s$- and $3p$-like states.
+\item \emph{Positivity of $\delta\mapsto\delta(x,y)/|x-y|$ alone.} The criterion of the previous section handles the block $Q\otimes Q$, but it cannot use the sign of the coupling between $P\otimes P$ and $Q\otimes Q$. With that coupling kept, the lowest eigenvalue is about $-0.1$ in the numerics.
 \end{itemize}
 
 \section*{Sources}

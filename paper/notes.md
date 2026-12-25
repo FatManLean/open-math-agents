@@ -1,4 +1,4 @@
-Target: hartree-fock-binds-a-negative-atomic-ion. NOT solved. Paper reduction to one linear spectral condition plus one exact certificate; in Lean only the splitting R1 (H1, H2, H3) is checked.
+Target: hartree-fock-binds-a-negative-atomic-ion. NOT solved. In Lean (standard axioms only): the splitting R1, H1, H2, and "a certificate implies H3" (HR.lower). No certificate for H3 has been built.
 
 1. If E(N,Z) < E(N-1,Z) then E(N,Z) is attained. So one N with strict binding at Z=N-1 is enough. Target used: F-, N=10, Z=9 (unrestricted HF gap about 0.043 Ha).
 
@@ -16,6 +16,10 @@ and delta^2 = B + A is block diagonal, B = g - g gamma g, A = Q gamma Q, tr A = 
 
 7. Numerics, uncertified: C can be taken spherical and spin free. 24 points in the 2p/2s/1s mixing of h all pass (S'). Lowest eigenvalue at least 0.087, smallest slack in the cost 0.0196 Ha. At theta = 0, l <= 6: eigenvalue 0.104, cost 0.030 against 0.050.
 
-8. Left: certify (S') with error bounds (tail of the one-body operators, finite matrices, all angular momenta, finite cover of h), which gives H3; then H1, H2, H3 in Lean.
+8. Left: certify (S') with error bounds (tail of the one-body operators, finite matrices, all angular momenta, finite cover of h), which gives H3. H1 and H2 are done in Lean.
 
 9. Dead ends: adding an electron to the frozen neutral atom; Schroedinger energy as lower bound; concavity in Z; no use of the direct term; the one-body bound on all of QxQ.
+
+10. Newer version of the reduction: one closed-shell reference and one certificate for every hole (Lean: HR.single, HR.lower). Floating point: passes for F- and, with more relative room, for Cl-.
+
+11. HR.pf (Lean): non-commutative Perron-Frobenius criterion for positive maps. Not enough alone: it cannot use the sign of the PP-QQ coupling (lowest eigenvalue about -0.1 with that coupling kept).
