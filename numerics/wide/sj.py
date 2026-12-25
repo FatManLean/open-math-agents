@@ -1,9 +1,12 @@
 """joint Newton for (tau, fields) in the scalar scheme: value(M-problem) + barrier"""
 from sc2 import *
+from rich2 import RJ
 import sys
 n_=S.n;I_=np.array([i for i in range(n_) for j in range(i)]);J_=np.array([j for i in range(n_) for j in range(i)]);NT=len(I_)
 def unp(x): Y=np.zeros((n_,n_));Y[I_,J_]=x;Y[J_,I_]=-x;return Y
-QS=[RY(b,0,(1,1,1)) for b in S.b]
+import os
+JJ=int(os.environ.get('JJ','0'))
+QS=[RJ(b,0,JJ) if JJ else RY(b,0,(1,1,1)) for b in S.b]
 HT=[np.array([np.interp(b.Q.r,S.kn,np.eye(n_)[i]) for i in range(n_)]) for b in S.b]
 LH=6
 def blockev(a):

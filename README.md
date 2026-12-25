@@ -276,3 +276,7 @@ EARLIER n3 numbers without that correction are INVALID.
   W >= max_theta [(1-al)/(2d) - al' n_r/4 - (de'+2de/r)cos - (ga'+2ga/r) - 2 be cos/r + 2F_r^2/ar + 2F_th^2/as].  Recovers most of the exact margin (.046 of .055 at y=.86).
 - sc.py = independent finite-element code of the whole scheme (exact coupled or scalar): with tau = tl_6 tau damped to 0 between |x|=11 and 22: raw +.0181 (tM .002, t0 0), all sectors > 0, min T_y > 0 at all y.
   => second calculation agrees with tl.py (.0176..0.0201).  Still open: density of the M-basis.  sc2.py: scalar version for this tau.
+- *** (Dec 25, ~2:00 PM ET) KEY FIX: the shift mu was too small.  muu.py: v[6] += .02 raises min T_y by .02 at EVERY y and the exact value goes UP (.0173 -> .0194, t0=tM=.002).  This makes the SCALAR scheme viable.
+  (Loss of the scalar scheme: K>=V/2 must hold on all L2, not only on Q (qq1.py): about .015-.03 for y in 2.5..6.)  Separable bound V<=K_x+K_y (kk1/kk2.py): NOT feasible (T<0).
+  Files: sc.py/sc2.py (FE scalar scheme), sj.py/sj2.py (joint Newton), rich2.py (angular order J), pery.py (per-y Levenberg-Newton with cost), ex1.py (exact M-state -> per-y scalar fields).
+- (Dec 25, ~2:20 PM ET) scalar scheme with mu+.022 (base.pkl), J=2 fields: per-y costs only +25% over exact; joint Newton sj2.py (env JJ=2) runs: sj2_d.pkl -> sj2_e.pkl (elastic shift s -> 0).  Once s=0: value printed is the final slack of the scalar scheme (needs second check).

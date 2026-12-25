@@ -1,0 +1,5 @@
+prep 0s
+start shift 0.028579978639050714
+lam 5e-09 ph2 s 0.0286 mu 2e-06 it 0 val 0.0178 low -0.0274 dec/mu 5.81e+03 h 0.00026 3s
+lam 2e-08 ph2 s 0.0286 mu 2e-06 it 1 val 0.0178 low -0.0274 dec/mu 5.77e+03 h 0.0001 7s
+lam 1e-07 ph2 s 0.0286 mu 2e-06 it 2 val 0.0178 low -0.0274 dec/mu 5.71e+03 h 0.00026 10s

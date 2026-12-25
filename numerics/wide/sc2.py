@@ -1,7 +1,7 @@
 from sc import *
 from multiprocessing import Pool
 def setup(EXT=(.08,60,11),LL=8):
-    st=pickle.load(open('tl_6_keep.pkl','rb'));v,T=st['v'],st['T'];s,f=mkfe(v);h=np.where(s.kn<11,1.,np.clip((22-s.kn)/11,0,1));return SC(s.k,f,LL=LL),T*np.outer(h,h)
+    st=pickle.load(open('base.pkl','rb'));v,T=st['v'],st['T'];s,f=mkfe(v);h=np.where(s.kn<11,1.,np.clip((22-s.kn)/11,0,1));return SC(s.k,f,LL=LL),T*np.outer(h,h)
 S,T1=setup()
 def fld(b,q,z,ep=4e-4):
     W,L=q.W(z,ep,False);return L[0],L[1],W

@@ -1,6 +1,6 @@
 """phase 2: joint Newton of the full value (M-problem with elastic shift s) for tau + fields"""
 from sj import *
-FIXT=60;LMAX=7;TM=.002
+CK='ck_sj2.pkl';FIXT=int(os.environ.get('FIXT','20'));LMAX=7;TM=.002
 YYc=[]   # per y: list of (sector index, weight, l, nonzero cols, Ymat[:,nz])
 SEC=[];YYM=[]
 def prep():
@@ -91,11 +91,12 @@ def phase2(P,x,Z,t0,s,mu,mu2,ep,its,tstart,maxt,smin=0.):
             if LAM[0]>1e2: print('  no step');break
             LAM[0]*=50;continue
         adapt(h);x,Z=xn,Zn;print('lam %.0e'%LAM[0],'ph2 s %.3g mu %.0e it %d val %.4f low %.4f dec/mu %.3g h %.2g %.0fs'%(s,mu,it,mn[0],min(mn[2].values()),dec/mu,h,time.time()-tstart),flush=True);hist.append(mn[0]);ml=min(mn[2].values())
+        if it%10==9: pickle.dump((x,s,Z),open(CK,'wb'))
         if s>smin: s=max(smin,min(s,-ml+max(.002,.3*(s+ml))) if ml<0 else smin)
         if time.time()-tstart>maxt or dec<3*mu: break
     return x,Z,s,mn
 if __name__=='__main__':
-    inn,out=sys.argv[1:3];mu,mu2=float(sys.argv[3]),float(sys.argv[4]);maxt=float(sys.argv[5]);T0=.002;t0=time.time();prep();print('prep %.0fs'%(time.time()-t0),flush=True);x,s,Z=pickle.load(open(inn,'rb'));s=float(sys.argv[6]) if len(sys.argv)>6 else s
+    inn,out=sys.argv[1:3];mu,mu2=float(sys.argv[3]),float(sys.argv[4]);maxt=float(sys.argv[5]);T0=.002;EP=float(os.environ.get('EP','.001'));t0=time.time();prep();print('prep %.0fs'%(time.time()-t0),flush=True);x,s,Z=pickle.load(open(inn,'rb'));s=float(sys.argv[6]) if len(sys.argv)>6 else s
     with Pool(2) as P:
-        while mvalue(P,x,Z,.001,T0,s,mu2,False) is None: s=max(s,.01)*1.6;LAM[0]=1e-2
-        print('start shift',s,flush=True);x,Z,s,mn=phase2(P,x,Z,T0,s,mu,mu2,.001,400,time.time(),maxt);pickle.dump((x,s,Z),open(out,'wb'));print('END s %.4g'%s,mn[:3]);np.set_printoptions(suppress=True,linewidth=200)
+        while mvalue(P,x,Z,EP,T0,s,mu2,False) is None: s=max(s,.01)*1.6;LAM[0]=1e-2
+        print('start shift',s,flush=True);x,Z,s,mn=phase2(P,x,Z,T0,s,mu,mu2,EP,400,time.time(),maxt);pickle.dump((x,s,Z),open(out,'wb'));print('END s %.4g'%s,mn[:3]);np.set_printoptions(suppress=True,linewidth=200)

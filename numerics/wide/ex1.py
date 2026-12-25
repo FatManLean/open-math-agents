@@ -1,6 +1,6 @@
 """exact M-state for tau; R per y; per-y optimal scalar fields; compare costs"""
 from pery import *
-T2,o1=pickle.load(open('sc2_4.5.pkl','rb'));T0=.002;tau=T2 if len(sys.argv)<2 else unp(pickle.load(open(sys.argv[1],'rb'))[0]);J=2
+_,o1=pickle.load(open('sc2_4.5.pkl','rb'));T0=.002;J=2;c0=float(sys.argv[1]);h=np.where(S.kn<c0,1.,np.clip((2*c0-S.kn)/c0,0,1));tau=T1*np.outer(h,h)
 def exZ(iy):
     FM=exactZ(iy,tau,T0);out={}
     g={}
@@ -26,9 +26,21 @@ def job3(a):
     t,z=solve_y(S.b[iy],0,tv,z=z,qq=q,mus=(1e-4,1e-5),eps=(.005,.001))[:2]
     if t<T0+2e-4: return iy,None,float(t)
     r=lmopt(iy,q,tv,z,R,T0,(1e-5,1e-6,1e-7),(.001,.0005,.0003));return iy,r,float(t)
+def szb(a):
+    iy,z=a;b=S.b[iy];q=RJ(b,0,J);hy=S.Hy[:,iy];tv=(tau@hy)@HT[iy];W,L=q.W(z,3e-4,False);b.ur=S.f.U(np.maximum(b.rq,1e-6));b.ur[0]=0.;F={};out={}
+    for si,wt,l,nz,Y in YYc[iy]:
+        if l not in F: F[l]=np.linalg.cholesky(S.Tl(iy,l,tv,L[0],L[1],W+T0))
+        X=sl.solve_triangular(F[l],Y.astype(float),lower=True);G=wt*(X.T@X)
+        if si not in out: out[si]=np.zeros((SEC[si]['nc'],)*2)
+        out[si][np.ix_(nz,nz)]+=G
+    return out
 if __name__=='__main__':
     t0=time.time();prep()
     with Pool(2) as P:
         Bs=P.map(exZ,range(S.ny),chunksize=1);val,lows,fac=mstate(Bs,1e-4,0.);print('exact value %.4f'%val,lows,'%.0fs'%(time.time()-t0),flush=True);Rs=P.map(rblock,[(iy,fac) for iy in range(S.ny)]);ex=[sum(np.sum(b[si]*(fac[si]@fac[si].T)) for si in b) for b in Bs]
         res=[None]*S.ny
         for iy,r,t in P.imap_unordered(job3,[(iy,Rs[iy]) for iy in range(S.ny)]): res[iy]=(r,t);print(iy,round(S.y[iy],3),'margin %.4f'%t,'exact cost %.5f scalar %s'%(ex[iy],None if r is None else '%.5f'%r[1]),'%.0fs'%(time.time()-t0),flush=True);pickle.dump((tau,Rs,res,ex),open('ex1.pkl','wb'))
+
+        if all(r[0] is not None for r in res):
+            pickle.dump((tau[I_,J_],T0,[r[0][0] for r in res]),open('ex1_z.pkl','wb'))
+            sBs=P.map(szb,[(iy,res[iy][0][0]) for iy in range(S.ny)]);v2,l2,_=mstate(sBs,1e-4,0.);print('SCALAR value %.4f'%v2,l2,flush=True)
