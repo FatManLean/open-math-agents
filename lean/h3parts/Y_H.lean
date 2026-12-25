@@ -35,14 +35,14 @@ lemma trace_mul_pos {G A : Matrix n n ℂ} (hG : G.PosDef) (hA : A.PosSemidef) (
     (Complex.le_def.1 ((hG.posSemidef.mul_mul_conjTranspose_same X).diag_nonneg (i := i))).1
   refine Finset.sum_pos' (fun i _ => nn i) ?_
   obtain ⟨i, hi⟩ : ∃ i, X i ≠ 0 := by
-    by_contra h; push_neg at h; exact hX (funext h)
+    by_contra h; push Not at h; exact hX (funext h)
   refine ⟨i, Finset.mem_univ _, ?_⟩
   have hv : star (X i) ≠ 0 := fun h => hi (by simpa using congrArg star h)
   have := hG.dotProduct_mulVec_pos hv
   have e2 : (X * G * Xᴴ) i i = star (star (X i)) ⬝ᵥ (G *ᵥ star (X i)) := by
     rw [star_star, Matrix.mul_assoc, Matrix.mul_apply]
     simp only [dotProduct, Matrix.mul_apply, Matrix.mulVec, Matrix.conjTranspose_apply, Pi.star_apply]
-  rw [e2]
+  rw [Matrix.diag_apply, e2]
   exact (Complex.lt_def.1 this).1
 
 /-- positive and negative parts -/
@@ -94,10 +94,10 @@ lemma qf_abs (hΦ : PosMap Φ) {P N : Matrix n n ℂ} (hP : P.PosSemidef) (hN : 
 
 /-- **Non-commutative Perron–Frobenius (Barta) criterion.**  If `G` is positive definite and `C G + G C - Φ(G)` is positive,
 then `2 tr C A² ≥ tr A Φ(A)` for every Hermitian `A`. -/
-theorem pf (hC : C.IsHermitian) (hΦ : PosMap Φ) {G : Matrix n n ℂ} (hG : G.PosDef) (hL : (C * G + G * C - Φ G).PosSemidef)
+theorem pf (hΦ : PosMap Φ) {G : Matrix n n ℂ} (hG : G.PosDef) (hL : (C * G + G * C - Φ G).PosSemidef)
     {A : Matrix n n ℂ} (hA : A.IsHermitian) : 0 ≤ qf C Φ A A := by
   by_contra hneg
-  push_neg at hneg
+  push Not at hneg
   let N : Matrix n n ℂ → ℝ := fun A => ((A * A).trace).re
   have hN0 : ∀ A : Matrix n n ℂ, A.IsHermitian → 0 ≤ N A := fun A h => by
     show 0 ≤ ((A * A).trace).re
