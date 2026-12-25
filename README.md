@@ -138,3 +138,7 @@ Then all infinite-dimensional work is ONE-BODY:  C - K >= Chat_B + 0 on P+Q.  Th
 Tests: Cl, B=(8,8,7,6,5) functions for l=0..4 inside 14..18 functions per l: score 0.053.  F same: 0.026.  No loss against the exact values.
 Dual with rational integrals: K_eps with (1+eps)V <= K+K, so K+K-V >= L*L + eps V.  h = L*L g + r, cost <g,(K+K-(1+eps)V)g> + (1/eps) int int s r^2,
 kernels 1/s, 1, s only.  a = A(1-exp(-k r)), b = (1+eps)^2/(8A) (1+1/(k r)) >= (1+eps)^2/(8a): everything stays in the STO algebra.
+
+## CAREFUL (Dec 25, 07:05 ET): missing condition in frb.py
+On B x w the one-body term Chat_B x 1 must also be >= 0, i.e. Chat_B >= 0 (frb.py only tested D_ww >= 0).  Local K_a gives min(C-K_a) on Q = -0.11 (F), -0.39 (Cl).
+Being tested: K = K_a - kappa_B (finite rank lowering), then K+K-V must stay positive on the complement of B x B.  frmin results (0.034 with B=(4,4,3,2)) are NOT yet valid.
