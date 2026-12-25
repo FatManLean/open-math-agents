@@ -162,3 +162,16 @@ F: with K depending on |y| (local SOS) t*(y) >= 0.010 for all y on Q (locLPy.py)
 - (08:50 ET) step1.py: condition (i) holds for F: t* = 0.0079 (s=.1, eps=.01), 0.0224 with mu shifted by +0.02.  Cl: -0.085, fails.  DECISION: F.
 - Remaining numerics before Lean: N1 joint choice of C (E1 margin >= .015, final slack >= .02); N2 E1 via spherical K^y (field A = (1+eps)/2 n + beta(r) xhat)
   and a radial matrix-Riccati certificate; N3 size of trial functions g for the few sources, cost  <g,H_eps g> + int int r^2/(eps/s+2t).
+
+## CRUDE HALF NEARLY SHARP (Dec 25, 09:30 ET)  numerics wide/step1r.py
+For hermitian Psi, <Psi,(rho(y)-rho(x))Psi> = 0 for any function rho.  Adding it to (i):
+   for every y:  C - (1+s) Q nu Q - rho(x) + rho(y) + nu(y) P - (1+eps)/2 V_y - tau T_Q >= t     (one particle in x)
+F, mu shift 0: t* = 0.0356 (eps .02, tau 0), 0.0235 (tau .03), 0.0153 (eps .1).  True value (lowest eig of C+C-V on no-PP) / 2 = 0.039.
+SHARP HALF (n3.py, bookkeeping corrected): reserve W = eps V + 2t + tau (T_Q + T_Q); cost(l) = <g,(H-W)g> + <r,W^-1 r>, r = l-(H-W)g.
+With products of (8,8,7,6,5) functions, eps .02, t .005, tau .04: lowest eigenvalue 0.022 against exact 0.032.
+EARLIER n3 numbers without that correction are INVALID.
+- (09:45 ET) COMBINED (final1.py): allowed 0.05, cost 0.030, all other eigenvalues >= 0.02 with eps .02, t .015, tau .03, products of (8,8,7,6,5).  Final slack about 0.02.
+- Plan for proving E1: spherical K^y = 1/2 p a p + b with field A = alpha(r)(1+eps)/2 n + beta(r) xhat, i.e.
+  b(r) >= sup_angle (1+eps)(1-alpha)/(2s) + [alpha^2(1+eps)^2/4 + alpha(1+eps)beta c + beta^2]/(2a) - (1+eps)alpha' c/4 - (beta'+2beta/r)/2, c = n.xhat = (r^2+s^2-y^2)/(2 r s).
+  Then one radial inequality per l (exchange attraction via auxiliary potentials phi, orthogonality via running integrals), certified by a
+  piecewise polynomial matrix S(r):  d/dr(X^T S X) completes the square, pointwise LMI checked with Bernstein coefficients.
