@@ -2,7 +2,7 @@
 from sj import *
 FIXT=60;LMAX=7;TM=.002
 YYc=[]   # per y: list of (sector index, weight, l, nonzero cols, Ymat[:,nz])
-SEC=[]
+SEC=[];YYM=[]
 def prep():
     SS=S.g.S;C=SS.Cm;no=S.no
     for k,(L,cols,E1,E2) in S.sec.items():
@@ -23,7 +23,7 @@ def prep():
                 if np.abs(yy).max()>1e-12: src.append((key,ty,yy))
             SEC.append(dict(k=k,sg=sg,H=H,np=PPv.shape[1],src=src,nc=nc))
     for iy in range(S.ny):
-        b=S.b[iy];w=b.Q.w;out=[];si=0
+        b=S.b[iy];w=b.Q.w;out=[];MM=[];si=0
         for k,(L,cols,E1,E2) in S.sec.items():
             qa=np.array([q for *_,q in cols]);ca=np.array([c_ for _,_,c_,_,_ in cols]);aa=np.array([a for _,a,_,_,_ in cols]);ia=np.array([i for *_,i,_ in cols]);uy=np.array([S.Uy[c_][no[c_]+q][iy] if c_<=S.lm else np.interp(S.y[iy],S.Q.r,S.Q.U[c_][no[c_]+q]) for c_,q in zip(ca,qa)])
             for sg in (1,-1):
@@ -39,9 +39,9 @@ def prep():
                         m2=(ca==l)&(g!=0)
                         if m2.any(): Y[:,m2]+=(U@(b.gl[l][[no[l]+q for q in qa[m2]]]*w).T)*g[m2]
                         nz=np.where(np.abs(Y).max(0)>0)[0]
-                        if len(nz): out.append((si,wt,l,nz,Y[:,nz].astype(np.float32)))
+                        if len(nz): out.append((si,wt,l,nz,Y[:,nz].astype(np.float32)));MM.append(M)
                 si+=1
-        YYc.append(out)
+        YYc.append(out);YYM.append(MM)
 def zblock(a):
     iy,x,z,ep,t0=a;b=S.b[iy];q=QS[iy];hy=S.Hy[:,iy];tv=(unp(x)@hy)@HT[iy];W,L=q.W(z,ep,False);b.ur=S.f.U(np.maximum(b.rq,1e-6));b.ur[0]=0.;F={};out={}
     for si,wt,l,nz,Y in YYc[iy]:
