@@ -81,3 +81,8 @@ v=P (all occupied), zeta = M+Y (M: PQ, Y: QQ).  Set C_PQ := alpha_PQ (C_PQ is fr
   Y:  (C+alpha/s)_L+(C+alpha/s)_R - (1+1/s) V >= 0 on QQ : provable by HR.pf (one-body!)
   M:  C_P+C_Q - V - s dV  one-particle problem ;  PP finite, coupled to M only (PP-QQ dropped by sign).
 Simple alpha: A=1/(4 rho), alpha=A for r<=rho, 1/(r+rho)-A for r>=rho.
+
+## D-scheme with constant s: DEAD (Dec 25, 00:15 ET)
+Y needs (1+1/s)V with s~.3, i.e. coupling 4x: a bound pair costs -(1+1/s)^2/4, not visible with l<=3.  Always check pair inequalities with large l.
+Next: "E-scheme": PF on QQ at strength 1:  (C-Lam)+(C-Lam) >= V on QQ  =>  q_QQ(Y) >= 2 tr Lam Y^2 ; eliminate Y with the diagonal weights Lam_a+Lam_b
+(quadratic in M, valid), F = PP + P x virt + virt x virt exact, M = P x R exact one-body.
