@@ -53,9 +53,9 @@ else:
 best=(-9,z,None);AA=np.zeros((0,NV));RR=np.zeros(0);tr=.15;t0=time.time();last=0;up=9
 while time.time()-t0<a_.time:
     a,r,low=cuts(z);val=low.min()
-    if val>best[0]+1e-5: best=(val,z.copy(),low);tr=min(tr*1.4,.5)
-    else: tr*=.75
-    KEEP=.4 if best[0]<-.2 else .12 if best[0]<-.02 else .05
+    if val>best[0]+1e-5: best=(val,z.copy(),low);tr=min(tr*1.6,.5)
+    else: tr=max(tr*.88,3e-3)
+    KEEP=.6 if best[0]<-.2 else .25 if best[0]<-.02 else .12
     AA=np.r_[AA,a];RR=np.r_[RR,r];zb=best[1];sc=np.ones(NV);sc[n0:]=np.maximum(np.abs(zb[n0:]),.03);lo=zb-tr*sc;hi=zb+tr*sc;lo[:n]=np.maximum(lo[:n],0);hi[:n]=np.minimum(hi[:n],3.);lo[2*n-1]=hi[2*n-1]=0;lo[n0:]=np.maximum(lo[n0:],0)
     if nk:
         for iy in range(ny_): o=n0+nk*iy;hi[o:o+2*n]=np.minimum(hi[o:o+2*n],1.)
@@ -63,6 +63,6 @@ while time.time()-t0<a_.time:
     if so_.x is None: print('lp',so_.message);tr*=.5;continue
     z=so_.x[:-1];up=so_.x[-1]
     if time.time()-last>60: last=time.time();pickle.dump(dict(z=best[1],kn=kn,ys=ys,low=best[2],args=vars(a_)),open(a_.out,'wb'));print('t %.4f up %.4f tr %.3f %ds'%(best[0],up,tr,time.time()-t0),flush=True)
-    if (up-best[0]<2e-4 and tr>.03) or tr<1e-5: break
+    if (up-best[0]<2e-4 and tr>.03) : break
 pickle.dump(dict(z=best[1],kn=kn,ys=ys,low=best[2],args=vars(a_)),open(a_.out,'wb'))
 print(a_.nB,'theta',th,'full' if a_.full else 'spherical','t* %.4f up %.4f %ds'%(best[0],up,time.time()-t0));print('  nu',best[1][:n].round(2).tolist());print('  rho',best[1][n:2*n].round(3).tolist(),flush=True)
