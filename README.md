@@ -14,6 +14,9 @@ Automatic saves of work in progress, so nothing depends on one machine. **Work i
 3a. Independent check (`test_reduction.py`, separate 3D spinor code): on 8000 random rank-9 projections, near and far from P, the lower bound
    never exceeds the energy (smallest gap 0.015), and both operator inequalities hold to rounding error.
 3b. Finer grid A, same parameters: lowest eigenvalue 0.024, cost 0.026. Better parameters on the small grid: 0.062 and 0.038.
+3c. Halogen screen (`anion_gap.py`, numerical HF, agrees with published values): gap E(neutral)-E(anion) = F 0.0501, Cl 0.0949, Br 0.0949, I 0.0950.
+   Cl has the fewest electrons among the 0.095 group, so it is the best candidate. H1 holds for every N, so only R1/H2/H3 numbers change (N=18, Z=17).
+3d. Same certificate for Cl (`gen_atom.py`, `atomsearch.py`, small grid): eigenvalue 0.056, cost 0.067 against 0.0948 allowed, search still improving.
 4. Exact statement (S''): spherical C, density eta, mu, kappa, eps with
    - on Q+v: F_g - V_eta + mu + kappa|v><v| >= C, using J_v-K_v <= U=Y0+2/5 Y2 on Q, <v|F_P|v>=eps_2p, (J_v-K_v)v=0
    - on core+p' : -F_g + V_eta - mu - kappa P_core >= C
