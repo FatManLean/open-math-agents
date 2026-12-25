@@ -1,3 +1,5 @@
 start (np.float64(-1.0144145321124751), {'margin': np.float64(0.0515), 'gap0': np.float64(0.0513), 'low': {'0': np.float64(-0.014414532112475063)}}) 12.9
 34 1 sig 0.293 best -1.0787 {'margin': np.float64(0.0663), 'gap0': np.float64(0.0531), 'low': {'0': np.float64(-0.07866344797211167)}}
 89 3 sig 0.277 best -1.0190 {'margin': np.float64(0.058), 'gap0': np.float64(0.0508), 'low': {'0': np.float64(-0.019008282874695023)}}
+166 5 sig 0.261 best -1.0190 {'margin': np.float64(0.058), 'gap0': np.float64(0.0508), 'low': {'0': np.float64(-0.019008282874695023)}}
+253 6 sig 0.261 best -1.0190 {'margin': np.float64(0.058), 'gap0': np.float64(0.0508), 'low': {'0': np.float64(-0.019008282874695023)}}

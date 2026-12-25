@@ -249,3 +249,5 @@ EARLIER n3 numbers without that correction are INVALID.
   c_2s, c_1s are free (no constraint in Cert couples core to Q), c_2p = Q(F_P - V_eta)2p must vanish => choose P = eigenfunctions of F_P - V_eta (kq3.py), allowed = EP - eps + 99.4592.
 - RULE (Dec 25, 10:20 AM ET measured; the "12:xx PM" stamps above are guesses, real time was about 10:00-10:20 AM): report a margin to the user ONLY after (1) Lean verified it or (2) an independent second calculation agrees.
   Required check for the new scheme: K_hat - G_QQ(exact) >= 0 in every sector (kqx.py).  A violation means a missing term.
+- (Dec 25, ~10:45 AM ET) ds.py: independent direct evaluation agrees with the K-tensor code (b=1: -1.0144 vs -1.0140).  New freedom: the c_i part of the source may be put on the other side
+  (weights b_i): G = -(1-b_i) c_i(y) m_i(x).  b=(0,0) better.  Joint optimisation: ns3.py (18 parameters) -> ns3_*.pkl.
