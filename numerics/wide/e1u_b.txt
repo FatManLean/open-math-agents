@@ -1,0 +1,7 @@
+t -1.6208 up -0.1697 tr 0.240 rows 28 0s
+lp The HiGHS status code was not recognized. (HiGHS Status 15: model_status is Unknown; primal_status is Feasible)
+lp The HiGHS status code was not recognized. (HiGHS Status 15: model_status is Unknown; primal_status is Feasible)
+t -0.0000 up 0.0206 tr 0.003 rows 2140 60s
+t -0.0000 up 0.0206 tr 0.003 rows 2140 120s
+t -0.0000 up 0.0206 tr 0.003 rows 2140 180s
+t -0.0000 up 0.0206 tr 0.003 rows 2140 240s
