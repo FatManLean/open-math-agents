@@ -1,0 +1,4 @@
+  File "/home/claude/hfion/wide/dsch3.py", line 32
+    ;Fb=rot(s.Fb);Vb=rot(s.Vb);out={};costs={};Ct=s.Ct;iv=s.jp;m0=U[1][no[1]:,no[1]:].T@s.m0;bb=[b[l]@U[l] for l in range(lm+1)];W={}
+    ^
+SyntaxError: invalid syntax
