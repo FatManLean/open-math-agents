@@ -47,7 +47,7 @@ class YP:
         for q in (1,2):
             for q2 in (1,2): HH[q,q2]+=(2*np.einsum('ahr,abr,bhr->hr',dv[q],D,dv[q2],optimize=True)/g).sum(0)
         HH-=np.einsum('ahr,bhr,hr->abr',N1,dg,1/g**2,optimize=True)+np.einsum('ahr,bhr,hr->abr',dg,N1,1/g**2,optimize=True);HH+=2*np.einsum('ahr,bhr,hr->abr',dg,dg,Nh/g**3,optimize=True)-ddg*(Nh/g**2).sum(0);tr=np.einsum('aar->r',D);HH[0,0]+=tr*al**2/(4*a**3);HH[0,1]-=tr*al/(4*a*a);HH[1,0]-=tr*al/(4*a*a);HH[1,1]+=tr/(4*a);return out,F,HH
-    def ev(s,x,t,z,mu,der=True):
+    def ev(s,x,t,z,mu,der=True,Rs=None):
         nk=s.nk;a_,al_,b_=z[:nk],z[nk:2*nk],z[2*nk:];c1,c2,c3=a_-1e-3,b_-1e-3,.995-a_-b_
         if min(c1.min(),c2.min(),c3.min())<=0: return None
         p=np.einsum('ajr,j->ar',s.D,z);p[4]=x@s.D4
@@ -59,21 +59,23 @@ class YP:
             M[i*n:(i+1)*n,i*n:(i+1)*n]+=s.b.Cl[s.ls[i]]+TT-K
         try: Lc=np.linalg.cholesky(M)
         except np.linalg.LinAlgError: return None
-        val+=mu*2*np.log(np.diag(Lc)).sum()
-        if not der: return (val,)
+        val+=mu*2*np.log(np.diag(Lc)).sum();cost=0.
+        if Rs is not None: XR=sl.solve_triangular(Lc,Rs,lower=True,check_finite=False);cost=(XR*XR).sum();val-=cost
+        if not der: return (val,cost)
         sw=np.sqrt(w);nr=len(s.r);LUs=[];Bl=np.zeros((n*nc,nc*nr));Bg=np.zeros((n*nc,nc*nr))
         for i in range(nc): Bl[i*n:(i+1)*n,i*nr:(i+1)*nr]=s.U*sw;Bg[i*n:(i+1)*n,i*nr:(i+1)*nr]=s.G*sw
-        A=sl.solve_triangular(Lc,Bl,lower=True,check_finite=False);B=sl.solve_triangular(Lc,Bg,lower=True,check_finite=False);S0=(A.T@A).reshape(nc,nr,nc,nr);S1=(A.T@B).reshape(nc,nr,nc,nr);S2=(B.T@B).reshape(nc,nr,nc,nr)
-        rr=np.arange(nr);D=mu*S0[:,rr,:,rr].transpose(1,2,0);g2=mu*np.einsum('irir->r',S2);_,F,HH=s.O(p,t,D)
+        A=sl.solve_triangular(Lc,Bl,lower=True,check_finite=False);B=sl.solve_triangular(Lc,Bg,lower=True,check_finite=False);S0=(A.T@A).reshape(nc,nr,nc,nr);S1=(A.T@B).reshape(nc,nr,nc,nr);S2=(B.T@B).reshape(nc,nr,nc,nr);T0_,T1_,T2_=mu*S0,mu*S1,mu*S2;D00,D22=T0_,T2_
+        if Rs is not None: q0=A.T@XR;q2=B.T@XR;Q0=(q0@q0.T).reshape(nc,nr,nc,nr);Q1=(q0@q2.T).reshape(nc,nr,nc,nr);Q2=(q2@q2.T).reshape(nc,nr,nc,nr);D00=mu*S0+Q0;D22=mu*S2+Q2;T0_=mu*S0+2*Q0;T1_=mu*S1+2*Q1;T2_=mu*S2+2*Q2
+        rr=np.arange(nr);D=D00[:,rr,:,rr].transpose(1,2,0);g2=np.einsum('irir->r',D22);_,F,HH=s.O(p,t,D)
         # gradient of value wrt local params: -sum D_ij F^a_ij ; tau: + tr D
         gl=-np.einsum('aijr,ijr->ar',F,D);tr=np.einsum('iir->r',D);gl[4]+=tr;gl[0]-=.5*g2
         # potential derivative matrices P^a_ij = -F^a_ij (+delta for tau) ; kinetic -1/2 for a
         PM=-F;i=np.arange(nc);PM[4][i,i]+=1.
         # Hess: -mu sum P^a_ij(r) S0_jk(r,r') P^b_kl(r') S0_li(r',r) ...
         Hl=np.zeros((5,5,nr,nr));Y=np.einsum('aijr,jrkR->airkR',PM,S0,optimize=True)   # (a,i,r,k,R)
-        Y2=np.einsum('bklR,lRir->bkRir',PM,S0,optimize=True)
-        Hl-=mu*np.einsum('airkR,bkRir->abrR',Y,Y2,optimize=True)
-        Z1=np.einsum('aijr,jrkR,irkR->arR',PM,S1,S1,optimize=True);Hl[:,0]-=-.5*mu*Z1;Hl[0,:]-=-.5*mu*Z1.transpose(0,2,1);Hl[0,0]-=.25*mu*np.einsum('irkR,irkR->rR',S2,S2,optimize=True)
+        Y2=np.einsum('bklR,lRir->bkRir',PM,T0_,optimize=True)
+        HX=np.einsum('airkR,bkRir->abrR',Y,Y2,optimize=True);Hl-=.5*(HX+HX.transpose(1,0,3,2))
+        Z1=.5*(np.einsum('aijr,jrkR,irkR->arR',PM,S1,T1_,optimize=True)+np.einsum('aijr,jrkR,irkR->arR',PM,T1_,S1,optimize=True));Hl[:,0]-=-.5*Z1;Hl[0,:]-=-.5*Z1.transpose(0,2,1);Hl[0,0]-=.25*np.einsum('irkR,irkR->rR',S2,T2_,optimize=True)
         gz=np.einsum('ajr,ar->j',s.D,gl);gt=s.D4@gl[4];gT=-gl[4].sum()
         # barrier for the first gap
         g0=s.g_[0];wg=mu*s.gw;a,al,dal,a2,tv=p;dg=np.array([-s.hh[0]+al**2/(8*a*a),-al/(4*a)+(1-al)/(4*a2),0*a,-s.hh[0]+(1-al)**2/(8*a2**2),0*a+1]);gb=dg*wg/g0;Hb=-np.einsum('ar,br->abr',dg,dg)*wg/g0**2;c=wg/g0;Hb[0,0]-=c*al**2/(4*a**3);Hb[0,1]+=c*al/(4*a*a);Hb[1,0]+=c*al/(4*a*a);Hb[1,1]-=c*(1/(4*a)+1/(4*a2));Hb[1,3]-=c*(1-al)/(4*a2**2);Hb[3,1]-=c*(1-al)/(4*a2**2);Hb[3,3]-=c*(1-al)**2/(4*a2**3)
@@ -85,7 +87,7 @@ class YP:
         L1=np.einsum('ajr,abrR->jbR',DD[:4],Hl[:4],optimize=True);Hz=np.einsum('jbR,bkR->jk',L1[:,:4],DD[:4],optimize=True);Ht=L1[:,4]@E.T;H0=E@Hl[4,4]@E.T;g_0=np.r_[gt,gT]
         for q,(cc,sg) in enumerate(((c1,None),(c2,None))): o=q*2*nk;ii=np.arange(nk)+o;gz[ii]+=mu/cc;Hz[ii,ii]-=mu/cc**2
         ia=np.arange(nk);ib=ia+2*nk;gz[ia]-=mu/c3;gz[ib]-=mu/c3;Hz[ia,ia]-=mu/c3**2;Hz[ib,ib]-=mu/c3**2;Hz[ia,ib]-=mu/c3**2;Hz[ib,ia]-=mu/c3**2;gz-=2e-8*z;ii=np.arange(s.nz);Hz[ii,ii]-=2e-8
-        return val,0.,g_0,H0,gz,Hz,Ht
+        return val,cost,g_0,H0,gz,Hz,Ht
     def z0(s):
         k,y=s.k,s.y;a2=np.clip(.25+.66*k**2/(k**2+3.),.05,.92)
         if y>2.7: b0=.6*np.exp(-(np.log(k/y)/.6)**2);a=np.clip(.6*a2*b0/(.4+b0),.003,.6);a2=np.clip(a2-a,.02,.95)

@@ -28,3 +28,32 @@ mu 1e-05 t 0.00333 it 8 dec/mu 3.8 58s
   mu 3e-06 it 85 t 0.00700 dec/mu 7.2 h 0.35 lam 1e-05 213s
   mu 3e-06 it 90 t 0.00706 dec/mu 7.1 h 0.35 lam 1e-05 222s
   mu 3e-06 it 95 t 0.00710 dec/mu 6.9 h 0.35 lam 1e-05 232s
+  mu 3e-06 it 100 t 0.00715 dec/mu 6.9 h 0.35 lam 1e-05 241s
+  mu 3e-06 it 105 t 0.00719 dec/mu 6.8 h 0.35 lam 1e-05 249s
+  mu 3e-06 it 110 t 0.00724 dec/mu 6.8 h 0.35 lam 1e-05 258s
+  mu 3e-06 it 115 t 0.00728 dec/mu 6.7 h 0.35 lam 1e-05 268s
+  mu 3e-06 it 120 t 0.00732 dec/mu 6.7 h 0.35 lam 1e-05 277s
+  mu 3e-06 it 125 t 0.00736 dec/mu 6.6 h 0.35 lam 1e-05 286s
+  mu 3e-06 it 130 t 0.00741 dec/mu 6.5 h 0.35 lam 1e-05 295s
+  mu 3e-06 it 135 t 0.00745 dec/mu 6.4 h 0.35 lam 1e-05 304s
+  mu 3e-06 it 140 t 0.00749 dec/mu 6.2 h 0.35 lam 1e-05 313s
+  mu 3e-06 it 145 t 0.00754 dec/mu 6.0 h 0.35 lam 1e-05 322s
+mu 3e-06 t 0.00757 it 149 dec/mu 5.8 329s
+  mu 1e-06 it 0 t 0.00768 dec/mu 1888.8 h 0.04 lam 3e-05 331s
+  mu 1e-06 it 5 t 0.00823 dec/mu 49.4 h 0.35 lam 6e-05 341s
+  mu 1e-06 it 10 t 0.00840 dec/mu 26.4 h 0.35 lam 6e-05 350s
+  mu 1e-06 it 15 t 0.00849 dec/mu 12.3 h 0.35 lam 6e-05 359s
+  mu 1e-06 it 20 t 0.00854 dec/mu 8.9 h 0.35 lam 6e-05 368s
+  mu 1e-06 it 25 t 0.00857 dec/mu 8.1 h 0.35 lam 6e-05 377s
+  mu 1e-06 it 30 t 0.00859 dec/mu 7.9 h 0.35 lam 6e-05 386s
+  mu 1e-06 it 35 t 0.00860 dec/mu 7.7 h 0.35 lam 6e-05 396s
+  mu 1e-06 it 40 t 0.00862 dec/mu 7.7 h 0.35 lam 6e-05 405s
+  mu 1e-06 it 45 t 0.00864 dec/mu 7.7 h 0.35 lam 6e-05 414s
+  mu 1e-06 it 50 t 0.00865 dec/mu 7.6 h 0.35 lam 6e-05 423s
+  mu 1e-06 it 55 t 0.00867 dec/mu 7.5 h 0.35 lam 6e-05 433s
+  mu 1e-06 it 60 t 0.00868 dec/mu 7.4 h 0.35 lam 6e-05 442s
+  mu 1e-06 it 65 t 0.00870 dec/mu 7.2 h 0.35 lam 6e-05 451s
+  mu 1e-06 it 70 t 0.00871 dec/mu 7.0 h 0.35 lam 6e-05 460s
+  mu 1e-06 it 75 t 0.00873 dec/mu 6.8 h 0.35 lam 6e-05 469s
+  mu 1e-06 it 80 t 0.00874 dec/mu 6.4 h 0.35 lam 6e-05 478s
+mu 1e-06 t 0.00876 it 84 dec/mu 1.1 485s

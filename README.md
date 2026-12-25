@@ -291,3 +291,5 @@ EARLIER n3 numbers without that correction are INVALID.
 - LEAN PLAN (new): per y an LQR/Riccati certificate: state x=(u_0..u_L, s_i=int p_i u, 1), Sigma(r) symmetric, linear matrix inequality in Sigma on (r,y) cells, linear interpolation in y; angular part by HR.gap with general L;
   multipoles of 1/|x-y| by the substitution t=|x-y| (polynomial integrals).
 - *** (Dec 25, ~4:50 PM ET) jf.py (joint Newton, converged): FULL FIBRE with channels l<=4 exact + local tail bound, finite elements at 27 distances, exact K_P: t = +.0078 at ALL y (set c, slack gap0-D-src=.0061).  Output jf_c.pkl (x=tau, Z=(a,al,a2) knots per y).
+- (Dec 25, ~5:35 PM ET) jf_c2.pkl (n=6 elements, l<=5): t=+.0088 at all 27 y; CHECKED with other elements (n=7,8: min .007) and with the exact coupled operator (l<=6, elements (5,2)): >= .0126.  Positivity part confirmed by a 2nd calculation.
+  Linear term (src1.py): cost in fibre form .034 with "x in Q, y in P" weights, budget gap0-D=.0174 (two-body optimum .0118) => next: jg.py = joint optimisation of tau, fields, source weights w(x,y) and C.
