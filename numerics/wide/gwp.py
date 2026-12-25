@@ -8,10 +8,10 @@ def fixval(a):
         # keep eta (total coefficients) fixed: et0 + E xi
         xi=np.zeros(WW.ng);xi[:WW.nx]=WW.E.T@WW.DD@(q['et']-WW.et0) if len(q['et'])==WW.ne else 0;xi[WW.nx:]=q['xi'][WW.nx:];absorb(xi,tot)
     except Exception as ex: print('fixval',ex,flush=True);return None
-    c=0;bar=0
+    c=0;bar=0;jg.T0=T0-.0015
     tt={}
     for i in range(len(YS)):
-        r_=jf.PS[i].ev(q['x'],T0,q['Z'][i],1.,False)
+        r_=jf.PS[i].ev(q['x'],T0-.0015,q['Z'][i],1.,False)
         if r_ is None: return None
         bar+=r_[0];F=jg.facs((i,q['x'],q['Z'][i]))
         for key,M,wt,c_,J in jg.SRC[i]: s_=c_+J@q['om'];tt[key]=tt.get(key,0)+wt*s_@sl.cho_solve(F[M],s_)
@@ -24,9 +24,9 @@ if __name__=='__main__':
     if len(v)<20: v=np.r_[v[:16],np.zeros(4)]
     q['v']=v;mu=1e-6;stepl=.5;val=q['value'];print('start',val,flush=True)
     while time.time()-t0<maxt:
-        rc=run(q,None,120,mus=((1e-5,3),),show=False);qc=dict(v=v,x=rc[1],Z=rc[2],om=rc[3],lamb=rc[4],xi=rc[5],et=WW.et0.copy());print('centred %+.5f'%rc[0],'%.0fs'%(time.time()-t0),flush=True)
-        with Pool(NP,maxtasksperchild=1) as P: R=P.map(fixval,[(v+sg*.02*SCP[j]*np.eye(20)[IDX[j]],qc,1e-5) for j in range(6) for sg in (1,-1)],chunksize=1)
-        g=np.array([(R[2*j][0]-R[2*j+1][0])/.04 if R[2*j] and R[2*j+1] else 0. for j in range(6)]);print('ok',sum(x is not None for x in R),'grad',g.round(5),'%.0fs'%(time.time()-t0),flush=True);ok=False
+        rc=run(q,None,120,mus=((3e-6,2),),show=False);qc=dict(v=v,x=rc[1],Z=rc[2],om=rc[3],lamb=rc[4],xi=rc[5],et=WW.et0.copy());print('centred %+.5f'%rc[0],'%.0fs'%(time.time()-t0),flush=True)
+        with Pool(NP,maxtasksperchild=1) as P: R=P.map(fixval,[(v+sg*.005*SCP[j]*np.eye(20)[IDX[j]],qc,1e-6) for j in range(6) for sg in (1,-1)],chunksize=1)
+        g=np.array([(R[2*j][0]-R[2*j+1][0])/.01 if R[2*j] and R[2*j+1] else 0. for j in range(6)]);print('ok',sum(x is not None for x in R),'grad',g.round(5),'%.0fs'%(time.time()-t0),flush=True);ok=False
         for h in (1.,.4,.15):
             vn=v.copy();vn[IDX]+=h*stepl*SCP*g/np.linalg.norm(g);qn=dict(qc);qn['v']=vn
             try: qn['xi']=reeta(vn,qc);r=run(qn,None,300,mus=((3e-6,2),(1e-6,2),(3e-7,3)),show=False)
