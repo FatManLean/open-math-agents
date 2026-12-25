@@ -92,3 +92,6 @@ Cl: v111 l<=3: eigenvalue 0.060, cost 0.043 of 0.103; v221 l<=4: 0.050, 0.054 of
  1. QQ block: (C-Lam)_L+(C-Lam)_R - V >= pf on QQ from HR.pf (one-body criterion, needs G on Q) => q_QQ(Y) >= sum (Lam_a+Lam_b+pf)|Y_ab|^2
  2. exact: PP, PQ, virt x virt.  Y = QQ minus virt^2 eliminated with these diagonal weights (weights as small as 0.04 are enough: the coupling is weak)
  3. PP-QQ coupling dropped by sign; linear terms as before.
+- F passes too (eschF.py, eschF_v332.pkl): eigenvalue 0.025, cost 0.027 of 0.050, theta=0.  DECISION: use F (H1,H2,R1 unchanged). Cl is the backup.
+- Plan for rigor: Y eliminated with 1/(Lam_a+Lam_b) <= 1/(lam_min+Lam_b) => local potential N_ij(x)=2 sum_b (phi_ib-b_ib)(phi_jb-b_jb)/(lam0+Lam_b) on M.
+  M-operator calM >= nu crude; costs via trial functions W: sup <= 2<L,W>-calM(W)+|L-calM W|^2/nu.
