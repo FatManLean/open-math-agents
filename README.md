@@ -344,3 +344,7 @@ EARLIER n3 numbers without that correction are INVALID.
 - *** (Dec 25, 8:53 PM ET) TWO INDEPENDENT METHODS AGREE: rx.py (Riccati from plain numbers, r0=2e-5) and fy.py (finite elements, now with exact orbitals and exact exchange integrals: explicit(), kacc()) give the same lowest shift at y=2.15 for L=0,1,2,13 (.0912/.0491/.0278/.0127 both).
   The operator definition is therefore settled.  dat.py: solution -> plain-number data; H includes -V_eta everywhere; g_1s,g_2s pure functions r^m e^{-zr}; g_2p = U p.
   Running: SM=1 MU1=4e-6 fyo.py fyo_g0.pkl fyo_h.pkl (log fyo_h.txt).
+- *** (Dec 25, 9:05 PM ET) CELL COUNT (cell.py): Riccati solution on cells t=r/y with ratio 1.22 and y-cells of +-5% is a polynomial of degree (8,4) up to relative 1e-5: about 47 x 40 = 1900 cells per sector, matrices 27 x 27.  Packed kernel check ~ .3-.5 s per cell => feasible.
+  Reserve delta*I on ALL states (also s- and exchange states).
+- Exchange for Lean: EXL=1 (exact only for l=0,1) with K_l <= sum (2a+1)C3(l,k,a)(2k+1)/(k(k+1)) p_a^2 for l>=2 costs only .003 (rx.CRU=1).
+- Lean drafts pushed but NOT compiled (CI down since 7:34 PM ET): Z_M.lean (Riccati lemma), Z_N.lean (packed polynomials, mask check).

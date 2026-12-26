@@ -8,3 +8,33 @@ shift -0.030 infeasible at 2 of 27
    it 4 t+ 0.00902 val 0.867270 dec/mu 1265.40 h 1.000 lam 5e+01
    it 5 t+ 0.00906 val 0.872323 dec/mu 314.18 h 1.000 lam 8e+00
   phase1 shift -0.02094 dm 314.2 lam 1e-03 316s 21:00
+   it 0 t+ 0.00284 val 0.601758 dec/mu 1414869.60 h 0.015 lam 4e-02
+   it 1 t+ 0.00516 val 0.686649 dec/mu 407389.38 h 0.043 lam 1e-01
+   it 2 t+ 0.00679 val 0.756466 dec/mu 101010.20 h 0.122 lam 4e-01
+   it 3 t+ 0.00760 val 0.805896 dec/mu 17905.56 h 0.350 lam 4e-01
+   it 4 t+ 0.00861 val 0.830888 dec/mu 7836.64 h 1.000 lam 7e-02
+   it 5 t+ 0.00892 val 0.861890 dec/mu 2494.42 h 1.000 lam 1e-02
+  phase1 shift -0.01202 dm 2494.4 lam 1e-03 551s 21:04
+   it 0 t+ 0.00222 val 0.604158 dec/mu 385515.78 h 0.043 lam 3e-03
+   it 1 t+ 0.00416 val 0.670157 dec/mu 117651.73 h 0.122 lam 9e-03
+   it 2 t+ 0.00477 val 0.727604 dec/mu 36990.79 h 0.122 lam 3e-02
+   it 3 t+ 0.00500 val 0.745689 dec/mu 14140.94 h 0.122 lam 8e-02
+   it 4 t+ 0.00527 val 0.752609 dec/mu 5555.96 h 0.350 lam 8e-02
+   it 5 t+ 0.00636 val 0.760366 dec/mu 8058.80 h 1.000 lam 1e-02
+  phase1 shift -0.00566 dm 8058.8 lam 1e-03 755s 21:07
+   it 0 t+ 0.00096 val 0.601378 dec/mu 466146.79 h 0.015 lam 3e-03
+   it 1 t+ 0.00188 val 0.629324 dec/mu 155353.24 h 0.043 lam 9e-03
+   it 2 t+ 0.00266 val 0.655903 dec/mu 46042.95 h 0.122 lam 3e-02
+   it 3 t+ 0.00335 val 0.678391 dec/mu 13915.51 h 0.350 lam 3e-02
+   it 4 t+ 0.00379 val 0.697754 dec/mu 8964.02 h 0.350 lam 3e-02
+   it 5 t+ 0.00409 val 0.710258 dec/mu 6168.64 h 0.350 lam 3e-02
+  phase1 shift -0.00157 dm 6168.6 lam 1e-03 962s 21:10
+   it 0 t+ 0.00075 val 0.596185 dec/mu 125514.55 h 0.043 lam 3e-03
+   it 1 t+ 0.00088 val 0.617671 dec/mu 2829.49 h 0.350 lam 3e-03
+   it 2 t+ 0.00098 val 0.621617 dec/mu 2143.03 h 0.350 lam 3e-03
+   it 3 t+ 0.00107 val 0.624607 dec/mu 2061.30 h 0.350 lam 3e-03
+   it 4 t+ 0.00117 val 0.627483 dec/mu 2072.92 h 0.350 lam 3e-03
+   it 5 t+ 0.00128 val 0.630376 dec/mu 2213.53 h 0.350 lam 3e-03
+  phase1 shift -0.00029 dm 2213.5 lam 1e-03 1178s 21:14
+   it 0 t+ 0.00011 val 0.595182 dec/mu 6503.40 h 0.122 lam 3e-03
+   it 1 t+ 0.00019 val 0.598365 dec/mu 1759.02 h 0.350 lam 3e-03
