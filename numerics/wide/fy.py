@@ -75,22 +75,50 @@ def mkworld(v,et=None):
     for y in W.VE:
         dV=[(b[l]*y[:,None]).T@b[l] for l in range(lm)];S.Vb=[a_+d_ for a_,d_ in zip(Vb0,dV)];S.m0=m00-dV[1][k.no[1]:,iv];s2=k.sources();W.dsrc.append({key:(ty,y2-y1) for kk in base for (key,ty,y1),(_,_,y2) in zip(base[kk],s2[kk])})
     S.Vb=Vb0;S.m0=m00;W.ys=[None]*len(YS);W.src0=k.src
-    for i,s in enumerate(jf.PS): prep_y(i,s)
     explicit(v[6])
+    for i,s in enumerate(jf.PS):
+        prep_y(i,s);Y=W.ys[i];U,w,r=s.U,s.w,s.r;P=np.array([U@(w*np.interp(r,jf.cf.rg,p)) for p in jf.cf.pf[0]]);N_=np.linalg.inv(P@P.T);Q_=np.eye(len(U))-P.T@N_@P
+        for g_ in range(W.nx):            # the potential of eta also acts between 1s,2s and the rest
+            X=(U*(-Y.dT[g_][2]*w))@U.T;c=Q_@X@P.T@N_;d0,d1,v2=Y.dT[g_];Y.dT[g_]=(d0-c@P-P.T@c.T,d1,v2)
     return W
+def PPB(s):
+    out=[]
+    for l in (0,1): P=np.array([s.U@(s.w*np.interp(s.r,jf.cf.rg,p)) for p in jf.cf.pf[l]]);N_=sl.sqrtm(np.linalg.inv(P@P.T)).real;P=N_@P;out.append(P@s.b.Cl[l]@P.T)
+    return out
+def fineU(s):
+    """finite-element functions on 16 Gauss points per element (exact polynomials), and the cumulative-integration matrix"""
+    r=s.r.copy();r[0]=0.;U=s.U;br=np.r_[0,np.where(np.diff(r)<=1e-13*r[1:])[0]+1,len(r)]
+    if len(br)==2: raise ValueError('elements')
+    X,Wg=np.polynomial.legendre.leggauss(16);V=np.polynomial.legendre.legvander(X,15);iV=np.linalg.inv(V);I=np.array([(lambda p:p(X)-p(-1.))(np.polynomial.legendre.Legendre.basis(n_).integ()) for n_ in range(16)]).T@iV      # I[x,node] = int_-1^x
+    rf=[];wf=[];Uf=[];Cs=[]
+    for a,b in zip(br[:-1],br[1:]):
+        x=r[a:b];c=(x[0]+x[-1])/2;h=(x[-1]-x[0])/2;z=(x-c)/h;Vn=np.polynomial.legendre.legvander(z,len(z)-1);T_=np.polynomial.legendre.legvander(X,len(z)-1)@np.linalg.inv(Vn);rf.append(c+h*X);wf.append(h*Wg);Uf.append(U[:,a:b]@T_.T);Cs.append(h*I)
+    return np.concatenate(rf),np.concatenate(wf),np.concatenate(Uf,1),Cs
+def kacc(s,l,orb):
+    """exact exchange matrix with exact radial integrals"""
+    if not hasattr(s,'fine'): s.fine=fineU(s)
+    rf,wf,Uf,Cs=s.fine;K=0;po=orb(rf)
+    for a,p in ((0,po[0]),(0,po[1]),(1,po[2])):
+        F=Uf*p
+        for k in range(abs(l-a),l+a+1,2):
+            G_=F*rf**k;cu=np.zeros_like(G_);tot=np.zeros(len(F))
+            for e,C_ in enumerate(Cs): q=slice(16*e,16*e+16);cu[:,q]=tot[:,None]+G_[:,q]@C_.T;tot=tot+G_[:,q]@wf[q]
+            L_=(F*rf**(-k-1.)*wf)@cu.T;K=K+(2*a+1)*C3(l,k,a)*(L_+L_.T)
+    return K
 def explicit(mu0):
     """replace the operator by the closed form  h + J - K - U + mu + sum (|p_i><g_i| + h.c.) + b_ij |p_i><p_j|  (eta = 0; the P-P block keeps its value)"""
-    import ex;W=WW;E=ex.local(np.zeros(1),[(2,1.)]);W.EX=E;L0=-9./ex.RG+E.J-E.U;cf=jf.cf
+    import ex;W=WW;E=ex.local(np.zeros(1),[(2,1.)]);W.EX=E;L0=-9./ex.RG+E.J-E.U;cf=jf.cf;PP_=[PPB(s) for s in jf.PS]
+    cf.rg=np.r_[0,np.geomspace(1e-5,200.,60000)];o_=ex.sto.orb(cf.rg);cf.pf=[[o_[0],o_[1]],[o_[2]]]
     if not hasattr(W,'g0'):
         import gfit_;W.g0=gfit_.g0(W.cb)
     for i,s in enumerate(jf.PS):
         r,w,U,G=s.r,s.w,s.U,s.G;rr=np.minimum(r,59.9);lo=np.where(r<59.9,ex.itp(L0+9./ex.RG)(rr)-9./r,-0./r)+mu0;s.UK=lo;Up=ex.itp(E.U)(rr)
         for l in range(s.L+1):
             H=.5*(G*w)@G.T+(U*((lo+l*(l+1)/(2*r*r))*w))@U.T
-            if l<=2: H-=jf.kpfe(s.b,l)
+            if l<=2: H-=kacc(s,l,ex.sto.orb)
             else: H-=(U*(s.sch[l]*w))@U.T
             if l<2:
-                P=np.array([U@(w*np.interp(r,cf.rg,p)) for p in cf.pf[l]]);N_=sl.sqrtm(np.linalg.inv(P@P.T)).real;P=N_@P;PP=P@s.b.Cl[l]@P.T
+                P=np.array([U@(w*np.interp(r,cf.rg,p)) for p in cf.pf[l]]);N_=sl.sqrtm(np.linalg.inv(P@P.T)).real;P=N_@P;PP=PP_[17][l]
                 fs=[W.g0[a](r) for a in (0,1)] if l==0 else [Up*np.interp(r,cf.rg,cf.pf[1][-1])]
                 g=np.array([U@(w*f) for f in fs]);X=P.T@g;H=H+X+X.T;H=H+P.T@(PP-P@H@P.T)@P
             s.b.Cl[l]=H

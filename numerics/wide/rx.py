@@ -36,7 +36,7 @@ def ric(T,y,L,m=0,shift=0.,par=None,nst=2400,EXL=2,TK=160,R=None,r0=2e-5,src=Non
     if gap.min()<=1e-3: return False,None
     el=np.array([np.sqrt((2*l+1)*np.maximum(tot-cum[L-l],0)) for l in range(L+1)])*tail;bl=np.array([.01+.1*l*(l+1)/(2*rf**2) for l in range(L+1)]);SS=(el/np.sqrt(bl)).sum(0);ML=np.zeros((len(rf),nc,nc))
     for i,l in enumerate(ls):
-        ML[:,i,i]=pot+tau-shift+(1-aa)*l*(l+1)/(2*rf**2)-Wb-el[l]*np.sqrt(bl[l])*SS/gap-(0 if l<=EXL else sum((2*a+1)*C3f(l,k,a)*(2/(k+.5))*rf*p**2 for a,p in pa for k in range(abs(l-a),l+a+1,2)))
+        ML[:,i,i]=pot+tau-shift+(1-aa)*l*(l+1)/(2*rf**2)-Wb-el[l]*np.sqrt(bl[l])*SS/gap-(0 if l<=EXL else sum(CR(l,k,a)*(rf*p**2*2/(k+.5) if CRU==0 else p**2*(2*k+1)/(k*(k+1))) for a,p in pa for k in range(abs(l-a),l+a+1,2)))
         for j,l2 in enumerate(ls): ML[:,i,j]-=sum(ckc(l,k,l2,m)*res[k] for k in range(abs(l-l2),l+l2+1,2))
     st=[];Bp=[]          # states s_i=int_r^R p_i w , int g_i w
     for l,ix in ((0,(0,1)),(1,(2,))):
@@ -59,6 +59,8 @@ def ric(T,y,L,m=0,shift=0.,par=None,nst=2400,EXL=2,TK=160,R=None,r0=2e-5,src=Non
         g=(t,nst+1+t,t+1);k1=[rf[g[0]]*u for u in rhs(X,sg,g[0])];k2=[rf[g[1]]*u for u in rhs(X+h/2*k1[0],sg+h/2*k1[1],g[1])];k3=[rf[g[1]]*u for u in rhs(X+h/2*k2[0],sg+h/2*k2[1],g[1])];k4=[rf[g[2]]*u for u in rhs(X+h*k3[0],sg+h*k3[1],g[2])];X=X+h/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);sg=sg+h/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);e=e+h/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2])
         if not np.isfinite(X).all() or np.abs(X[:nc,:nc]).max()*rf[t+1]>1e4: return False,rf[t+1]
     return True,-e
+CRU=0
+def CR(l,k,a): return (2*a+1)*C3f(l,k,a)
 def tmax(T,y,L,m=0,par=None,lo=-.05,hi=.05,it=8,**k):
     if not ric(T,y,L,m,lo,par,**k)[0]: return -9.
     for _ in range(it):

@@ -12,3 +12,5 @@ shift -0.040 infeasible at 1 of 27
    it 0 t+ 0.00624 val 0.603468 dec/mu 3108420.46 h 0.015 lam 3e-03
    it 1 t+ 0.00842 val 0.789868 dec/mu 384753.47 h 0.043 lam 9e-03
    it 2 t+ 0.01012 val 0.855789 dec/mu 105718.31 h 0.122 lam 3e-02
+   it 3 t+ 0.01062 val 0.907487 dec/mu 31645.41 h 0.122 lam 8e-02
+   it 4 t+ 0.01117 val 0.922969 dec/mu 12107.38 h 0.350 lam 8e-02

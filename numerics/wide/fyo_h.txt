@@ -1,0 +1,10 @@
+shift -0.010 infeasible at 12 of 27
+shift -0.020 infeasible at 7 of 27
+shift -0.030 infeasible at 2 of 27
+   it 0 t+ 0.00667 val 0.603208 dec/mu 9478535.84 h 0.005 lam 1e+01
+   it 1 t+ 0.00816 val 0.802251 dec/mu 734952.41 h 0.015 lam 3e+01
+   it 2 t+ 0.00869 val 0.846356 dec/mu 93500.17 h 0.043 lam 9e+01
+   it 3 t+ 0.00885 val 0.862388 dec/mu 9966.07 h 0.122 lam 3e+02
+   it 4 t+ 0.00902 val 0.867270 dec/mu 1265.40 h 1.000 lam 5e+01
+   it 5 t+ 0.00906 val 0.872323 dec/mu 314.18 h 1.000 lam 8e+00
+  phase1 shift -0.02094 dm 314.2 lam 1e-03 316s 21:00

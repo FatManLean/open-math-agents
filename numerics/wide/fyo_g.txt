@@ -1,0 +1,3 @@
+shift -0.010 infeasible at 11 of 27
+shift -0.020 infeasible at 6 of 27
+shift -0.030 infeasible at 2 of 27
