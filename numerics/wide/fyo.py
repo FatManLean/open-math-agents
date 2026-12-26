@@ -45,7 +45,12 @@ def newtonF(P,xg,om,lamb,mu,its,lam):
                 if lam>1e4: return xg,lam,dec/mu
                 lam=max(lam*15,1e-7);continue
             break
-        lam=min(lam*3,1e4) if h<.13 else max(lam/6,1e-10) if h>.9 else lam;xg=xn;print('   it %d val %.6f dec/mu %.2f h %.3f lam %.0e'%(it,val,dec/mu,h,lam),flush=True)
+        vn=sum(q[0] for q in rn)-globF(xn)[0]
+        while dec>2*mu and h>1e-3:            # keep away from the boundary: take the shorter step when it is better
+            x2=xg+.5*h*d;r2=totF(P,x2,om,lamb,mu,False);v2=sum(q[0] for q in r2)-globF(x2)[0]
+            if v2<=vn: break
+            h*=.5;xn=x2;vn=v2
+        lam=min(lam*3,1e4) if h<.13 else max(lam/6,1e-10) if h>.9 else lam;xg=xn;print('   it %d t+ %.5f val %.6f dec/mu %.2f h %.3f lam %.0e'%(it,xg[NT+WW.nx+1],val,dec/mu,h,lam),flush=True)
         if dec<2*mu and lam<.05: break
     return xg,lam,dec/mu
 def saveF(out,v,x,om,lamb,tot,val): pickle.dump(dict(v=v,x=x,om=om,lamb=lamb,xi=tot,et=WW.et0,ys=YS,kn=kn,t=T0,value=val,E=WW.E,ez=WW.ez,nx=WW.nx),open(out,'wb'))
