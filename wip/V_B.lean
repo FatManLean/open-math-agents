@@ -241,6 +241,60 @@ theorem sph_pot {L : ℕ} {f : E3 → ℂ} (cf : ContDiff ℝ 1 f) (sf : HasComp
   rw [ex, s1, s2, fin]
   nlinarith
 
+/-- version near the singular radius: the coupling is estimated inside the potential itself -/
+theorem sph_pot1 {L : ℕ} {f : E3 → ℂ} (cf : ContDiff ℝ 1 f) (sf : HasCompactSupport f) {g : ℝ → ℝ} (cg : Continuous g) (g0 : ∀ z, 0 ≤ g z) {A α β W θ : ℝ} (hθ : 0 < θ)
+    (hα : (1 + 1 / θ) * α ≤ A) (tail : ∀ h : E3 → ℂ, ContDiff ℝ 1 h → HasCompactSupport h → nw g h ≤ α * ad h + β * nq h)
+    (hG : 0 ≤ (A - (1 + 1 / θ) * α) * ((L + 1) * (L + 2)) + W - (1 + 1 / θ) * β) :
+    ∑ j, (A * Lx L j + W) * ‖ip (Yx L j) f‖ ^ 2 - (1 + θ) * (∑ i, ∑ j, conj (ip (Yx L i) f) * ip (Yx L j) f * me L g i j).re ≤ A * ad f + W * nq f - nw g f := by
+  obtain ⟨s1, s2, o, gp⟩ := low_split (L := L) cf sf
+  have cY := fun j => (vn_cont ((harm L).mem j)).continuous
+  have cl := (vn_cont (lowP_mem L f)).continuous
+  have ch1 := hiP_c1 (L := L) cf
+  have ch := ch1.continuous
+  have sh := hiP_supp (L := L) (f := f) sf
+  have cz := gz_cont cg
+  set h := hiP L f with hh
+  have e2 : (nw g (lowP L f) : ℝ) = (∑ i, ∑ j, conj (ip (Yx L i) f) * ip (Yx L j) f * me L g i j).re := by
+    have e : ip (lowP L f) (gz g * lowP L f) = ∑ i, ∑ j, conj (ip (Yx L i) f) * ip (Yx L j) f * me L g i j := by
+      have a1 : gz g * lowP L f = ∑ j, ip (Yx L j) f • (gz g * Yx L j) := by
+        unfold lowP; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ => by rw [mul_smul_comm]
+      have a2 : lowP L f = ∑ i, ip (Yx L i) f • Yx L i := rfl
+      rw [a1, ip_sum_r _ cl fun j => continuous_const.smul (cz.mul (cY j)), Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [ip_smul_r, a2, ip_sum_l _ (cz.mul (cY j)) fun i => continuous_const.smul (cY i), Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [← ip_conj, ip_smul_r, map_mul, ip_conj]
+      unfold me; ring
+    have := congrArg Complex.re ((nw_ip (g := g) (lowP L f)).trans e)
+    rwa [Complex.ofReal_re] at this
+  have yo : nw g f ≤ (1 + θ) * nw g (lowP L f) + (1 + 1 / θ) * nw g h := by
+    have i1 := nw_int cg cl; have i2 := nw_int cg ch; have i0 := nw_int cg cf.continuous
+    have e : (1 + θ) * nw g (lowP L f) + (1 + 1 / θ) * nw g h = ∫ ω : sphere (0 : E3) 1, ((1 + θ) * (g (ω.1 2) * ‖lowP L f ω.1‖ ^ 2) + (1 + 1 / θ) * (g (ω.1 2) * ‖h ω.1‖ ^ 2)) ∂sg := by
+      rw [integral_add (i1.const_mul _) (i2.const_mul _), integral_const_mul, integral_const_mul]; rfl
+    rw [e]
+    refine integral_mono i0 ((i1.const_mul _).add (i2.const_mul _)) fun ω => ?_
+    simp only
+    rw [hiP_eq (L := L) (f := f) (sph_norm ω)]
+    have n1 := norm_add_le (lowP L f ω.1) (h ω.1)
+    set x := ‖lowP L f ω.1‖; set y := ‖h ω.1‖
+    have x0 : 0 ≤ x := norm_nonneg _
+    have y0 : 0 ≤ y := norm_nonneg _
+    have k : (x + y) ^ 2 ≤ (1 + θ) * x ^ 2 + (1 + 1 / θ) * y ^ 2 := by
+      have : (1 + θ) * x ^ 2 + (1 + 1 / θ) * y ^ 2 - (x + y) ^ 2 = 1 / θ * (θ * x - y) ^ 2 := by field_simp; ring
+      nlinarith [mul_nonneg (by positivity : 0 ≤ 1 / θ) (sq_nonneg (θ * x - y))]
+    have := mul_le_mul_of_nonneg_left ((pow_le_pow_left₀ (norm_nonneg _) n1 2).trans k) (g0 (ω.1 2))
+    linarith
+  have tl := mul_le_mul_of_nonneg_left (tail h ch1 sh) (by positivity : 0 ≤ 1 + 1 / θ)
+  have nh := nq_nn h
+  have g2 := mul_le_mul_of_nonneg_left gp (sub_nonneg.2 hα)
+  have g3 := mul_nonneg hG nh
+  have fin : ∑ j, (A * Lx L j + W) * ‖ip (Yx L j) f‖ ^ 2 = A * ∑ j, Lx L j * ‖ip (Yx L j) f‖ ^ 2 + W * ∑ j, ‖ip (Yx L j) f‖ ^ 2 := by
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  rw [← e2, s1, s2, fin]
+  nlinarith
+
 end HR
 
 #print axioms HR.sph_pot
+#print axioms HR.sph_pot1

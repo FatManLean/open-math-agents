@@ -79,9 +79,9 @@ lemma me_sec {L : ℕ} {g : ℝ → ℝ} (cg : Continuous g) {i j : Jx L} (h : s
 /-! ### the pointwise lower bound, sector by sector -/
 
 /-- energy density of one sector at the radius `r`: `c` coefficients of the wave function, `x₁`, `x₂`, `A`, `B` those of the exchange fields; primes are derivatives -/
-noncomputable def sq (L : ℕ) (r ka W R1 R2 q2 : ℝ) (g : ℝ → ℝ) (b : ℕ → ℕ → ℝ) (c c' x1 x1' x2 x2' A A' B B' : ℤ → ℕ → ℂ) (s : ℤ) : ℝ :=
+noncomputable def sq (L : ℕ) (r ka W R1 R2 q2 lam : ℝ) (g : ℝ → ℝ) (b : ℕ → ℕ → ℝ) (c c' x1 x1' x2 x2' A A' B B' : ℤ → ℕ → ℂ) (s : ℤ) : ℝ :=
   ∑ l ∈ Finset.Icc s.natAbs L, (ka / 2 * ‖c' s l‖ ^ 2 + (ka / 2 * (l * (l + 1)) / r ^ 2 + (W - 2 * Real.pi / 3 * r ^ 2 * (R1 ^ 2 + R2 ^ 2 + q2 ^ 2)) - b s.natAbs l) * ‖c s l‖ ^ 2) -
-    ∑ l ∈ Finset.Icc s.natAbs L, ∑ k ∈ Finset.Icc s.natAbs L, (conj (c s l) * c s k).re * ms g s.natAbs l k +
+    lam * ∑ l ∈ Finset.Icc s.natAbs L, ∑ k ∈ Finset.Icc s.natAbs L, (conj (c s l) * c s k).re * ms g s.natAbs l k +
   (∑ l ∈ Finset.Icc s.natAbs 1, (2 * Real.pi / 3 * r ^ 2 * (R1 ^ 2 + R2 ^ 2 + q2 ^ 2) * ‖c s l‖ ^ 2 +
       (1 / (4 * Real.pi) * (‖x1' s l‖ ^ 2 + (l * (l + 1)) / r ^ 2 * ‖x1 s l‖ ^ 2) - 2 * R1 * (conj (c s l) * x1 s l).re) +
       (1 / (4 * Real.pi) * (‖x2' s l‖ ^ 2 + (l * (l + 1)) / r ^ 2 * ‖x2 s l‖ ^ 2) - 2 * R2 * (conj (c s l) * x2 s l).re) +
@@ -108,14 +108,12 @@ lemma restrict {L n : ℕ} (hn : n ≤ L) (F : ℤ → ℕ → ℝ) : ∑ s ∈ 
 
 /-- **pointwise lower bound of the energy density** -/
 theorem dens_low {L : ℕ} (hL : 2 ≤ L) {r : ℝ} (hr : 0 < r) {f f' φ1 φ1' φ2 φ2' : E3 → ℂ} {φ φ' : Fin 3 → E3 → ℂ}
-    (cf : ContDiff ℝ 1 f) (sf : HasCompactSupport f) (cf' : Continuous f') (c1 : ContDiff ℝ 1 φ1) (c1' : Continuous φ1') (c2 : ContDiff ℝ 1 φ2) (c2' : Continuous φ2')
-    (cφ : ∀ ν, ContDiff ℝ 1 (φ ν)) (cφ' : ∀ ν, Continuous (φ' ν)) {ka W R1 R2 q2 : ℝ} (hk : 0 ≤ ka) {g : ℝ → ℝ} (cg : Continuous g) {α β G : ℝ}
-    (hα : α ≤ ka / 2 / r ^ 2) (tail : ∀ h : E3 → ℂ, ContDiff ℝ 1 h → HasCompactSupport h → nw g h ≤ α * ad h + β * nq h)
-    (hG : 0 < G) (hG' : G ≤ (ka / 2 / r ^ 2 - α) * ((L + 1) * (L + 2)) + (W - 2 * Real.pi / 3 * r ^ 2 * (R1 ^ 2 + R2 ^ 2 + q2 ^ 2)) - β)
-    {b : ℕ → ℕ → ℝ} (hb : ∀ m l, 0 < b m l) {E : ℕ → ℝ} (hE : ∀ l ≤ L, ∃ q : Polynomial ℝ, q.natDegree + l ≤ L ∧
-      (2 * l + 1) / 2 * ∫ z in (-1 : ℝ)..1, (g z - q.eval z) ^ 2 ≤ E l)
-    (hs : ∀ m ≤ L, ∑ l ∈ Finset.Icc m L, E l / b m l ≤ G) :
-    ∑ s ∈ Finset.Icc (-(L : ℤ)) L, sq L r ka W R1 R2 q2 g b (co f) (co f') (co φ1) (co φ1') (co φ2) (co φ2') (coA φ) (coA φ') (coB φ) (coB φ') s ≤
+    (cf : ContDiff ℝ 1 f) (cf' : Continuous f') (c1 : ContDiff ℝ 1 φ1) (c1' : Continuous φ1') (c2 : ContDiff ℝ 1 φ2) (c2' : Continuous φ2')
+    (cφ : ∀ ν, ContDiff ℝ 1 (φ ν)) (cφ' : ∀ ν, Continuous (φ' ν)) {ka W R1 R2 q2 lam : ℝ} (hk : 0 ≤ ka) {g : ℝ → ℝ} (cg : Continuous g) {b : ℕ → ℕ → ℝ}
+    (hpot : ∑ j, (ka / 2 / r ^ 2 * Lx L j + (W - 2 * Real.pi / 3 * r ^ 2 * (R1 ^ 2 + R2 ^ 2 + q2 ^ 2)) - b (sec L j).natAbs j.1.1) * ‖ip (Yx L j) f‖ ^ 2 -
+      lam * (∑ i, ∑ j, conj (ip (Yx L i) f) * ip (Yx L j) f * me L g i j).re ≤
+      ka / 2 / r ^ 2 * ad f + (W - 2 * Real.pi / 3 * r ^ 2 * (R1 ^ 2 + R2 ^ 2 + q2 ^ 2)) * nq f - nw g f) :
+    ∑ s ∈ Finset.Icc (-(L : ℤ)) L, sq L r ka W R1 R2 q2 lam g b (co f) (co f') (co φ1) (co φ1') (co φ2) (co φ2') (coA φ) (coA φ') (coB φ) (coB φ') s ≤
       ka / 2 * (nq f' + ad f / r ^ 2) + W * nq f - nw g f + (1 / (4 * Real.pi) * (nq φ1' + ad φ1 / r ^ 2) - 2 * R1 * (ip f φ1).re) +
       (1 / (4 * Real.pi) * (nq φ2' + ad φ2 / r ^ 2) - 2 * R2 * (ip f φ2).re) +
       (1 / (4 * Real.pi) * (∑ ν, nq (φ' ν) + (∑ ν, ad (φ ν)) / r ^ 2) - 2 * q2 * (∑ ν, ip (xc ν * f) (φ ν)).re) := by
@@ -125,18 +123,8 @@ theorem dens_low {L : ℕ} (hL : 2 ≤ L) {r : ℝ} (hr : 0 < r) {f f' φ1 φ1' 
   have Bp : 0 < 1 / (4 * Real.pi) / r ^ 2 := by positivity
   -- the five inequalities
   have i1 := bessel_sph (harm L) cf'
-  have i2 := sph_pot (L := L) cf sf cg (A := ka / 2 / r ^ 2) (W := W - Y) hα tail hG hG' (b := fun j => b (sec L j).natAbs j.1.1) (fun j => hb _ _)
-    (E := fun j => E j.1.1) (fun j => hE _ (by have := j.1.2; omega)) (fun s => by
-      by_cases hsL : s.natAbs ≤ L
-      · refine le_trans (le_of_eq ?_) (hs s.natAbs hsL)
-        have e := jx_sum L fun (t : ℤ) (l : ℕ) => if t = s then E l / b t.natAbs l else 0
-        rw [Finset.sum_filter, e, Finset.sum_eq_single_of_mem s (by simp only [Finset.mem_Icc]; omega) fun t _ ht => Finset.sum_eq_zero fun _ _ => if_neg ht]
-        simp only [if_true]
-      · refine le_trans (le_of_eq ?_) hG.le
-        refine Finset.sum_eq_zero fun j hj => ?_
-        exfalso
-        have h1 := (Finset.mem_filter.1 hj).2
-        rcases j with ⟨l, m | m⟩ <;> have := l.2 <;> have := m.2 <;> simp only [sec] at h1 <;> omega)
+  have i2 := hpot
+  rw [← hY] at i2
   have i3 := ex_s cf c1 (B := 1 / (4 * Real.pi) / r ^ 2) (κ := 2 * R1) Bp
   have i4 := ex_s cf c2 (B := 1 / (4 * Real.pi) / r ^ 2) (κ := 2 * R2) Bp
   have i5 := ex_p cf cφ (B := 1 / (4 * Real.pi) / r ^ 2) (κ := 2 * q2) Bp
@@ -188,10 +176,10 @@ theorem dens_low {L : ℕ} (hL : 2 ≤ L) {r : ℝ} (hr : 0 < r) {f f' φ1 φ1' 
   rw [a7] at i7
   rw [a8] at i8
   -- the sum of the sector densities
-  have tot : ∑ s ∈ Finset.Icc (-(L : ℤ)) L, sq L r ka W R1 R2 q2 g b (co f) (co f') (co φ1) (co φ1') (co φ2) (co φ2') (coA φ) (coA φ') (coB φ) (coB φ') s =
+  have tot : ∑ s ∈ Finset.Icc (-(L : ℤ)) L, sq L r ka W R1 R2 q2 lam g b (co f) (co f') (co φ1) (co φ1') (co φ2) (co φ2') (coA φ) (coA φ') (coB φ) (coB φ') s =
       ka / 2 * (∑ s ∈ Finset.Icc (-(L : ℤ)) L, ∑ l ∈ Finset.Icc s.natAbs L, ‖co f' s l‖ ^ 2) +
       (∑ s ∈ Finset.Icc (-(L : ℤ)) L, ∑ l ∈ Finset.Icc s.natAbs L, (ka / 2 / r ^ 2 * (l * (l + 1)) + (W - Y) - b s.natAbs l) * ‖co f s l‖ ^ 2) -
-      (∑ s ∈ Finset.Icc (-(L : ℤ)) L, ∑ l ∈ Finset.Icc s.natAbs L, ∑ k ∈ Finset.Icc s.natAbs L, (conj (co f s l) * co f s k).re * ms g s.natAbs l k) +
+      lam * (∑ s ∈ Finset.Icc (-(L : ℤ)) L, ∑ l ∈ Finset.Icc s.natAbs L, ∑ k ∈ Finset.Icc s.natAbs L, (conj (co f s l) * co f s k).re * ms g s.natAbs l k) +
       Y * (∑ s ∈ Finset.Icc (-(L : ℤ)) L, ∑ l ∈ Finset.Icc s.natAbs 1, ‖co f s l‖ ^ 2) +
       (1 / (4 * Real.pi) * (∑ s ∈ Finset.Icc (-(L : ℤ)) L, ∑ l ∈ Finset.Icc s.natAbs 1, ‖co φ1' s l‖ ^ 2) +
         ∑ s ∈ Finset.Icc (-(L : ℤ)) L, ∑ l ∈ Finset.Icc s.natAbs 1, (1 / (4 * Real.pi) / r ^ 2 * (l * (l + 1)) * ‖co φ1 s l‖ ^ 2 - 2 * R1 * (conj (co f s l) * co φ1 s l).re)) +
@@ -227,6 +215,20 @@ theorem dens_low {L : ℕ} (hL : 2 ≤ L) {r : ℝ} (hr : 0 < r) {f f' φ1 φ1' 
   rw [z1, z2, z2, z2]
   have yy : Y = 2 * Real.pi / 3 * r ^ 2 * R1 ^ 2 + 2 * Real.pi / 3 * r ^ 2 * R2 ^ 2 + 4 * Real.pi * r ^ 2 * q2 ^ 2 * (1 / 6) := by rw [hY]; ring
   nlinarith [i2', i3, i4, i5, j1, j6, j7, j8]
+
+/-- the sum of the penalties, sector by sector -/
+lemma pen_sum {L : ℕ} {E : ℕ → ℝ} {b : ℕ → ℕ → ℝ} {G : ℝ} (hG : 0 < G) (hs : ∀ m ≤ L, ∑ l ∈ Finset.Icc m L, E l / b m l ≤ G) (s : ℤ) :
+    ∑ j ∈ univ.filter (fun j => sec L j = s), E j.1.1 / b (sec L j).natAbs j.1.1 ≤ G := by
+  by_cases hsL : s.natAbs ≤ L
+  · refine le_trans (le_of_eq ?_) (hs s.natAbs hsL)
+    have e := jx_sum L fun (t : ℤ) (l : ℕ) => if t = s then E l / b t.natAbs l else 0
+    rw [Finset.sum_filter, e, Finset.sum_eq_single_of_mem s (by simp only [Finset.mem_Icc]; omega) fun t _ ht => Finset.sum_eq_zero fun _ _ => if_neg ht]
+    simp only [if_true]
+  · refine le_trans (le_of_eq ?_) hG.le
+    refine Finset.sum_eq_zero fun j hj => ?_
+    exfalso
+    have h1 := (Finset.mem_filter.1 hj).2
+    rcases j with ⟨l, m | m⟩ <;> have := l.2 <;> have := m.2 <;> simp only [sec] at h1 <;> omega
 
 end HR
 
