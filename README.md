@@ -348,3 +348,6 @@ EARLIER n3 numbers without that correction are INVALID.
   Reserve delta*I on ALL states (also s- and exchange states).
 - Exchange for Lean: EXL=1 (exact only for l=0,1) with K_l <= sum (2a+1)C3(l,k,a)(2k+1)/(k(k+1)) p_a^2 for l>=2 costs only .003 (rx.CRU=1).
 - Lean drafts pushed but NOT compiled (CI down since 7:34 PM ET): Z_M.lean (Riccati lemma), Z_N.lean (packed polynomials, mask check).
+- *** (Dec 25, 9:18 PM ET) Phase 1 of the closed-form scheme DONE: T_y >= .002 at all 27 distances (fyo_h.pkl, SM=1, L=13/12, crude tail, exact K for l<=2).  Phase 2 (cost) running, first value -.022, rising.
+- Regions still to be covered analytically: y<~1e-3 (Hardy: |V_y-V_0| <= 4 y * kinetic, one y-independent certificate), y>300 or drop slow exponentials (z>=1/8) and one certificate for large y.
+- Z_O.lean: Legendre polynomials (rec, ode, orth, nrm, M_eq = multipole integrals), draft, not compiled.

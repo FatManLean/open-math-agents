@@ -50,7 +50,7 @@ def ric(T,y,L,m=0,shift=0.,par=None,nst=2400,EXL=2,TK=160,R=None,r0=2e-5,src=Non
     for n0,q,b in Bp:
         o=nc+n0;B[o:o+q,o:o+q]=b
         for i in range(q): B[o+i,o+q+i]=B[o+q+i,o+i]=1.
-    qx=np.array([q_ for _,q_ in st]);ch=np.array([c for c,_ in st]);qe=np.array([p for *_,p in exs]);che=np.array([c for c,*_ in exs]);ke=np.array([k for _,k,_,_ in exs],float);ce=np.array([c for _,_,c,_ in exs]);AI=np.arange(nc);es=np.arange(ns);ee=np.arange(ne)
+    qx=np.array([q_ for _,q_ in st]).reshape(ns,len(rf));ch=np.array([c for c,_ in st],int);qe=np.array([p for *_,p in exs]).reshape(ne,len(rf));che=np.array([c for c,*_ in exs],int);ke=np.array([k for _,k,_,_ in exs],float);ce=np.array([c for _,_,c,_ in exs]);AI=np.arange(nc);es=np.arange(ns);ee=np.arange(ne)
     keys=src(rf,ls) if src else [];nS=len(keys);Sg=np.array(keys) if nS else np.zeros((0,nc,len(rf)))
     def rhs(X,sg,g):
         r=rf[g];kap=1-aa[g];M=np.zeros((n,n));M[:nc,:nc]=ML[g];Am=np.zeros((n,n));Am[AI,AI]=1/r;v=ce*qe[:,g]/r;M[che,nc+ns+ee]-=v;M[nc+ns+ee,che]-=v;Am[nc+ns+ee,che]=qe[:,g];Am[nc+ns+ee,nc+ns+ee]=-ke/r;Am[nc+es,ch]=qx[:,g];SA=X@Am;Sw=X[:,:nc];s0=np.zeros((nS,n));s0[:,:nc]=Sg[:,:,g];sw=sg[:,:nc];return -(M+SA+SA.T-(2/kap)*Sw@Sw.T),-(s0+sg@Am-(2/kap)*sw@Sw.T),(2/kap)*(sw**2).sum(1)
