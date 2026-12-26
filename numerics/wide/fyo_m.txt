@@ -35,3 +35,4 @@ mu 1e-06 rd 1 cost 0.02010 D 0.0490 value +0.00445 lam 3e-04 2015s 00:57
    it 2 t+ -0.00000 val 0.134416 dec/mu 16.35 h 1.000 lam 8e-06
 mu 1e-06 rd 2 cost 0.02019 D 0.0485 value +0.00484 lam 8e-06 2314s 01:02 
    it 0 t+ -0.00000 val 0.134453 dec/mu 109.02 h 1.000 lam 1e-06
+   it 1 t+ -0.00000 val 0.134527 dec/mu 96.00 h 1.000 lam 2e-07
