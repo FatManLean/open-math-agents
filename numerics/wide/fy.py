@@ -26,6 +26,7 @@ def fieldf(r,par):
     a=1e-4+a0*np.maximum(al,0)**am
     if len(par)>4: v=np.clip((r-par[4])/par[5],0,1);a=a+(.985-a0)*v*v*(3-2*v)*al
     return al,dal,a
+BW=.15
 class YS_:
     def __init__(s,y,n=6):
         cf=jf.cf;s.y=y;b=s.b=cf.basis(y,n=n);r=s.r=b.Q.r;w=s.w=b.Q.w;U=s.U=b.FU;G=s.G=b.FG;s.UR=b.UR.copy();L=s.L=LYF(y);s.nk=0;s.k=b.ak[0];s.n=len(U);s.ls=list(range(L+1));s.nc=L+1;s.nz=0
@@ -62,7 +63,7 @@ class YS_:
     def T(s,m,tv,t,Clx=None):
         """matrix on channels l>=m at tau tv, shift t ; returns M, gap"""
         U,w,n=s.U,s.w,s.n;ls,V=s.Vm(m);nl=len(ls);g=s.g0+s.extra+tv-t
-        if g.min()<=1e-3: return None,g
+        if g.min()<=1e-4: return None,g
         M=np.zeros((nl*n,nl*n));TT=(U*((tv-t)*w))@U.T
         for q,l in enumerate(ls):
             o=slice(q*n,(q+1)*n);M[o,o]+=s.b.Cl[l]+TT-(U*(s.E[l]/g*w))@U.T
@@ -170,7 +171,7 @@ def ev(a):
             try: Ls[m]=np.linalg.cholesky(M)
             except np.linalg.LinAlgError: return None
     finally: s.extra=ex0;s.b.Cl=Cl0
-    L0=Ls[0];nc=s.nc;val=mu*2*np.log(np.diag(L0)).sum()+mu*(np.log(g)*np.minimum(w/(s.r+.1),1.)*.3).sum();us={};cost=0
+    L0=Ls[0];nc=s.nc;val=mu*2*np.log(np.diag(L0)).sum()+mu*(np.log(g)*BW).sum();us={};cost=0
     for m in Ls:
         if Sv[m]: X=np.array(Sv[m]).T;u=sl.cho_solve((Ls[m],True),X,check_finite=False);us[m]=u;cost+=(X*u).sum()
     val-=cost
@@ -185,7 +186,7 @@ def ev(a):
             B=B*B;B*=d1[c][:,None];B*=d1[c2][None];H4+=B
             if c2>c: H4+=B.T
     H4*=-mu*np.outer(qs**2,qs**2)
-    gb=mu*np.minimum(w/(s.r+.1),1.)*.3/g;Hb=-gb/g
+    gb=mu*BW/g;Hb=-gb/g
     E=s.D4;gl=mu*(d1*dg_).sum(0)+gb;rr=np.arange(nr);H4[rr,rr]+=mu*(d2*dg_).sum(0)+Hb;gG[:NT]+=E@gl;HG[:NT,:NT]+=E@H4@E.T
     # generators
     Wm=[];dB=[]
