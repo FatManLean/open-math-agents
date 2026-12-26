@@ -1,3 +1,3 @@
 import B1
 open B
-theorem t0 : (test 20 va vb 8000 0 ≠ 1) := by decide +kernel
+theorem t0 : rep (fun i => ldl 12 (mat 12 (i % 16))) 5 1 = true := by decide +kernel

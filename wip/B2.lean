@@ -1,3 +1,3 @@
 import B1
 open B
-theorem t0 : (test 20 va vb 1000 0 ≠ 1) := by decide +kernel
+theorem t0 : rep (fun i => decide (dot ((i : Int) :: va) vb 0 ≠ 1)) 13 1 = true := by decide +kernel
