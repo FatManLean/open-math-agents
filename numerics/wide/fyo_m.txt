@@ -1,0 +1,5 @@
+shift -0.010 infeasible at 15 of 31
+shift -0.020 infeasible at 1 of 31
+shift -0.030 infeasible at 1 of 31
+   it 0 t+ 0.00372 val 0.752134 dec/mu 1847637.87 h 0.015 lam 2e+02
+   it 1 t+ 0.00675 val 0.863023 dec/mu 526460.94 h 0.043 lam 5e+02
