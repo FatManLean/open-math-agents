@@ -325,3 +325,8 @@ EARLIER n3 numbers without that correction are INVALID.
 - OPERATOR IN CLOSED FORM: C = h+J_P-K_P-U-V_eta+mu + sum_i(|p_i><g_i|+h.c.) + b_ij|p_i><p_j| ;  2p: g=U p (forced by h1), 1s,2s: g_i free.
   h1 <=> J_v<=U, K_v>=0, kappa>=b+<p|U|p>.   h2 = finite matrix on P.
 - NEXT: fin.py = clean implementation with explicit functions (Slater-type P with exponents in Z/4, eta density, g_1s, g_2s, smooth tau) -> final certificate data -> Lean.
+- (Dec 25, 7:10 PM ET) KERNEL SPEED (CI, decide +kernel): Int list mult-add ~5e3-1e4 per s (LDL n=12: .12 s, n=25: 1 s); big-number ops (6400 bit mul+add+mod) >5e3 per s.  => certificates must use PACKED arithmetic
+  (matrix of polynomials = one Nat by Kronecker substitution, product = one Nat.mul, smallness check by Nat.land mask).  Plan: Sigma(t,y) polynomial on cells (t=r/y), computed by the kernel by Taylor recursion (rounding irrelevant), only the
+  defect polynomial must be small (Gershgorin) -> ~600 cells.
+- Explicit scheme running: fy.py (scheme S*, Slater orbitals sto.py, eta/chi Slater functions), optimiser fyo.py -> fyo_a.pkl/.txt.
+- Lean simplification ideas: |m|>=2 crude scalar bound; y>30: V_y/2 constant on r<25 (no channels); small L with explicit harmonics if the margin allows.
