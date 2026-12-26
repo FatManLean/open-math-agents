@@ -354,5 +354,5 @@ EARLIER n3 numbers without that correction are INVALID.
 - *** (Dec 25, 9:37 PM ET) VALUE POSITIVE in the closed-form scheme: fyo_h_final.pkl +.0076 (T0=.002).  SECOND PROGRAM cost.py/cost2.py (sources from their 3D definition, Riccati) gives total cost .02036 against .01987 (FE) => value +.0067; gap0 (.074258) and D/2 (.047175) agree to 6 digits.
   Differences: (a) y<.13: cost larger in the 2nd program because the old 1s orbital had no nuclear cusp (residual r^0 term) -> FIXED: new SB=[(1,11),(2,2.25),(2,3.5),(2,9),(2,10)] with exact cusp condition; (b) y>=20: RK4 unstable for R=59 (use R=45).
   Running: fyo.py fyo_h.pkl fyo_i.pkl with the new orbitals.
-- *** (Dec 25, 9:47 PM ET) FINAL SCHEME F now in both programs (fy.py env EXLF=1,CRUF=1 defaults; rx.py defaults): exchange exact only for l=0,1, K_l <= sum (2a+1)C3(l,k,a)(2k+1)/(k(k+1)) p_a^2 for l>=2, new cusp orbitals, distances extended to y=45,80,160,320 (L=4).
+- *** (Dec 25, 9:44 PM ET) FINAL SCHEME F now in both programs (fy.py env EXLF=1,CRUF=1 defaults; rx.py defaults): exchange exact only for l=0,1, K_l <= sum (2a+1)C3(l,k,a)(2k+1)/(k(k+1)) p_a^2 for l>=2, new cusp orbitals, distances extended to y=45,80,160,320 (L=4).
   conv2.py re-fits tau (frozen beyond 30).  Running: SM=1 fyo.py fyo_i2.pkl fyo_j.pkl (log fyo_j.txt).

@@ -8,8 +8,8 @@ from gwo import *
 import gw,gwo;from fx0 import C3
 sys.argv=_a
 LBIG=int(os.environ.get('LBIG','13'));BUD=(.01,.1);TK=160
-FLD={6.4: (2.633, 5.613, 0.734, 0.611, 11.285, 15.32), 7.8: (5.329, 3.378, 0.736, 0.69, 9.215, 6.781), 9.5: (5.948, 4.524, 0.766, 0.653, 9.567, 8.0), 12.0: (7.098, 5.466, 0.84, 0.817, 11.471, 8.0), 15.5: (5.993, 8.723, 0.876, 0.897, 11.963, 5.945), 20.0: (6.025, 12.409, 0.889, 1.116, 20.317, 12.727), 28.0: (4.829, 17.54, 0.885, 1.276, 26.271, 11.168), 5.3: (3.646, 2.481, 0.733, 0.774, 4.846, 15.405), 45.0: (4.829, 17.54, 0.885, 1.276, 26.271, 11.168), 80.0: (4.829, 17.54, 0.885, 1.276, 26.271, 11.168), 160.0: (4.829, 17.54, 0.885, 1.276, 26.271, 11.168), 320.0: (4.829, 17.54, 0.885, 1.276, 26.271, 11.168)}
-def LYF(y): return 6 if y<.1 else 8 if y<.6 else LBIG if y<5.5 else 12 if y<40 else 4
+FLD={6.4: (2.633, 5.613, 0.734, 0.611, 11.285, 15.32, 8.959999999999999, 7.68), 7.8: (5.329, 3.378, 0.736, 0.69, 9.215, 6.781, 10.92, 9.36), 9.5: (5.948, 4.524, 0.766, 0.653, 9.567, 8.0, 13.299999999999999, 11.4), 12.0: (7.098, 5.466, 0.84, 0.817, 11.471, 8.0, 16.799999999999997, 14.399999999999999), 15.5: (5.993, 8.723, 0.876, 0.897, 11.963, 5.945, 21.7, 18.599999999999998), 20.0: (6.025, 12.409, 0.889, 1.116, 20.317, 12.727, 28.0, 24.0), 28.0: (4.829, 17.54, 0.885, 1.276, 26.271, 11.168, 39.199999999999996, 33.6), 5.3: (3.646, 2.481, 0.733, 0.774, 4.846, 15.405, 7.419999999999999, 6.359999999999999), 45.0: (13.5, 22.5, 0.978, 1.0, 27.0, 13.5, 62.99999999999999, 54.0), 80.0: (24.0, 40.0, 0.978, 1.0, 48.0, 24.0, 112.0, 96.0), 160.0: (48.0, 80.0, 0.978, 1.0, 96.0, 48.0, 224.0, 192.0), 320.0: (96.0, 160.0, 0.978, 1.0, 192.0, 96.0, 448.0, 384.0)}
+def LYF(y): return 6 if y<.1 else 8 if y<.6 else LBIG if y<5.5 else 12 if y<40 else 6
 SM=int(os.environ.get('SM','0'));ZT=np.array([0,1/32,1/16,1/8,1/4,1/2,3/4,1,1.5,2,3,4,6,8,12,16,24,32.])
 def _psi():
     g=np.geomspace(.004,120,3000);w_=np.gradient(np.log(g))*1.;F=np.exp(-np.outer(ZT,g));e,u=np.linalg.eigh((F*w_)@F.T);k=u/np.sqrt(np.maximum(e,1e-13*e.max()));return k.T[::-1]
@@ -19,6 +19,13 @@ def PSI(r):
     r=np.asarray(r,float);return _PC@np.exp(-np.outer(ZT,r)) if SM else np.array([np.interp(r,kn,np.eye(N)[i]) for i in range(N)])
 CRUF=int(os.environ.get('CRUF','1'));EXLF=int(os.environ.get('EXLF','1'))
 def schf(l,r,ash,pf): return sum((2*a+1)*C3(l,k,a)*(2/(k+.5)*r*p*p if not CRUF else (2*k+1)/(k*(k+1.))*p*p) for a,p in zip(ash,pf) for k in range(abs(l-a),l+a+1,2))
+def fieldf(r,par):
+    """field al (up-ramp r1..r1+wd, down-ramp r4..r4+w4) and weight a"""
+    r1,wd,a0,am=par[:4];u=np.clip((r-r1)/wd,0,1);al=u*u*(3-2*u);dal=6*u*(1-u)/wd
+    if len(par)>6: q=np.clip((r-par[6])/par[7],0,1);f=1-q*q*(3-2*q);df=-6*q*(1-q)/par[7];dal=dal*f+al*df;al=al*f
+    a=1e-4+a0*np.maximum(al,0)**am
+    if len(par)>4: v=np.clip((r-par[4])/par[5],0,1);a=a+(.985-a0)*v*v*(3-2*v)*al
+    return al,dal,a
 class YS_:
     def __init__(s,y,n=6):
         cf=jf.cf;s.y=y;b=s.b=cf.basis(y,n=n);r=s.r=b.Q.r;w=s.w=b.Q.w;U=s.U=b.FU;G=s.G=b.FG;s.UR=b.UR.copy();L=s.L=LYF(y);s.nk=0;s.k=b.ak[0];s.n=len(U);s.ls=list(range(L+1));s.nc=L+1;s.nz=0
@@ -47,8 +54,7 @@ class YS_:
         # field
         s.aa=0*r;al=0*r;dal=0*r
         if par is not None:
-            r1,wd,a0,am=par[:4];u=np.clip((r-r1)/wd,0,1);al=u*u*(3-2*u);dal=6*u*(1-u)/wd;s.aa=1e-4+a0*al**am
-            if len(par)>4: v_=np.clip((r-par[4])/par[5],0,1);s.aa=s.aa+(.985-a0)*v_*v_*(3-2*v_)
+            al,dal,s.aa=fieldf(r,par)
         lo=np.minimum(r,y);hi=np.maximum(r,y);qq=lo/hi;kk=np.arange(TK+1)[:,None];wk=np.exp(kk*np.log(qq))/hi;nr=np.array([r*wk[k]-y*((k/(2*k-1)*wk[k-1] if k else 0)+(k+1)/(2*k+3)*wk[k+1]) for k in range(TK)]);res=(1-al)/2*wk[:TK]-dal/4*nr;s.res=res
         sq=res**2/(2*np.arange(TK)[:,None]+1);cum=np.cumsum(sq,0);tot=cum[-1]+((1-al)/2/hi)**2*qq**(2*TK)*np.minimum(1/((2*TK+1)*np.maximum(1-qq**2,1e-12)),.5*np.log(1/np.maximum(TK*(1-qq),1e-9)+1));s.el=np.array([np.sqrt((2*l+1)*np.maximum(tot-cum[L-l],0)) for l in s.ls]);bl=np.array([BUD[0]+BUD[1]*l*(l+1)/(2*r*r) for l in s.ls]);s.E=s.el*np.sqrt(bl)*(s.el/np.sqrt(bl)).sum(0)
         A=(L+1)*(L+2)/(2*r*r);one=1-al;a2=np.minimum(np.clip(one/np.sqrt(8*A),1e-4,None),.99-s.aa);s.g0=(1-s.aa-a2)*A-al**2/np.maximum(8*s.aa,1e-9)*(al>0)-one**2/(8*a2)+s.UK-s.schT

@@ -24,8 +24,10 @@ class CT:
 sto_=sto_local=__import__('fx0').sto
 def field(par,r):
     if par is None: return 1e-12+0*r,0*r,0*r
-    r1,wd,a0,am=par[:4];u=np.clip((r-r1)/wd,0,1);al=u*u*(3-2*u);dal=6*u*(1-u)/wd;a=1e-4+a0*al**am
-    if len(par)>4: v=np.clip((r-par[4])/par[5],0,1);a=a+(.985-a0)*v*v*(3-2*v)
+    r1,wd,a0,am=par[:4];u=np.clip((r-r1)/wd,0,1);al=u*u*(3-2*u);dal=6*u*(1-u)/wd
+    if len(par)>6: q=np.clip((r-par[6])/par[7],0,1);f=1-q*q*(3-2*q);df=-6*q*(1-q)/par[7];dal=dal*f+al*df;al=al*f
+    a=1e-4+a0*np.maximum(al,0)**am
+    if len(par)>4: v=np.clip((r-par[4])/par[5],0,1);a=a+(.985-a0)*v*v*(3-2*v)*al
     return a,al,dal
 def ric(T,y,L,m=0,shift=0.,par=None,nst=2400,EXL=1,TK=160,R=None,r0=2e-5,src=None,tail=1.,vs=1.,ls_=None):
     """True if the Riccati solution stays finite down to r0.  returns ok, cost list"""
