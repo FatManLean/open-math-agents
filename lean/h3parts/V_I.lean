@@ -187,6 +187,37 @@ theorem K_tail {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (h : r ≠ s) {N K : ℕ} (
   rw [← Finset.mul_sum]
   exact mul_le_mul_of_nonneg_left (geo_tail q0 q1 hNK D hD) (by positivity)
 
+/-- the integral of the squared kernel -/
+lemma K_sq {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (h : r ≠ s) : ∫ z in (-1 : ℝ)..1, Kc r s z ^ 2 = 1 / (r * s) * Real.log ((r + s) / |r - s|) := by
+  have rs : 0 < r * s := mul_pos hr hs
+  have p : ∀ z : ℝ, z ≤ 1 → 0 < r ^ 2 + s ^ 2 - 2 * r * s * z := fun z hz => by nlinarith [sq_pos_of_ne_zero (sub_ne_zero.2 h)]
+  have d : ∀ z ∈ uIcc (-1 : ℝ) 1, HasDerivAt (fun z => -(1 / (2 * r * s)) * Real.log (r ^ 2 + s ^ 2 - 2 * r * s * z)) (Kc r s z ^ 2) z := fun z hz => by
+    rw [uIcc_of_le (by norm_num)] at hz
+    have q := p z hz.2
+    have h1 : HasDerivAt (fun z => r ^ 2 + s ^ 2 - 2 * r * s * z) (-(2 * r * s)) z := by
+      simpa using ((hasDerivAt_id z).const_mul (2 * r * s)).const_sub (r ^ 2 + s ^ 2)
+    refine ((h1.log q.ne').const_mul _).congr_deriv ?_
+    rw [Kc_eq hz, inv_pow, Leg.R, Real.sq_sqrt q.le]
+    field_simp
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt d (((Kc_cont hr hs h).pow 2).intervalIntegrable _ _)]
+  have e1 : r ^ 2 + s ^ 2 - 2 * r * s * 1 = |r - s| ^ 2 := by rw [sq_abs]; ring
+  have e2 : r ^ 2 + s ^ 2 - 2 * r * s * (-1) = (r + s) ^ 2 := by ring
+  rw [e1, e2, Real.log_pow, Real.log_pow, Real.log_div (by positivity) (abs_pos.2 (sub_ne_zero.2 h)).ne']
+  push_cast
+  field_simp; ring
+
+/-- exact tail -/
+theorem K_tail' {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (h : r ≠ s) (N : ℕ) :
+    ∫ z in (-1 : ℝ)..1, (Kc r s z - (lS (Kc r s) N).eval z) ^ 2 = 1 / (r * s) * Real.log ((r + s) / |r - s|) - ∑ k ∈ Finset.range N, 2 / (2 * (k : ℝ) + 1) * mu r s k ^ 2 := by
+  have d1 := leg_defect (Kc_cont hr hs h) N
+  change ∫ z in (-1 : ℝ)..1, (Kc r s z - (lS (Kc r s) N).eval z) ^ 2 = _ at d1
+  rw [d1, K_sq hr hs h]
+  congr 1
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Kc_mom hr hs h]
+  have : (2 * (k : ℝ) + 1) ≠ 0 := by positivity
+  field_simp
+
 /-- matrix elements in one sector -/
 theorem me_Yp {g : ℝ → ℝ} (cg : Continuous g) (m k l : ℕ) : ip (Yp m k) (gz g * Yp m l) =
     ((1 / √(Im m (Pd m k) (Pd m k)) * (1 / √(Im m (Pd m l) (Pd m l))) * ∫ z in (-1 : ℝ)..1, ((1 - Polynomial.X ^ 2) ^ m * (Pd m k * Pd m l)).eval z * g z : ℝ) : ℂ) := by
@@ -216,4 +247,5 @@ theorem me_Yp {g : ℝ → ℝ} (cg : Continuous g) (m k l : ℕ) : ip (Yp m k) 
 end HR
 
 #print axioms HR.K_tail
+#print axioms HR.K_tail'
 #print axioms HR.me_Yp
