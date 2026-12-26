@@ -70,13 +70,31 @@ def mkworld(v,et=None):
     W.ez=[.75,1.25,2.,3.25,5.,8.,13.,20.];dens=[nz(r**2*np.exp(-2*z*r)*A.sw**2) for z in W.ez]+[nz(r**4*np.exp(-2*z*r)*A.sw**2) for z in (1.,2.,4.)];pot=[A.Y(0,f) for f in dens];DD=np.array([[f@y for y in pot] for f in dens]);W.ne=len(dens);W.DD=.5*(DD+DD.T);W.et0=np.zeros(W.ne);W.gap0=float(S.gap0);e,u=np.linalg.eigh(W.DD);kp=e>1e-7*e.max();W.E=u[:,kp]/np.sqrt(e[kp]);W.nx=W.E.shape[1];W.VE=[sum(c*p_ for c,p_ in zip(col,pot)) for col in W.E.T]
     rg=np.r_[0,r];from scipy.interpolate import CubicSpline
     W.sp=[CubicSpline(rg,np.r_[y[0]+(y[0]-y[1])*r[0]/(r[1]-r[0]),y]) for y in W.VE];W.rm=r[-1]
-    W.cb=[(3,13.),(3,2.25),(3,16.),(2,1.25),(3,.5),(3,2.),(2,.5),(2,1.),(2,3.5),(3,3.5),(2,11.),(2,20.),(1,9.5),(1,3.5)];rq=np.linspace(0,1,6001)[1:]**3*70;wq=np.gradient(rq);Fq=np.array([rq**m_*np.exp(-z*rq) for m_,z in W.cb]);Fd=np.array([(m_*rq**(m_-1)-z*rq**m_)*np.exp(-z*rq) for m_,z in W.cb]);Gm=(Fq*wq)@Fq.T;Gk=.5*(Fd*wq)@Fd.T+Gm;nr_=1/np.sqrt(np.diag(Gm));e_,u_=np.linalg.eigh((Gm*nr_).T*nr_);W.cc=(u_/np.sqrt(e_)).T*nr_;W.cc=W.cc[e_>1e-9]
+    W.cb=[(3,11.5),(2,2.25),(3,3.5),(2,1.),(3,.5),(1,1.5),(1,11.5),(1,.75),(2,16.),(3,2.25),(2,5.),(3,1.5)];rq=np.linspace(0,1,6001)[1:]**3*70;wq=np.gradient(rq);Fq=np.array([rq**m_*np.exp(-z*rq) for m_,z in W.cb]);Fd=np.array([(m_*rq**(m_-1)-z*rq**m_)*np.exp(-z*rq) for m_,z in W.cb]);Gm=(Fq*wq)@Fq.T;Gk=.5*(Fd*wq)@Fd.T+Gm;nr_=1/np.sqrt(np.diag(Gm));e_,u_=np.linalg.eigh((Gm*nr_).T*nr_);W.cc=(u_/np.sqrt(e_)).T*nr_;W.cc=W.cc[e_>1e-9]
     W.chi=[(lambda rr,c=c:sum(ci*rr**m_*np.exp(-z*rr) for ci,(m_,z) in zip(c,W.cb))) for c in W.cc];gw.NPHI=gwo.NPHI=len(W.chi);W.nl=W.nx+2;W.ng=W.nx+2+2*len(W.chi);W.G=NT+W.ng;cf_=jf.cf;b=A.bas;iv=S.jp;PS_=A.S;pp=A.p;W.Voo=[(PS_*y[:,None]).T@PS_ for y in W.VE];W.Vpp=[float((pp*pp)@y) for y in W.VE];W.dsrc=[];Vb0=[x_.copy() for x_ in S.Vb];m00=S.m0.copy();base=k.sources();lm=len(S.Vb)
     for y in W.VE:
         dV=[(b[l]*y[:,None]).T@b[l] for l in range(lm)];S.Vb=[a_+d_ for a_,d_ in zip(Vb0,dV)];S.m0=m00-dV[1][k.no[1]:,iv];s2=k.sources();W.dsrc.append({key:(ty,y2-y1) for kk in base for (key,ty,y1),(_,_,y2) in zip(base[kk],s2[kk])})
     S.Vb=Vb0;S.m0=m00;W.ys=[None]*len(YS);W.src0=k.src
     for i,s in enumerate(jf.PS): prep_y(i,s)
+    explicit(v[6])
     return W
+def explicit(mu0):
+    """replace the operator by the closed form  h + J - K - U + mu + sum (|p_i><g_i| + h.c.) + b_ij |p_i><p_j|  (eta = 0; the P-P block keeps its value)"""
+    import ex;W=WW;E=ex.local(np.zeros(1),[(2,1.)]);W.EX=E;L0=-9./ex.RG+E.J-E.U;cf=jf.cf
+    if not hasattr(W,'g0'):
+        import gfit_;W.g0=gfit_.g0(W.cb)
+    for i,s in enumerate(jf.PS):
+        r,w,U,G=s.r,s.w,s.U,s.G;rr=np.minimum(r,59.9);lo=np.where(r<59.9,ex.itp(L0+9./ex.RG)(rr)-9./r,-0./r)+mu0;s.UK=lo;Up=ex.itp(E.U)(rr)
+        for l in range(s.L+1):
+            H=.5*(G*w)@G.T+(U*((lo+l*(l+1)/(2*r*r))*w))@U.T
+            if l<=2: H-=jf.kpfe(s.b,l)
+            else: H-=(U*(s.sch[l]*w))@U.T
+            if l<2:
+                P=np.array([U@(w*np.interp(r,cf.rg,p)) for p in cf.pf[l]]);N_=sl.sqrtm(np.linalg.inv(P@P.T)).real;P=N_@P;PP=P@s.b.Cl[l]@P.T
+                fs=[W.g0[a](r) for a in (0,1)] if l==0 else [Up*np.interp(r,cf.rg,cf.pf[1][-1])]
+                g=np.array([U@(w*f) for f in fs]);X=P.T@g;H=H+X+X.T;H=H+P.T@(PP-P@H@P.T)@P
+            s.b.Cl[l]=H
+        s.setfield(FLD.get(s.y))
 def absorbF(xi,tot):
     W=WW
     if np.abs(xi).max()==0: return

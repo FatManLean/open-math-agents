@@ -56,7 +56,7 @@ def newtonF(P,xg,om,lamb,mu,its,lam):
 def saveF(out,v,x,om,lamb,tot,val): pickle.dump(dict(v=v,x=x,om=om,lamb=lamb,xi=tot,et=WW.et0,ys=YS,kn=kn,t=T0,value=val,E=WW.E,ez=WW.ez,nx=WW.nx),open(out,'wb'))
 def runF(q,out,maxt,mus=((3e-6,3),(1e-6,4),(3e-7,60)),its=3):
     mkworld(q['v']);x=q['x'].copy();om=q['om'];tot=np.zeros(WW.ng);t0=time.time()
-    if 'ez' in q or 'sh' in q: absorbF(q['xi'].copy(),tot)
+    if 'ez' in q or 'sh' in q: xi_=np.zeros(WW.ng);xi_[:len(q['xi'])]=q['xi'];absorbF(xi_,tot)
     lam=1e-3;lam1=np.ones(len(jg.WS))/len(jg.WS);sh=0.;i1=WW.nx+1
     def feas():
         with Pool(NP) as P: return [ev_ is None for ev_ in P.map(ev,[(i,np.r_[x,np.zeros(WW.ng)],om,lam1,1e-6,T0,False) for i in range(len(YS))],chunksize=1)]

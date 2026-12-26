@@ -339,3 +339,5 @@ EARLIER n3 numbers without that correction are INVALID.
   retuned outer field makes y=28,20,15.5,5.3 feasible).  C_iQ needs 14 functions r^m e^{-zr} per orbital (W.cb).
 - tau and Omega now in 18 exponentials e^{-z r} (env SM=1, PSI in fy.py; conv.py converts): t_max stays >= -.036 before re-optimisation.  Running: SM=1 fyo.py ws2s.pkl fyo_e.pkl (log fyo_e.txt).
 - certificate geometry: outer field al = S((t-t1)/(t2-t1)) with t=r/y, constants per y-cell (fields may jump in y).
+- *** (Dec 25, 8:38 PM ET) CLOSED FORM reached: fy.py `explicit()` builds C = h+J-K-U-V_eta+mu + sum(|p_i><g_i|+h.c.) + b_ij|p_i><p_j| from pure functions (Slater P, g_2p = U p, g_1s,g_2s = 12 functions r^m e^{-zr} (W.cb), eta Slater shells, tau/Omega 18 exponentials).
+  t_max per distance unchanged (>= -.006 except y=4.4,5.3 from the tau conversion).  Running: SM=1 fyo.py ws7.pkl fyo_f.pkl (log fyo_f.txt).
