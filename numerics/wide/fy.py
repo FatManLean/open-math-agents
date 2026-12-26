@@ -8,7 +8,7 @@ from gwo import *
 import gw,gwo;from fx0 import C3
 sys.argv=_a
 LBIG=int(os.environ.get('LBIG','13'));BUD=(.01,.1);TK=160
-FLD={6.4:(2.533,6.301,.767,.801),7.8:(2.993,6.381,.855,.73),9.5:(4.956,4.732,.857,.434),12.:(5.812,5.419,.894,.794),15.5:(6.941,6.709,.892,.982),20.:(8.417,8.556,.864,1.259),28.:(12.,13.,.85,1.5)}
+FLD={6.4: (2.533, 6.301, 0.767, 0.801), 7.8: (5.329, 3.378, 0.736, 0.69, 9.215, 6.781), 9.5: (5.948, 4.524, 0.766, 0.653, 9.567, 8.0), 12.0: (7.098, 5.466, 0.84, 0.817, 11.471, 8.0), 15.5: (8.442, 7.287, 0.805, 0.897, 14.272, 8.0), 20.0: (7.755, 12.523, 0.886, 1.188, 17.765, 8.552), 28.0: (11.693, 13.158, 0.864, 1.188, 22.219, 8.0)}
 def LYF(y): return 6 if y<.1 else 8 if y<.6 else LBIG if y<5.5 else 12
 class YS_:
     def __init__(s,y,n=6):
@@ -25,20 +25,25 @@ class YS_:
                 else: s.sch[l]=sum((2*a+1)*C3(l,k,a)*2/(k+.5)*r*p*p for a,p in zip(ash,pf) for k in range(abs(l-a),l+a+1,2));H-=(U*(s.sch[l]*w))@U.T
                 C.append(H)
         s.b.Cl=C;s.schT=sum((2*a+1)*1.5*2/(L+.5)/(2*L+1)*r*p*p for a,p in zip(ash,pf))
-        # field
-        s.aa=0*r;al=0*r;dal=0*r
-        if y in FLD:
-            r1,wd,a0,am=FLD[y];u=np.clip((r-r1)/wd,0,1);al=u*u*(3-2*u);dal=6*u*(1-u)/wd;s.aa=1e-4+a0*al**am
-        lo=np.minimum(r,y);hi=np.maximum(r,y);qq=lo/hi;kk=np.arange(TK+1)[:,None];wk=np.exp(kk*np.log(qq))/hi;nr=np.array([r*wk[k]-y*((k/(2*k-1)*wk[k-1] if k else 0)+(k+1)/(2*k+3)*wk[k+1]) for k in range(TK)]);res=(1-al)/2*wk[:TK]-dal/4*nr;s.res=res
-        sq=res**2/(2*np.arange(TK)[:,None]+1);cum=np.cumsum(sq,0);tot=cum[-1]+((1-al)/2/hi)**2*qq**(2*TK)*np.minimum(1/((2*TK+1)*np.maximum(1-qq**2,1e-12)),.5*np.log(1/np.maximum(TK*(1-qq),1e-9)+1));s.el=np.array([np.sqrt((2*l+1)*np.maximum(tot-cum[L-l],0)) for l in s.ls]);bl=np.array([BUD[0]+BUD[1]*l*(l+1)/(2*r*r) for l in s.ls]);s.E=s.el*np.sqrt(bl)*(s.el/np.sqrt(bl)).sum(0)
-        A=(L+1)*(L+2)/(2*r*r);one=1-al;a2=np.minimum(np.clip(one/np.sqrt(8*A),1e-4,None),.99-s.aa);s.g0=(1-s.aa-a2)*A-al**2/np.maximum(8*s.aa,1e-9)*(al>0)-one**2/(8*a2)+s.UK-s.schT
+        s.setfield(FLD.get(y))
         s.V={}
         def V(m):
             ls=[l for l in s.ls if l>=m]
-            if m not in s.V: s.V[m]=(ls,np.array([[sum(jf.ckc(l,k,l2,m)*res[k] for k in range(abs(l-l2),l+l2+1,2)) for l2 in ls] for l in ls]))
+            if m not in s.V: s.V[m]=(ls,np.array([[sum(jf.ckc(l,k,l2,m)*s.res[k] for k in range(abs(l-l2),l+l2+1,2)) for l2 in ls] for l in ls]))
             return s.V[m]
-        s.Vm=V;s.Wb=al**2/np.maximum(8*s.aa,1e-9)*(al>0);s.kinE=[.5*(G*((1-s.aa)*w))@G.T-.5*(G*w)@G.T+(U*((-s.aa*l*(l+1)/(2*r*r)-s.Wb)*w))@U.T for l in s.ls] if y in FLD else None
+        s.Vm=V
         s.ht=np.array([np.interp(r,kn,np.eye(N)[i]) for i in range(N)]);s.hy=np.array([np.interp(y,kn,np.eye(N)[i]) for i in range(N)]);s.D4=s.ht[I_]*s.hy[J_][:,None]-s.ht[J_]*s.hy[I_][:,None];s.extra=0*r
+    def setfield(s,par=None):
+        y,r,L=s.y,s.r,s.L;G,U,w=s.G,s.U,s.w
+        # field
+        s.aa=0*r;al=0*r;dal=0*r
+        if par is not None:
+            r1,wd,a0,am=par[:4];u=np.clip((r-r1)/wd,0,1);al=u*u*(3-2*u);dal=6*u*(1-u)/wd;s.aa=1e-4+a0*al**am
+            if len(par)>4: v_=np.clip((r-par[4])/par[5],0,1);s.aa=s.aa+(.985-a0)*v_*v_*(3-2*v_)
+        lo=np.minimum(r,y);hi=np.maximum(r,y);qq=lo/hi;kk=np.arange(TK+1)[:,None];wk=np.exp(kk*np.log(qq))/hi;nr=np.array([r*wk[k]-y*((k/(2*k-1)*wk[k-1] if k else 0)+(k+1)/(2*k+3)*wk[k+1]) for k in range(TK)]);res=(1-al)/2*wk[:TK]-dal/4*nr;s.res=res
+        sq=res**2/(2*np.arange(TK)[:,None]+1);cum=np.cumsum(sq,0);tot=cum[-1]+((1-al)/2/hi)**2*qq**(2*TK)*np.minimum(1/((2*TK+1)*np.maximum(1-qq**2,1e-12)),.5*np.log(1/np.maximum(TK*(1-qq),1e-9)+1));s.el=np.array([np.sqrt((2*l+1)*np.maximum(tot-cum[L-l],0)) for l in s.ls]);bl=np.array([BUD[0]+BUD[1]*l*(l+1)/(2*r*r) for l in s.ls]);s.E=s.el*np.sqrt(bl)*(s.el/np.sqrt(bl)).sum(0)
+        A=(L+1)*(L+2)/(2*r*r);one=1-al;a2=np.minimum(np.clip(one/np.sqrt(8*A),1e-4,None),.99-s.aa);s.g0=(1-s.aa-a2)*A-al**2/np.maximum(8*s.aa,1e-9)*(al>0)-one**2/(8*a2)+s.UK-s.schT
+        s.V={};s.Wb=al**2/np.maximum(8*s.aa,1e-9)*(al>0);s.kinE=[.5*(G*((1-s.aa)*w))@G.T-.5*(G*w)@G.T+(U*((-s.aa*l*(l+1)/(2*r*r)-s.Wb)*w))@U.T for l in s.ls] if par is not None else None
     def T(s,m,tv,t,Clx=None):
         """matrix on channels l>=m at tau tv, shift t ; returns M, gap"""
         U,w,n=s.U,s.w,s.n;ls,V=s.Vm(m);nl=len(ls);g=s.g0+s.extra+tv-t
