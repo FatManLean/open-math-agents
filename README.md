@@ -335,3 +335,7 @@ EARLIER n3 numbers without that correction are INVALID.
   every exchange term becomes an extra channel function chi_{a,k} with its own kinetic energy (k(k+1)/r^2); tail: K_l <= sum_a 4 pi p_a^2 r^2/(k(k+1)).  No multipole expansion of 1/|x-x'| in two variables needed.
 - fy.py: setfield(par) with 6 parameters (r1,wd,a0,am,r3,w3); tf.py tunes the outer field; tm.py prints t_max per distance.  fyo_c = current run (from fyo_b.pkl.p1).
 - CI: no run is created for pushes after 7:03 PM (commits d70905d, 94934fe).  Z_M.lean (Riccati lemma) waits for its first compile; wip/order is temporarily "Z_M", full order in /home/claude/order.full
+- *** (Dec 25, 8:30 PM ET) Explicit scheme S* started from a WRONG translation before (loader error: mu/shift mixed up).  Correct chain: ldq.py(loadq, env OLDN=1) -> ws1.py -> ws2.py -> ws2.pkl (gwo_a solution in the explicit basis; already t_max >= -.006 for y<5,
+  retuned outer field makes y=28,20,15.5,5.3 feasible).  C_iQ needs 14 functions r^m e^{-zr} per orbital (W.cb).
+- tau and Omega now in 18 exponentials e^{-z r} (env SM=1, PSI in fy.py; conv.py converts): t_max stays >= -.036 before re-optimisation.  Running: SM=1 fyo.py ws2s.pkl fyo_e.pkl (log fyo_e.txt).
+- certificate geometry: outer field al = S((t-t1)/(t2-t1)) with t=r/y, constants per y-cell (fields may jump in y).
