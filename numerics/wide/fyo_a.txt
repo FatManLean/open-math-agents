@@ -12,3 +12,48 @@ shift -0.110 infeasible at 26 of 27
 shift -0.160 infeasible at 26 of 27
 shift -0.210 infeasible at 18 of 27
 shift -0.260 infeasible at 7 of 27
+shift -0.310 infeasible at 1 of 27
+   it 0 val 3.643480 dec/mu 5098480.16 h 0.005 lam 1e+01
+   it 1 val 4.178906 dec/mu 1459493.57 h 0.015 lam 3e+01
+   it 2 val 4.616755 dec/mu 359950.11 h 0.043 lam 9e+01
+   it 3 val 4.925221 dec/mu 11644.45 h 0.122 lam 3e+02
+   it 4 val 4.953698 dec/mu 70.84 h 1.000 lam 5e+01
+   it 5 val 4.955106 dec/mu 345.04 h 1.000 lam 8e+00
+  phase1 shift -0.26576 dm 345.0 lam 1e-03 194s 18:55
+   it 0 val 3.634526 dec/mu 1792630.45 h 0.015 lam 3e-03
+   it 1 val 4.172329 dec/mu 405262.29 h 0.122 lam 9e-03
+   it 2 val 5.161034 dec/mu 2772.71 h 0.122 lam 3e-02
+   it 3 val 5.167440 dec/mu 2387.71 h 0.122 lam 8e-02
+   it 4 val 5.172961 dec/mu 1972.28 h 0.122 lam 2e-01
+   it 5 val 5.177533 dec/mu 1514.53 h 0.122 lam 7e-01
+  phase1 shift -0.21499 dm 1514.5 lam 1e-03 338s 18:57
+   it 0 val 3.657935 dec/mu 2352.02 h 0.122 lam 3e-03
+   it 1 val 3.663435 dec/mu 1815.49 h 0.122 lam 9e-03
+   it 2 val 3.667654 dec/mu 1499.62 h 0.122 lam 3e-02
+   it 3 val 3.671128 dec/mu 1251.02 h 0.122 lam 8e-02
+   it 4 val 3.674024 dec/mu 1019.48 h 0.122 lam 2e-01
+   it 5 val 3.676389 dec/mu 792.68 h 0.350 lam 2e-01
+  phase1 shift -0.21492 dm 792.7 lam 1e-03 485s 19:00
+   it 0 val 3.678268 dec/mu 2630.58 h 0.350 lam 1e-03
+   it 1 val 3.695786 dec/mu 3135.07 h 0.350 lam 1e-03
+   it 2 val 3.717091 dec/mu 4115.57 h 1.000 lam 2e-04
+   it 3 val 3.795937 dec/mu 22788.05 h 1.000 lam 3e-05
+   it 4 val 4.244756 dec/mu 38624.06 h 0.350 lam 3e-05
+   it 5 val 4.512919 dec/mu 50471.44 h 0.350 lam 3e-05
+  phase1 shift -0.17543 dm 50471.4 lam 3e-05 618s 19:02
+   it 0 val 3.678539 dec/mu 68233.68 h 0.350 lam 3e-05
+   it 1 val 4.152548 dec/mu 95816.62 h 0.350 lam 3e-05
+   it 2 val 4.817739 dec/mu 130907.53 h 0.350 lam 3e-05
+   it 3 val 5.715733 dec/mu 80094.35 h 0.122 lam 8e-05
+   it 4 val 5.909934 dec/mu 30348.29 h 0.350 lam 8e-05
+   it 5 val 6.119284 dec/mu 36333.34 h 0.350 lam 8e-05
+  phase1 shift -0.08249 dm 36333.3 lam 8e-05 756s 19:04
+   it 0 val 3.580677 dec/mu 34299.56 h 0.350 lam 8e-05
+   it 1 val 3.815562 dec/mu 29806.73 h 0.350 lam 8e-05
+   it 2 val 4.019149 dec/mu 25579.58 h 0.350 lam 8e-05
+   it 3 val 4.193572 dec/mu 22999.27 h 0.350 lam 8e-05
+   it 4 val 4.350118 dec/mu 21162.21 h 0.350 lam 8e-05
+   it 5 val 4.493878 dec/mu 19709.21 h 0.350 lam 8e-05
+  phase1 shift -0.04535 dm 19709.2 lam 8e-05 889s 19:07
+   it 0 val 3.513478 dec/mu 18471.44 h 0.350 lam 8e-05
+   it 1 val 3.638393 dec/mu 17355.24 h 0.350 lam 8e-05
