@@ -356,3 +356,9 @@ EARLIER n3 numbers without that correction are INVALID.
   Running: fyo.py fyo_h.pkl fyo_i.pkl with the new orbitals.
 - *** (Dec 25, 9:44 PM ET) FINAL SCHEME F now in both programs (fy.py env EXLF=1,CRUF=1 defaults; rx.py defaults): exchange exact only for l=0,1, K_l <= sum (2a+1)C3(l,k,a)(2k+1)/(k(k+1)) p_a^2 for l>=2, new cusp orbitals, distances extended to y=45,80,160,320 (L=4).
   conv2.py re-fits tau (frozen beyond 30).  Running: SM=1 fyo.py fyo_i2.pkl fyo_j.pkl (log fyo_j.txt).
+- *** (Dec 25, 10:05 PM ET) Outer field improved: fieldf() with 8 parameters (r1,wd,a0,am,r3,w3,r4,w4): al switches ON before y and OFF again at r=1.4y..2.6y; tau faded out at large arguments (conv5.py).  All y>=5 (also 45..320) now have slack.  Running: SM=1 fyo.py fyo_i5_.3.pkl fyo_k.pkl (log fyo_k.txt).
+- |m|>=3: scalar bound (m3.py) fails slightly for 4.6<y<15 => take m=3 exact as well (no P, no exchange states), |m|>=4 scalar.
+- Lean drafts pushed, not compiled: Z_M,Z_N,Z_O,Z_P,Z_Q (Z_Q: angular Laplacian of (x0+ix1)^m q(x2)).  CI produced no run since 7:03 PM ET.  live.lean-lang.org opens in the cloud browser but its server never starts there.
+- *** (Dec 25, 10:09 PM ET) CERTIFICATE FORMAT TESTED (cell2.py): Sigma as polynomial of degree (8,4) on cells (t ratio 1.22, y +-5%) satisfies the Riccati inequality with defect <= 1.2e-5/r^2 on the w-block (margin T0=.002; near the nucleus reserve 2e-5/r^2).
+  Exception: the two cells touching t=1, where the tail term has a log singularity.  FIX: for |t-1|<.02 bound the coupling low-high by 2|int K f_A f_H| <= int K (theta |f_A|^2 + |f_H|^2/theta) (no K^2, no log), elsewhere artanh(t).
+- sup bound |Y_lm|^2 <= (2l+1)/4pi: addition theorem via La_p(sum |Y|^2)=0 => constant.  Full explicit family Jx/Yx in Z_S.lean (draft).
