@@ -374,3 +374,5 @@ EARLIER n3 numbers without that correction are INVALID.
   Re-optimisation with exactly these bounds: SM=1 SPHF=1 CRUF=2 MU1=4e-6 fyo.py fyo_l.pkl fyo_m.pkl 40000 (log fyo_m.txt).
   ALL sectors m=0..L are done by the matrix certificate (no scalar bound for |m|>=4).
 - FAST LOCAL MATHLIB: /home/claude/ml/lakefile.lean has debug.byAsSorry=true (proofs skipped => PROVISIONAL checks only); final check needs the real Mathlib (CI or a second full build).  proofwidgets lakefile patched (no npm), js placeholders.  Needed modules: /home/claude/mb/tops.txt without Mathlib.Tactic (3042 modules).
+- *** (Dec 26, 12:23 AM ET) FE program was too PESSIMISTIC by ~.0025 (coarse quadrature of the log-singular penalty near r=y).  Fixed: env ACCQ=1 (product integration).  Now FE and Riccati agree to 1e-4 with the provable bounds (y=2.15 .0027/.0027, 5.3 .0022/.0023, 9.5 .0027/.0027).
+  Restarted: ACCQ=1 SM=1 SPHF=1 CRUF=2 MU1=4e-6 fyo.py fyo_l.pkl fyo_m.pkl 40000.  cz.py (third program, exchange as fields) agrees without field (y<=3.7), still wrong with the outer field (y>=5.3) -> debug.

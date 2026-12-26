@@ -41,19 +41,15 @@ lemma zpd {x : E3} (hx : R < ‖x‖) (α : Fin 3) : pd u α x = 0 := by
   unfold pd; rw [this.fderiv_eq]; simp
 
 /-- kinetic energy -/
-theorem kin_rad : ∫ x, ∑ α, ‖pd u α x‖ ^ 2 = ∫ r in (0 : ℝ)..R, (nq (wD u r) + ad (uR u r)) := by
-  rw [kin_ball cu hR]
-  have e1 : nq (uR u R) = 0 := by
-    unfold nq uR
-    have : ∀ ω : sphere (0 : E3) 1, u (R • ω.1) = 0 := fun ω => zu _ (by rw [norm_smul, sph_norm ω, mul_one, Real.norm_eq_abs, abs_of_pos hR])
-    simp [this]
-  rw [e1, mul_zero, add_zero, ← integral_indicator measurableSet_closedBall]
+theorem kin_rad {a : ℝ → ℝ} (ca : Continuous a) : ∫ x, a ‖x‖ * ∑ α, ‖pd u α x‖ ^ 2 = ∫ r in (0 : ℝ)..R, a r * (nq (pD u r) + ad (uR u r)) := by
+  rw [← kin_ball cu ca hR, ← integral_indicator measurableSet_closedBall]
   refine integral_congr_ae (Eventually.of_forall fun x => ?_)
   by_cases hx : x ∈ closedBall (0 : E3) R
   · rw [indicator_of_mem hx]
   · rw [indicator_of_notMem hx]
     have : R < ‖x‖ := by rw [mem_closedBall_zero_iff] at hx; exact not_le.1 hx
-    exact Finset.sum_eq_zero fun α _ => by rw [zpd cu hR zu this]; simp
+    simp only
+    rw [Finset.sum_eq_zero fun α _ => by rw [zpd cu hR zu this]; simp, mul_zero]
 
 /-- potential energy of a function that is zonal on every sphere -/
 theorem pot_rad {G : E3 → ℝ} {g : ℝ → ℝ → ℝ} (iG : Integrable fun x => G x * ‖u x‖ ^ 2) (hG : ∀ r, 0 < r → ∀ ω : sphere (0 : E3) 1, G (r • ω.1) = g r (ω.1 2)) :
@@ -94,65 +90,34 @@ theorem pair_rad {g Φ : E3 → ℂ} (cg : Continuous g) (cΦ : Continuous Φ) {
 
 /-- **Coulomb energy through its potential, in radial form** -/
 theorem coul_rad {g : E3 → ℂ} (cg : ContDiff ℝ 1 g) {R0 : ℝ} (hR0 : 0 < R0) (zg : ∀ x, R0 ≤ ‖x‖ → g x = 0) {ε : ℝ} (hε : 0 < ε) :
-    ∃ N0 : ℕ, ∀ N ≥ N0, R0 ≤ (N : ℝ) + 1 ∧ (∫ r in (0 : ℝ)..((N : ℝ) + 1), (1 / (4 * Real.pi) * (nq (wD (Ph g) r) + ad (uR (Ph g) r)) - 2 * (ip (wR g r) (wR (Ph g) r)).re)) - ε ≤
+    ∃ N0 : ℕ, ∀ N ≥ N0, R0 ≤ (N : ℝ) + 1 ∧ (∫ r in (0 : ℝ)..((N : ℝ) + 1), (1 / (4 * Real.pi) * (nq (pD (Ph g) r) + ad (uR (Ph g) r)) - 2 * (ip (wR g r) (wR (Ph g) r)).re)) - ε ≤
       -(∫ x, conj (Ph g x) * g x).re := by
   have sg' := zsupp cg hR0 zg
   have cP := Ph_c1 cg sg'
-  obtain ⟨C, n, C0, dec⟩ := Ph_decay cg sg'
   have pp := Real.pi_pos
-  obtain ⟨N1, hN1⟩ := en_le cg sg' (ε := 2 * Real.pi * ε) (by positivity)
-  obtain ⟨N2, hN2⟩ := exists_nat_ge (max R0 (2 * C ^ 2 / ε))
-  refine ⟨max N1 (max N2 n), fun N hN => ?_⟩
+  obtain ⟨N1, hN1⟩ := en_le cg sg' (ε := 4 * Real.pi * ε) (by positivity)
+  obtain ⟨N2, hN2⟩ := exists_nat_ge R0
+  refine ⟨max N1 N2, fun N hN => ?_⟩
   have a1 : N1 ≤ N := (le_max_left _ _).trans hN
-  have a2 : (N2 : ℝ) ≤ N := by exact_mod_cast ((le_max_left _ _).trans (le_max_right _ _)).trans hN
-  have a3 : (n : ℝ) ≤ N := by exact_mod_cast ((le_max_right _ _).trans (le_max_right _ _)).trans hN
+  have a2 : (N2 : ℝ) ≤ N := by exact_mod_cast (le_max_right _ _).trans hN
   set R : ℝ := (N : ℝ) + 1 with hR
-  have R0' : R0 ≤ R := by linarith [le_max_left R0 (2 * C ^ 2 / ε)]
+  have R0' : R0 ≤ R := by linarith
   have Rp : 0 < R := by positivity
   have zg' : ∀ x, R ≤ ‖x‖ → g x = 0 := fun x hx => zg x (R0'.trans hx)
-  have k := kin_ball cP Rp
+  have k := kin_ball cP (a := fun _ => 1) continuous_const Rp
+  simp only [one_mul] at k
   have en := hN1 N a1
   obtain ⟨p1, p2⟩ := pair_rad cg.continuous cP.continuous Rp zg'
   have sym : (∫ x, conj (g x) * Ph g x).re = (∫ x, conj (Ph g x) * g x).re := by
     have : ∫ x, conj (g x) * Ph g x = conj (∫ x, conj (Ph g x) * g x) := by
       rw [← integral_conj]; exact integral_congr_ae (Eventually.of_forall fun x => by simp only [map_mul, Complex.conj_conj]; ring)
     rw [this, Complex.conj_re]
-  -- the boundary term
-  have bd : R * nq (uR (Ph g) R) ≤ 2 * Real.pi * ε := by
-    have : nq (uR (Ph g) R) ≤ 4 * Real.pi * (C * R⁻¹) ^ 2 := by
-      have i1 : Integrable (fun ω : sphere (0 : E3) 1 => ‖uR (Ph g) R ω.1‖ ^ 2) sg := sg_int' (((uR_c1 cP R).continuous).norm.pow 2)
-      have h := integral_mono i1 (sg_const ((C * R⁻¹) ^ 2)) fun ω => by
-        have nr : ‖R • ω.1‖ = R := by rw [norm_smul, sph_norm ω, mul_one, Real.norm_eq_abs, abs_of_pos Rp]
-        have := (dec (R • ω.1) (by rw [nr]; linarith)).1
-        rw [nr] at this
-        exact pow_le_pow_left₀ (norm_nonneg _) this 2
-      rw [integral_const, sg_univ, smul_eq_mul] at h
-      exact h
-    have e : R * (4 * Real.pi * (C * R⁻¹) ^ 2) = 4 * Real.pi * (C ^ 2 / R) := by field_simp
-    have f : C ^ 2 / R ≤ ε / 2 := by
-      rw [div_le_iff₀ Rp]
-      have h1 : 2 * C ^ 2 / ε ≤ R := by linarith [le_max_right R0 (2 * C ^ 2 / ε)]
-      rw [div_le_iff₀ hε] at h1; linarith
-    calc R * nq (uR (Ph g) R) ≤ R * (4 * Real.pi * (C * R⁻¹) ^ 2) := mul_le_mul_of_nonneg_left this Rp.le
-      _ = 4 * Real.pi * (C ^ 2 / R) := e
-      _ ≤ 4 * Real.pi * (ε / 2) := mul_le_mul_of_nonneg_left f (by positivity)
-      _ = 2 * Real.pi * ε := by ring
   refine ⟨R0', ?_⟩
-  have cw : Continuous fun r => nq (wD (Ph g) r) := par_cont (F := fun r x => ‖wD (Ph g) r x‖ ^ 2) ((wD_jc cP).norm.pow 2)
-  have cLa : ∀ p, Continuous fun q : ℝ × E3 => La p (uR (Ph g) q.1) q.2 := fun p => by
-    unfold La Lo
-    simp only [pd_uR cP]
-    have cx : ∀ i : Fin 3, Continuous fun q : ℝ × E3 => ((q.2 i : ℝ) : ℂ) := fun i =>
-      Complex.continuous_ofReal.comp ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.comp continuous_snd)
-    have cp : ∀ i : Fin 3, Continuous fun q : ℝ × E3 => (q.1 : ℂ) * pd (Ph g) i (q.1 • q.2) := fun i =>
-      (Complex.continuous_ofReal.comp continuous_fst).mul ((pd_cont cP i).comp (continuous_fst.smul continuous_snd))
-    exact ((cx _).mul (cp _)).sub ((cx _).mul (cp _))
-  have ca : Continuous fun r => ad (uR (Ph g) r) := par_cont (F := fun r x => ∑ p, ‖La p (uR (Ph g) r) x‖ ^ 2) (continuous_finsetSum _ fun p _ => (cLa p).norm.pow 2)
-  rw [intervalIntegral.integral_sub (((cw.add ca).const_mul _).intervalIntegrable _ _) (p1.const_mul 2), intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_const_mul, k, ← p2, sym]
-  have q : 1 / (4 * Real.pi) * ((∫ x in closedBall (0 : E3) R, ∑ α, ‖pd (Ph g) α x‖ ^ 2) + R * nq (uR (Ph g) R)) ≤ (∫ x, conj (Ph g x) * g x).re + ε := by
+  rw [intervalIntegral.integral_sub (((kd_cont cP).const_mul _).intervalIntegrable _ _) (p1.const_mul 2), intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, ← k, ← p2, sym]
+  have q : 1 / (4 * Real.pi) * (∫ x in closedBall (0 : E3) R, ∑ α, ‖pd (Ph g) α x‖ ^ 2) ≤ (∫ x, conj (Ph g x) * g x).re + ε := by
     rw [one_div, inv_mul_le_iff₀ (by positivity)]
-    nlinarith
+    linarith
   linarith
 
 end HR

@@ -18,7 +18,7 @@ _PC=_psi()
 def PSI(r):
     """basis functions of r for tau and Omega: hats on the knots, or (SM=1) orthonormal combinations of exponentials"""
     r=np.asarray(r,float);return _PC@np.exp(-np.outer(ZT,r)) if SM else np.array([np.interp(r,kn,np.eye(N)[i]) for i in range(N)])
-CRUF=int(os.environ.get('CRUF','1'));EXLF=int(os.environ.get('EXLF','1'))
+ACCQ=int(os.environ.get('ACCQ','0'));CRUF=int(os.environ.get('CRUF','1'));EXLF=int(os.environ.get('EXLF','1'))
 def schf(l,r,ash,pf):
     if CRUF==2: return sum(p*p*(1/6. if a==0 else (.9 if l==2 else .5)) for a,p in zip(ash,pf))
     return sum((2*a+1)*C3(l,k,a)*(2/(k+.5)*r*p*p if not CRUF else (2*k+1)/(k*(k+1.))*p*p) for a,p in zip(ash,pf) for k in range(abs(l-a),l+a+1,2))
@@ -60,9 +60,17 @@ class YS_:
         if par is not None:
             al,dal,s.aa=fieldf(r,par)
         lo=np.minimum(r,y);hi=np.maximum(r,y);qq=lo/hi;kk=np.arange(TK+1)[:,None];wk=np.exp(kk*np.log(qq))/hi;nr=np.array([r*wk[k]-y*((k/(2*k-1)*wk[k-1] if k else 0)+(k+1)/(2*k+3)*wk[k+1]) for k in range(TK)]);res=(1-al)/2*wk[:TK]-dal/4*nr;s.res=res
-        sq=res**2/(2*np.arange(TK)[:,None]+1);cum=np.cumsum(sq,0);tot=cum[-1]+((1-al)/2/hi)**2*qq**(2*TK)*np.minimum(1/((2*TK+1)*np.maximum(1-qq**2,1e-12)),.5*np.log(1/np.maximum(TK*(1-qq),1e-9)+1));s.el=np.array([np.sqrt((2*l+1)*np.maximum(tot-cum[L-l],0)) for l in s.ls]);bl=np.array([BUD[0]+BUD[1]*l*(l+1)/(2*r*r) for l in s.ls]);s.E=s.el*np.sqrt(bl)*(s.el/np.sqrt(bl)).sum(0)
+        s.par=par;s.el,s.E=s.pen(r,al,dal)
+        if ACCQ:                       # product integration of the (logarithmically singular) penalty
+            if not hasattr(s,'fine'): s.fine=fineU(s)
+            rf,wf=s.fine[0],s.fine[1];alf,dalf=(fieldf(rf,par)[:2] if par is not None else (0*rf,0*rf));Ef=s.pen(rf,alf,dalf)[1];Ee=np.zeros_like(s.E)
+            for e,(a_,b_,T_) in enumerate(s.FT): q=slice(16*e,16*e+16);Ee[:,a_:b_]=(Ef[:,q]*wf[q])@T_/w[a_:b_]
+            s.E=np.maximum(Ee,0.)
         A=(L+1)*(L+2)/(2*r*r);one=1-al;a2=np.minimum(np.clip(one/np.sqrt((2 if SPHF else 8)*A),1e-4,None),.99-s.aa);tl_=one**2/(8*a2) if not SPHF else np.minimum(one**2/(2*a2)+one/r,one/(2*np.maximum(np.abs(r-y),1e-12))-a2*A)+np.abs(dal)/4;s.g0=(1-s.aa-a2)*A-al**2/np.maximum(8*s.aa,1e-9)*(al>0)-tl_+s.UK-s.schT
         s.V={};s.Wb=al**2/np.maximum(8*s.aa,1e-9)*(al>0);s.kinE=[.5*(G*((1-s.aa)*w))@G.T-.5*(G*w)@G.T+(U*((-s.aa*l*(l+1)/(2*r*r)-s.Wb)*w))@U.T for l in s.ls] if par is not None else None
+    def pen(s,r,al,dal):
+        y,L=s.y,s.L;lo=np.minimum(r,y);hi=np.maximum(r,y);qq=lo/hi;kk=np.arange(TK+1)[:,None];wk=np.exp(kk*np.log(qq))/hi;nr=np.array([r*wk[k]-y*((k/(2*k-1)*wk[k-1] if k else 0)+(k+1)/(2*k+3)*wk[k+1]) for k in range(TK)]);res=(1-al)/2*wk[:TK]-dal/4*nr
+        sq=res**2/(2*np.arange(TK)[:,None]+1);cum=np.cumsum(sq,0);tot=cum[-1]+((1-al)/2/hi)**2*qq**(2*TK)*np.minimum(1/((2*TK+1)*np.maximum(1-qq**2,1e-12)),.5*np.log(1/np.maximum(TK*(1-qq),1e-9)+1));el=np.array([np.sqrt((2*l+1)*np.maximum(tot-cum[L-l],0)) for l in s.ls]);bl=np.array([BUD[0]+BUD[1]*l*(l+1)/(2*r*r) for l in s.ls]);return el,el*np.sqrt(bl)*(el/np.sqrt(bl)).sum(0)
     def T(s,m,tv,t,Clx=None):
         """matrix on channels l>=m at tau tv, shift t ; returns M, gap"""
         U,w,n=s.U,s.w,s.n;ls,V=s.Vm(m);nl=len(ls);g=s.g0+s.extra+tv-t
@@ -102,9 +110,9 @@ def fineU(s):
     r=s.r.copy();r[0]=0.;U=s.U;br=np.r_[0,np.where(np.diff(r)<=1e-13*r[1:])[0]+1,len(r)]
     if len(br)==2: raise ValueError('elements')
     X,Wg=np.polynomial.legendre.leggauss(16);V=np.polynomial.legendre.legvander(X,15);iV=np.linalg.inv(V);I=np.array([(lambda p:p(X)-p(-1.))(np.polynomial.legendre.Legendre.basis(n_).integ()) for n_ in range(16)]).T@iV      # I[x,node] = int_-1^x
-    rf=[];wf=[];Uf=[];Cs=[]
+    rf=[];wf=[];Uf=[];Cs=[];s.FT=[]
     for a,b in zip(br[:-1],br[1:]):
-        x=r[a:b];c=(x[0]+x[-1])/2;h=(x[-1]-x[0])/2;z=(x-c)/h;Vn=np.polynomial.legendre.legvander(z,len(z)-1);T_=np.polynomial.legendre.legvander(X,len(z)-1)@np.linalg.inv(Vn);rf.append(c+h*X);wf.append(h*Wg);Uf.append(U[:,a:b]@T_.T);Cs.append(h*I)
+        x=r[a:b];c=(x[0]+x[-1])/2;h=(x[-1]-x[0])/2;z=(x-c)/h;Vn=np.polynomial.legendre.legvander(z,len(z)-1);T_=np.polynomial.legendre.legvander(X,len(z)-1)@np.linalg.inv(Vn);s.FT.append((a,b,T_));rf.append(c+h*X);wf.append(h*Wg);Uf.append(U[:,a:b]@T_.T);Cs.append(h*I)
     return np.concatenate(rf),np.concatenate(wf),np.concatenate(Uf,1),Cs
 def kacc(s,l,orb):
     """exact exchange matrix with exact radial integrals"""
