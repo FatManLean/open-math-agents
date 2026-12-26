@@ -1,5 +1,6 @@
 name: lean-check-hartree-fock
 on:
+  workflow_dispatch:
   push:
     branches: [lean-check-hartree-fock]
 permissions:
