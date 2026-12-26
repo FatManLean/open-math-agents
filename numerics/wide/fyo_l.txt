@@ -30,3 +30,12 @@ mu 3e-07 rd 0 cost 0.01976 D 0.0490 value +0.00472 lam 4e-06 1592s 22:59 {(0, 1)
    it 0 t+ -0.00000 val -0.010641 dec/mu 1430.18 h 0.122 lam 1e-05
    it 1 t+ -0.00000 val -0.010591 dec/mu 881.46 h 0.122 lam 3e-05
    it 2 t+ -0.00000 val -0.010561 dec/mu 590.50 h 0.350 lam 3e-05
+mu 3e-07 rd 1 cost 0.01979 D 0.0488 value +0.00493 lam 3e-05 1825s 23:03 
+   it 0 t+ -0.00000 val -0.010505 dec/mu 317.08 h 0.350 lam 3e-05
+   it 1 t+ -0.00000 val -0.010477 dec/mu 137.61 h 1.000 lam 6e-06
+   it 2 t+ -0.00000 val -0.010453 dec/mu 44.73 h 1.000 lam 1e-06
+mu 3e-07 rd 2 cost 0.01983 D 0.0486 value +0.00507 lam 1e-06 2044s 23:06 
+   it 0 t+ -0.00000 val -0.010431 dec/mu 208.02 h 0.350 lam 1e-06
+   it 1 t+ -0.00000 val -0.010412 dec/mu 91.94 h 1.000 lam 2e-07
+   it 2 t+ -0.00000 val -0.010394 dec/mu 110.98 h 1.000 lam 3e-08
+mu 3e-07 rd 3 cost 0.01985 D 0.0485 value +0.00513 lam 3e-08 2273s 23:10 

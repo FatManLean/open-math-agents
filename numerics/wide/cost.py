@@ -94,7 +94,7 @@ class SRC:
 def ecost(a):
     dat,v,i,dirs,shift=a;D=pickle.load(open(dat,'rb'));T=CT(D);S=SRC(T,v);y=YS[i];src=S.sources(y,dirs);tot=0;ok=True;pm=[]
     for m in (0,1,2):
-        r_=ric(T,y,LYF(y),m,shift,D["FLD"].get(y),src=src(m),nst=2400,R=45. if y>14 else None)
+        r_=ric(T,y,LYF(y),m,shift,D["FLD"].get(y),src=src(m),nst=2400 if y<14 else 9000)
         if not r_[0]: ok=False;pm.append(None);continue
         c=float(np.array(S.w)@r_[1]) if len(S.w) else 0.;pm.append(c);tot+=c
     return y,ok,tot*y*y,pm

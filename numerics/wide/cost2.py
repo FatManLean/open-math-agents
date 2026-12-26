@@ -1,7 +1,7 @@
 from cost import *
 import sys
 dat=sys.argv[1];z,w=leggauss(8);dirs=[((np.sqrt(1-a*a),0.,a),2*np.pi*b) for a,b in zip(z,w)];v=np.zeros((3,2));v[2,0]=1;r=pickle.load(open('cmpc.pkl','rb'));tot=0
-for i in range(27):
+for i in range(len(YS)):
     a=ecost((dat,v,i,dirs,.002));tot+=a[2]*r['YL'][i];print('y %.3f'%a[0],a[1],'independent %.6f'%a[2],'FE %.6f'%r['cz'][i],flush=True)
 print('total independent',tot)
 D=pickle.load(open(dat,'rb'));T=CT(D);q=lambda a,b:(a*b*WG).sum();s1,s2,p=T.P

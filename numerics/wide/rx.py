@@ -10,7 +10,7 @@ class CT:
     def __init__(s,D):
         s.D=D;s1,s2,p=sto.orb(RG);s.P=[s1,s2,p];q=lambda a,b:(a*b*WG).sum();s.J=2*Y(0,s1**2)+2*Y(0,s2**2)+6*Y(0,p**2);s.U=Y(0,p**2)+.4*Y(2,p**2);s.Ve=0
         for c,(n,z) in zip(D['et'],D['ez']): f=RG**n*np.exp(-2*z*RG);s.Ve=s.Ve+c*Y(0,f/(f*WG).sum())
-        s.pot=itp((-9./RG+s.J-s.U-s.Ve+D['mu'])*RG)               # r * local potential
+        _l=itp((-9./RG+s.J-s.U-s.Ve)*RG);s.pot=lambda r:_l(np.minimum(r,59.9))+D['mu']*r               # r * local potential (Coulomb tail beyond 60)
         s.gf=[(lambda r,c=c:sum(ci*r**m*np.exp(-z*r) for ci,(m,z) in zip(c,D['cb']))) for c in D['g']];Ui=itp(s.U);s.gf.append(lambda r:Ui(r)*s.orb(r)[2])
         # C on P without b, by quadrature
         c1,c2,cp=sto.coeffs();S=[[(a,n,z) for a,(n,z) in zip(c,B)] for c,B in ((c1,sto.SB),(c2,sto.SB),(cp,sto.PB))];F=[sto_(t) for t in S];v=[f[0](RG) for f in F];dv=[f[1](RG) for f in F];n1=np.sqrt(q(v[0],v[0]));al=q(v[0],v[1])/n1**2;n2=np.sqrt(q(v[1]-al*v[0],v[1]-al*v[0]));n3=np.sqrt(q(v[2],v[2]));dp=[dv[0]/n1,(dv[1]-al*dv[0])/n2,dv[2]/n3];s.dp=dp
@@ -31,11 +31,11 @@ def field(par,r):
     return a,al,dal
 def ric(T,y,L,m=0,shift=0.,par=None,nst=2400,EXL=1,TK=160,R=None,r0=2e-5,src=None,tail=1.,vs=1.,ls_=None):
     """True if the Riccati solution stays finite down to r0.  returns ok, cost list"""
-    Rm=R or max(45.,min(2.2*y+20,59.));h=(np.log(Rm)-np.log(r0))/nst;of=((np.log(Rm)-np.log(y))/h)%1.;tg=np.log(Rm)-h*(np.arange(nst+1)+of-.25);tg=tg[np.exp(tg)<59.9];nst=len(tg)-1;rf=np.exp(np.r_[tg,(tg[1:]+tg[:-1])/2]);ls=ls_ or list(range(m,L+1));nc=len(ls);po=T.orb(rf);pot=T.pot(rf)/rf;tau=T.tau(rf,y);aa,al,dal=field(par,rf)
+    Rm=R or max(45.,2.2*y+20);h=(np.log(Rm)-np.log(r0))/nst;of=((np.log(Rm)-np.log(y))/h)%1.;tg=np.log(Rm)-h*(np.arange(nst+1)+of-.25);nst=len(tg)-1;rf=np.exp(np.r_[tg,(tg[1:]+tg[:-1])/2]);ls=ls_ or list(range(m,L+1));nc=len(ls);po=T.orb(rf);pot=T.pot(rf)/rf;tau=T.tau(rf,y);aa,al,dal=field(par,rf)
     lo=np.minimum(rf,y);hi=np.maximum(rf,y);qq=lo/hi;k_=np.arange(TK+1)[:,None];wk=np.exp(k_*np.log(qq))/hi;nr=np.array([rf*wk[k]-y*((k/(2*k-1)*wk[k-1] if k else 0)+(k+1)/(2*k+3)*wk[k+1]) for k in range(TK)]);res=((1-al)/2*wk[:TK]-dal/4*nr)*vs;sq=res**2/(2*np.arange(TK)[:,None]+1);cum=np.cumsum(sq,0);tot=cum[-1]+((1-al)/2/hi)**2*qq**(2*TK)*np.minimum(1/((2*TK+1)*np.maximum(1-qq**2,1e-12)),.5*np.log(1/np.maximum(TK*(1-qq),1e-9)+1))
     pa=[(0,po[0]),(0,po[1]),(1,po[2])];A=(L+1)*(L+2)/(2*rf**2);Wb=al**2/(8*aa)*(al>0);one=1-al;a2=np.minimum(np.clip(one/np.sqrt(8*A),1e-4,None),.99-aa);gap=(1-aa-a2)*A+pot+tau-(sum((2*a+1)*1.5*2/(L+.5)/(2*L+1)*rf*p**2 for a,p in pa) if CRU==0 else sum((p**2/((L+1)*(L+2)) if a==0 else 3*p**2/(L*(L+1.))) for a,p in pa))-Wb-one**2/(8*a2)-shift
     if tail==0: gap=np.maximum(gap,1.)
-    if gap.min()<=1e-3: return False,None
+    if gap.min()<=1e-5: return False,None
     el=np.array([np.sqrt((2*l+1)*np.maximum(tot-cum[L-l],0)) for l in range(L+1)])*tail;bl=np.array([.01+.1*l*(l+1)/(2*rf**2) for l in range(L+1)]);SS=(el/np.sqrt(bl)).sum(0);ML=np.zeros((len(rf),nc,nc))
     for i,l in enumerate(ls):
         ML[:,i,i]=pot+tau-shift+(1-aa)*l*(l+1)/(2*rf**2)-Wb-el[l]*np.sqrt(bl[l])*SS/gap-(0 if l<=EXL else sum(CR(l,k,a)*(rf*p**2*2/(k+.5) if CRU==0 else p**2*(2*k+1)/(k*(k+1))) for a,p in pa for k in range(abs(l-a),l+a+1,2)))
