@@ -4,7 +4,7 @@ from rl3 import ckc
 from multiprocessing import Pool
 import os,richfe
 TAG=os.environ.get('TAG','c');NP=int(os.environ.get('NP','2'))
-YS=np.array([.012,.025,.045,.08,.13,.2,.3,.42,.56,.72,.9,1.12,1.4,1.75,2.15,2.6,3.1,3.7,4.4,5.3,6.4,7.8,9.5,12.,15.5,20.,28.])
+YS=np.array([.012,.025,.045,.08,.13,.2,.3,.42,.56,.72,.9,1.12,1.4,1.75,2.15,2.6,3.1,3.7,4.4,5.3,6.4,7.8,9.5,12.,15.5,20.,28.,45.,80.,160.,320.])
 LMX_=int(os.environ.get('LMAX','9'))
 def LY(y): return min(LMX_,LY0(y))
 def LY0(y): return 2 if y<.25 else 3 if y<.35 else 4 if y<2.7 else int(os.environ.get('LB','4'))

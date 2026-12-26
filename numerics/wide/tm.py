@@ -11,4 +11,4 @@ def tmax(i,x,m=0):
         lo,hi=(t,hi) if ok else (lo,t)
     g=s.g0+s.extra+tv;j=np.argmin(g);return lo,g[j],s.r[j]
 if __name__=='__main__':
-    for i in range(27): a=tmax(i,x);print('y %.3f L %d t_max %+.4f  gap min %+.4f at r %.2f'%(YS[i],jf.PS[i].L,*a),'m1 %+.4f'%tmax(i,x,1)[0],flush=True)
+    for i in range(int(os.environ.get("I0","0")),len(YS)): a=tmax(i,x);print('y %.3f L %d t_max %+.4f  gap min %+.4f at r %.2f'%(YS[i],jf.PS[i].L,*a),'m1 %+.4f'%tmax(i,x,1)[0],flush=True)

@@ -8,8 +8,8 @@ from gwo import *
 import gw,gwo;from fx0 import C3
 sys.argv=_a
 LBIG=int(os.environ.get('LBIG','13'));BUD=(.01,.1);TK=160
-FLD={6.4: (2.633, 5.613, 0.734, 0.611, 11.285, 15.32), 7.8: (5.329, 3.378, 0.736, 0.69, 9.215, 6.781), 9.5: (5.948, 4.524, 0.766, 0.653, 9.567, 8.0), 12.0: (7.098, 5.466, 0.84, 0.817, 11.471, 8.0), 15.5: (5.993, 8.723, 0.876, 0.897, 11.963, 5.945), 20.0: (6.025, 12.409, 0.889, 1.116, 20.317, 12.727), 28.0: (4.829, 17.54, 0.885, 1.276, 26.271, 11.168), 5.3: (3.646, 2.481, 0.733, 0.774, 4.846, 15.405)}
-def LYF(y): return 6 if y<.1 else 8 if y<.6 else LBIG if y<5.5 else 12
+FLD={6.4: (2.633, 5.613, 0.734, 0.611, 11.285, 15.32), 7.8: (5.329, 3.378, 0.736, 0.69, 9.215, 6.781), 9.5: (5.948, 4.524, 0.766, 0.653, 9.567, 8.0), 12.0: (7.098, 5.466, 0.84, 0.817, 11.471, 8.0), 15.5: (5.993, 8.723, 0.876, 0.897, 11.963, 5.945), 20.0: (6.025, 12.409, 0.889, 1.116, 20.317, 12.727), 28.0: (4.829, 17.54, 0.885, 1.276, 26.271, 11.168), 5.3: (3.646, 2.481, 0.733, 0.774, 4.846, 15.405), 45.0: (4.829, 17.54, 0.885, 1.276, 26.271, 11.168), 80.0: (4.829, 17.54, 0.885, 1.276, 26.271, 11.168), 160.0: (4.829, 17.54, 0.885, 1.276, 26.271, 11.168), 320.0: (4.829, 17.54, 0.885, 1.276, 26.271, 11.168)}
+def LYF(y): return 6 if y<.1 else 8 if y<.6 else LBIG if y<5.5 else 12 if y<40 else 4
 SM=int(os.environ.get('SM','0'));ZT=np.array([0,1/32,1/16,1/8,1/4,1/2,3/4,1,1.5,2,3,4,6,8,12,16,24,32.])
 def _psi():
     g=np.geomspace(.004,120,3000);w_=np.gradient(np.log(g))*1.;F=np.exp(-np.outer(ZT,g));e,u=np.linalg.eigh((F*w_)@F.T);k=u/np.sqrt(np.maximum(e,1e-13*e.max()));return k.T[::-1]
@@ -17,6 +17,8 @@ _PC=_psi()
 def PSI(r):
     """basis functions of r for tau and Omega: hats on the knots, or (SM=1) orthonormal combinations of exponentials"""
     r=np.asarray(r,float);return _PC@np.exp(-np.outer(ZT,r)) if SM else np.array([np.interp(r,kn,np.eye(N)[i]) for i in range(N)])
+CRUF=int(os.environ.get('CRUF','1'));EXLF=int(os.environ.get('EXLF','1'))
+def schf(l,r,ash,pf): return sum((2*a+1)*C3(l,k,a)*(2/(k+.5)*r*p*p if not CRUF else (2*k+1)/(k*(k+1.))*p*p) for a,p in zip(ash,pf) for k in range(abs(l-a),l+a+1,2))
 class YS_:
     def __init__(s,y,n=6):
         cf=jf.cf;s.y=y;b=s.b=cf.basis(y,n=n);r=s.r=b.Q.r;w=s.w=b.Q.w;U=s.U=b.FU;G=s.G=b.FG;s.UR=b.UR.copy();L=s.L=LYF(y);s.nk=0;s.k=b.ak[0];s.n=len(U);s.ls=list(range(L+1));s.nc=L+1;s.nz=0
@@ -29,9 +31,9 @@ class YS_:
             else:
                 H=.5*(G*w)@G.T+(U*((s.UK+l*(l+1)/(2*r*r))*w))@U.T
                 if l==2: H-=jf.kpfe(b,2)
-                else: s.sch[l]=sum((2*a+1)*C3(l,k,a)*2/(k+.5)*r*p*p for a,p in zip(ash,pf) for k in range(abs(l-a),l+a+1,2));H-=(U*(s.sch[l]*w))@U.T
+                else: s.sch[l]=schf(l,r,ash,pf);H-=(U*(s.sch[l]*w))@U.T
                 C.append(H)
-        s.b.Cl=C;s.schT=sum((2*a+1)*1.5*2/(L+.5)/(2*L+1)*r*p*p for a,p in zip(ash,pf))
+        s.b.Cl=C;s.schT=sum((2*a+1)*1.5*2/(L+.5)/(2*L+1)*r*p*p for a,p in zip(ash,pf)) if not CRUF else sum((p*p/((L+1)*(L+2)) if a==0 else 3*p*p/(L*(L+1.))) for a,p in zip(ash,pf))
         s.setfield(FLD.get(y))
         s.V={}
         def V(m):
@@ -115,8 +117,8 @@ def explicit(mu0):
         r,w,U,G=s.r,s.w,s.U,s.G;rr=np.minimum(r,59.9);lo=np.where(r<59.9,ex.itp(L0+9./ex.RG)(rr)-9./r,-0./r)+mu0;s.UK=lo;Up=ex.itp(E.U)(rr)
         for l in range(s.L+1):
             H=.5*(G*w)@G.T+(U*((lo+l*(l+1)/(2*r*r))*w))@U.T
-            if l<=2: H-=kacc(s,l,ex.sto.orb)
-            else: H-=(U*(s.sch[l]*w))@U.T
+            if l<=EXLF: H-=kacc(s,l,ex.sto.orb)
+            else: s.sch[l]=schf(l,r,[0,0,1],ex.sto.orb(rr));H-=(U*(s.sch[l]*w))@U.T
             if l<2:
                 P=np.array([U@(w*np.interp(r,cf.rg,p)) for p in cf.pf[l]]);N_=sl.sqrtm(np.linalg.inv(P@P.T)).real;P=N_@P;PP=PP_[17][l]
                 fs=[W.g0[a](r) for a in (0,1)] if l==0 else [Up*np.interp(r,cf.rg,cf.pf[1][-1])]

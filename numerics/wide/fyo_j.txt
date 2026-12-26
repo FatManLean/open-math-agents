@@ -1,0 +1,12 @@
+shift -0.010 infeasible at 14 of 31
+shift -0.020 infeasible at 9 of 31
+shift -0.030 infeasible at 5 of 31
+shift -0.040 infeasible at 4 of 31
+shift -0.050 infeasible at 4 of 31
+shift -0.060 infeasible at 4 of 31
+shift -0.070 infeasible at 4 of 31
+shift -0.080 infeasible at 4 of 31
+shift -0.090 infeasible at 4 of 31
+shift -0.100 infeasible at 4 of 31
+shift -0.110 infeasible at 2 of 31
+shift -0.160 infeasible at 1 of 31

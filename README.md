@@ -351,3 +351,8 @@ EARLIER n3 numbers without that correction are INVALID.
 - *** (Dec 25, 9:18 PM ET) Phase 1 of the closed-form scheme DONE: T_y >= .002 at all 27 distances (fyo_h.pkl, SM=1, L=13/12, crude tail, exact K for l<=2).  Phase 2 (cost) running, first value -.022, rising.
 - Regions still to be covered analytically: y<~1e-3 (Hardy: |V_y-V_0| <= 4 y * kinetic, one y-independent certificate), y>300 or drop slow exponentials (z>=1/8) and one certificate for large y.
 - Z_O.lean: Legendre polynomials (rec, ode, orth, nrm, M_eq = multipole integrals), draft, not compiled.
+- *** (Dec 25, 9:37 PM ET) VALUE POSITIVE in the closed-form scheme: fyo_h_final.pkl +.0076 (T0=.002).  SECOND PROGRAM cost.py/cost2.py (sources from their 3D definition, Riccati) gives total cost .02036 against .01987 (FE) => value +.0067; gap0 (.074258) and D/2 (.047175) agree to 6 digits.
+  Differences: (a) y<.13: cost larger in the 2nd program because the old 1s orbital had no nuclear cusp (residual r^0 term) -> FIXED: new SB=[(1,11),(2,2.25),(2,3.5),(2,9),(2,10)] with exact cusp condition; (b) y>=20: RK4 unstable for R=59 (use R=45).
+  Running: fyo.py fyo_h.pkl fyo_i.pkl with the new orbitals.
+- *** (Dec 25, 9:47 PM ET) FINAL SCHEME F now in both programs (fy.py env EXLF=1,CRUF=1 defaults; rx.py defaults): exchange exact only for l=0,1, K_l <= sum (2a+1)C3(l,k,a)(2k+1)/(k(k+1)) p_a^2 for l>=2, new cusp orbitals, distances extended to y=45,80,160,320 (L=4).
+  conv2.py re-fits tau (frozen beyond 30).  Running: SM=1 fyo.py fyo_i2.pkl fyo_j.pkl (log fyo_j.txt).
