@@ -33,7 +33,7 @@ def ric(T,y,L,m=0,shift=0.,par=None,nst=2400,EXL=1,TK=160,R=None,r0=2e-5,src=Non
     """True if the Riccati solution stays finite down to r0.  returns ok, cost list"""
     Rm=R or max(45.,2.2*y+20);h=(np.log(Rm)-np.log(r0))/nst;of=((np.log(Rm)-np.log(y))/h)%1.;tg=np.log(Rm)-h*(np.arange(nst+1)+of-.25);nst=len(tg)-1;rf=np.exp(np.r_[tg,(tg[1:]+tg[:-1])/2]);ls=ls_ or list(range(m,L+1));nc=len(ls);po=T.orb(rf);pot=T.pot(rf)/rf;tau=T.tau(rf,y);aa,al,dal=field(par,rf)
     lo=np.minimum(rf,y);hi=np.maximum(rf,y);qq=lo/hi;k_=np.arange(TK+1)[:,None];wk=np.exp(k_*np.log(qq))/hi;nr=np.array([rf*wk[k]-y*((k/(2*k-1)*wk[k-1] if k else 0)+(k+1)/(2*k+3)*wk[k+1]) for k in range(TK)]);res=((1-al)/2*wk[:TK]-dal/4*nr)*vs;sq=res**2/(2*np.arange(TK)[:,None]+1);cum=np.cumsum(sq,0);tot=cum[-1]+((1-al)/2/hi)**2*qq**(2*TK)*np.minimum(1/((2*TK+1)*np.maximum(1-qq**2,1e-12)),.5*np.log(1/np.maximum(TK*(1-qq),1e-9)+1))
-    pa=[(0,po[0]),(0,po[1]),(1,po[2])];A=(L+1)*(L+2)/(2*rf**2);Wb=al**2/(8*aa)*(al>0);one=1-al;a2=np.minimum(np.clip(one/np.sqrt(8*A),1e-4,None),.99-aa);gap=(1-aa-a2)*A+pot+tau-(sum((2*a+1)*1.5*2/(L+.5)/(2*L+1)*rf*p**2 for a,p in pa) if CRU==0 else sum((p**2/((L+1)*(L+2)) if a==0 else 3*p**2/(L*(L+1.))) for a,p in pa))-Wb-one**2/(8*a2)-shift
+    pa=[(0,po[0]),(0,po[1]),(1,po[2])];A=(L+1)*(L+2)/(2*rf**2);Wb=al**2/(8*aa)*(al>0);one=1-al;a2=np.minimum(np.clip(one/np.sqrt((8 if not SPH else 2)*A),1e-4,None),.99-aa);gap=(1-aa-a2)*A+pot+tau-(sum((2*a+1)*1.5*2/(L+.5)/(2*L+1)*rf*p**2 for a,p in pa) if CRU==0 else sum((p**2/((L+1)*(L+2)) if a==0 else 3*p**2/(L*(L+1.))) for a,p in pa))-Wb-(one**2/(8*a2) if not SPH else np.minimum(one**2/(2*a2)+one/rf,one/(2*np.maximum(np.abs(rf-y),1e-12))-a2*A)+np.abs(dal)/4)-shift
     if tail==0: gap=np.maximum(gap,1.)
     if gap.min()<=1e-5: return False,None
     el=np.array([np.sqrt((2*l+1)*np.maximum(tot-cum[L-l],0)) for l in range(L+1)])*tail;bl=np.array([.01+.1*l*(l+1)/(2*rf**2) for l in range(L+1)]);SS=(el/np.sqrt(bl)).sum(0);ML=np.zeros((len(rf),nc,nc))
@@ -61,7 +61,7 @@ def ric(T,y,L,m=0,shift=0.,par=None,nst=2400,EXL=1,TK=160,R=None,r0=2e-5,src=Non
         g=(t,nst+1+t,t+1);k1=[rf[g[0]]*u for u in rhs(X,sg,g[0])];k2=[rf[g[1]]*u for u in rhs(X+h/2*k1[0],sg+h/2*k1[1],g[1])];k3=[rf[g[1]]*u for u in rhs(X+h/2*k2[0],sg+h/2*k2[1],g[1])];k4=[rf[g[2]]*u for u in rhs(X+h*k3[0],sg+h*k3[1],g[2])];X=X+h/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);sg=sg+h/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);e=e+h/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2])
         if not np.isfinite(X).all() or np.abs(X[:nc,:nc]).max()*rf[t+1]>1e4: return False,rf[t+1]
     return True,-e
-CRU=1
+CRU=1;SPH=0
 def CR(l,k,a): return (2*a+1)*C3f(l,k,a)
 def tmax(T,y,L,m=0,par=None,lo=-.05,hi=.05,it=8,**k):
     if not ric(T,y,L,m,lo,par,**k)[0]: return -9.

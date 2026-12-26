@@ -367,3 +367,5 @@ EARLIER n3 numbers without that correction are INVALID.
   Alternative: generate Sigma by an elaborator and store literals (~85 kB per cell-sector).
 - fyo_l.pkl = current solution of the final scheme F (value +.0049 with T0=.002 at 31 distances, one program); second check (cost.py) still to do for it.
 - *** (Dec 25, 11:17 PM ET) SCHEME F CONFIRMED BY THE SECOND PROGRAM: fyo_l.pkl/datl.pkl: gap0 .073505, D/2 .048518 (both), cost FE .01985, independent .01899 => value +.0051 (FE), +.0060 (independent), with T0=.002 kept in reserve; T_y >= .002 for m=0,1,2,3 at all 31 distances (big.py).
+- *** (Dec 25, 11:23 PM ET) TAIL SIMPLIFIED (rx.SPH=1, t43.py): no 3D field for the high part.  For every sphere radius r: 1/2 int K|f|^2 <= min( nq f/(2|r-s|), a/2 ad f/r^2 + (1/(2a)+1/r) nq f ), K=1/|r w - s e|.
+  Proof: field grad_S d, d=|r w-s e|: |grad_S d|<=r, Lap_S d >= r^2 K - 2r.  With L+2 (15 resp. 14 channels) t_max >= .0025 at all distances.  => everything about the tail is POINTWISE in r (no u_H in H1 needed).
