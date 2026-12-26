@@ -330,3 +330,8 @@ EARLIER n3 numbers without that correction are INVALID.
   defect polynomial must be small (Gershgorin) -> ~600 cells.
 - Explicit scheme running: fy.py (scheme S*, Slater orbitals sto.py, eta/chi Slater functions), optimiser fyo.py -> fyo_a.pkl/.txt.
 - Lean simplification ideas: |m|>=2 crude scalar bound; y>30: V_y/2 constant on r<25 (no channels); small L with explicit harmonics if the margin allows.
+- (Dec 25, 8:05 PM ET) Tried: P exact / Q purely radial field (qr.py): FAILS (t_max -.11 at y=2.15).  Provable local Schur bound for K_P (wc.py): far too large (LP bound uses orthogonality to P).
+- *** EXCHANGE IDEA FOR LEAN (Dec 25, 8:05 PM ET): -D(p_a u,p_a u) = inf_Phi [ (1/4pi) int|grad Phi|^2 - 2 int p_a u Phi ]  =>  T_y >= 0 follows from a purely LOCAL form in the vector (u,Phi_1s,Phi_2s,Phi_2p[3]) :
+  every exchange term becomes an extra channel function chi_{a,k} with its own kinetic energy (k(k+1)/r^2); tail: K_l <= sum_a 4 pi p_a^2 r^2/(k(k+1)).  No multipole expansion of 1/|x-x'| in two variables needed.
+- fy.py: setfield(par) with 6 parameters (r1,wd,a0,am,r3,w3); tf.py tunes the outer field; tm.py prints t_max per distance.  fyo_c = current run (from fyo_b.pkl.p1).
+- CI: no run is created for pushes after 7:03 PM (commits d70905d, 94934fe).  Z_M.lean (Riccati lemma) waits for its first compile; wip/order is temporarily "Z_M", full order in /home/claude/order.full

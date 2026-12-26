@@ -41,7 +41,7 @@ def prep_y(i,s):
     Y.dT.append((Q[0]+P[0].T@P[0],Q[1]-P[1].T@P[1],np.ones_like(r)))
     Y.dT.append((-np.eye(n),-np.eye(n),-np.ones_like(r)))
     for a in range(2):
-        for ch in W.chi: f=Q[0]@(U@(w*ch(r)));f=f/np.linalg.norm(f);o=np.outer(f,P[0][a]);Y.dT.append((o+o.T,None,None))
+        for ch in W.chi: f=Q[0]@(U@(w*ch(r)));f=f/(np.linalg.norm(f) if os.environ.get("OLDN") else 1.);o=np.outer(f,P[0][a]);Y.dT.append((o+o.T,None,None))
     W.ys[i]=Y
     # source derivatives
     sv=k.src;Y.dS=[]
